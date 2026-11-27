@@ -276,10 +276,17 @@ jobs:
       # The browsers are downloaded only if the cache did not have them; the
       # system libraries they need are not in the runner's image and are
       # installed every time.
+      # Firefox has no renderer of its own as Chromium has (SwiftShader):
+      # WebGL2 needs Mesa's and, even headless, a display, which
+      # tools/ci/with-display.sh starts for the test (as in the game jobs,
+      # .forgejo/actions/game-test). Without them the joining page says "This
+      # browser cannot run the emulator: WebGL2" (run 912).
       - name: Install Chromium and Firefox
         run: |
           npx playwright install --with-deps --only-shell chromium
           npx playwright install --with-deps firefox
+          as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+          as_root apt-get install -y --no-install-recommends xvfb libegl1 libgl1-mesa-dri
 
       # One game after the other, so that a file that cannot be fetched costs
       # that game only: nettest.mjs then reports it as not tried.
@@ -310,7 +317,7 @@ jobs:
         env:
           GAMES: ${{ matrix.games }}
           JOINER: ${{ needs.build.outputs.joiner }}
-        run: node tools/web/nettest.mjs --games "$GAMES" --joiner-browser "$JOINER" --time-limit 1200 --out results --summary "$GITHUB_STEP_SUMMARY"
+        run: tools/ci/with-display.sh node tools/web/nettest.mjs --games "$GAMES" --joiner-browser "$JOINER" --time-limit 1200 --out results --summary "$GITHUB_STEP_SUMMARY"
 
       # An artifact's name must be the job's own: the first game of the group.
       - name: Name the result
