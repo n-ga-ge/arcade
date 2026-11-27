@@ -97,7 +97,7 @@ jobs:
       # Every net job needs the same Node packages and browsers. They only
       # read this cache; it is filled here, once. The key is handed to them,
       # and they must name the same paths. It is not the cache of ci.yml's
-      # game jobs, which has no Firefox.
+      # game jobs, which fills its own.
       - name: Node
         run: tools/ci/setup-toolchain.sh --only node
 

@@ -314,7 +314,8 @@ export function detail(body, game, onOpen, rooms) {
 const WHEN = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' });
 
 // "Test results from 16 November 2026 at 14:03 UTC, commit 3dd372a."
-export function buildLine(node, { generated, commit }) {
+// The commit named is the GitHub copy (sourceCommit); without one, none is.
+export function buildLine(node, { generated, sourceCommit: commit }) {
   if (!generated && !commit) {
     node.replaceChildren('This build of the site carries no automated test results yet.');
     return;

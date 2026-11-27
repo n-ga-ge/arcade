@@ -1,0 +1,86 @@
+# Changes
+
+What changed on n-ga.ge, newest first. Times are in UTC, when the change
+was made. The site itself is updated after the tests, usually within an
+hour.
+
+## 27 November 2026
+
+- **12:46** The link to the commit at the bottom of the front page
+  leads to the code on GitHub again. This list of changes, and the
+  documentation brought up to date.
+- **11:52** Multiplayer, speed and Firefox:
+  - Every game with a Bluetooth mode can now be played by two people over the
+    internet: all 52 of them. Before, ten only connected or did not work,
+    among them FIFA 2004 and 2005, Snakes, Worms World Party, Warhammer
+    40,000 and Splinter Cell Chaos Theory. Where a game allows more than two
+    players, the player shows a list to choose the other phone from.
+  - Games run much faster. The emulator now translates a game's processor
+    code into WebAssembly while it runs, instead of interpreting it one
+    instruction at a time. 51 of the 65 games keep their full frame rate
+    even on a computer four times slower than the one they were tested on.
+  - On a slow device the player picks lighter display settings by itself,
+    and games with an enhanced 3D mode can draw their 3D on the graphics card
+    to save time.
+  - Every game is now tested in Firefox as well as in Chrome, each time the
+    site changes.
+
+## 19 November 2026
+
+- **10:28** ONE, which sometimes quits by itself at the start, is started
+  again in the tests instead of being reported as broken.
+- **10:01** Clean-up: documentation brought up to date, unused files removed,
+  more tests.
+- **08:51** Diagnostics: the player can tell why a game runs badly on your
+  machine, and [Troubleshooting](troubleshooting.md) says what to do about
+  each finding.
+
+## 18 November 2026
+
+- **21:25** Multiplayer tried in the N-Gage 2.0 games: of the three, only ONE
+  has it, and it did not work yet.
+- **20:59** Multiplayer tried in every original N-Gage game that has it.
+- **20:07** The first N-Gage 2.0 games: Asphalt 3, ONE and Pandemonium.
+- **10:15** In games with enhanced 3D, the menus, text and logos are drawn at
+  the same higher resolution.
+- **09:48** A short demo video of the site, at <https://n-ga.ge/demo.mp4>.
+- **09:26** The source code is published on GitHub. In fullscreen in Chrome
+  and Edge, every key the game uses goes to the game, Escape too.
+- **09:01** A link to one game shows that game's picture and name when it is
+  shared.
+- **08:45** Icons and link previews on every page.
+- **08:22** Visitor statistics on every page.
+- **03:32** Fix: the player no longer resizes the screen before a game has
+  started.
+- **02:47** Enhanced 3D (experimental): some games can draw their 3D at two to
+  four times their own resolution, and 2D pictures can be enlarged with
+  pixel-art scalers.
+
+## 17 November 2026
+
+- **21:34** Multiplayer: a game's own Bluetooth name is kept, which some games
+  need to find each other; a game keeps running during a match while the
+  browser does not draw its page.
+- **18:43** Call of Duty can be played by two people.
+- **16:46** Space Impact Evolution X and The Sims Bustin' Out start and can be
+  played.
+- **14:55** Multiplayer: rooms that two players join, through which their
+  games talk over Bluetooth as on two phones.
+- **12:10** [Made with AI](ai.md): the AI models that wrote the code.
+- **10:09** Texts in the catalogue fit the player.
+- **00:24 to 01:19** The catalogue's games tried one by one, about sixty, and
+  given controls, notes on how far they get, and tests.
+
+## 16 November 2026
+
+- **23:08** Each version of the player gets its own address, so a browser
+  never mixes the files of two versions.
+- **22:37** The front page lists only games that have been tried. Fix: a
+  purple screen in some games.
+- **22:21** Every game is tested automatically whenever the site changes, and
+  the front page shows the result.
+- **21:50** The code is licensed under the GPL, version 3 or later.
+- **21:47** The front page, with every game and how far it gets, one click
+  from playing.
+- **20:10** A catalogue of 62 games.
+- **15:53** Work on the browser version of the emulator starts.

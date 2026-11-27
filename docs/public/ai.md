@@ -16,7 +16,7 @@ AI while you play: the emulator runs the game, and nothing is sent anywhere.
 All the work was done with [Claude Code](https://claude.com/claude-code),
 Anthropic's coding agent, with these models:
 
-- **Claude Fable 5.2** did nearly all of it, including the agents that worked
+- **Claude Fable 5.2** did most of it, including the agents that worked
   in parallel on separate games and parts of the site.
 - **Claude Opus 5.5** did a smaller share of the later work.
 
@@ -24,14 +24,14 @@ No other AI models or services were used.
 
 ## Tokens and cost
 
-From 2026-11-16 to 2026-11-19, in 97 conversations with the agents:
+From 2026-11-16 to 2026-11-27, in 128 conversations with the agents:
 
 | Model | Requests | Input tokens | Cache writes | Cache reads | Output tokens | At API prices |
 |---|---:|---:|---:|---:|---:|---:|
-| Claude Fable 5.2 | 10,281 | 21,194 | 31,970,490 | 2,392,524,702 | 10,742,713 | $1,389 |
-| Claude Opus 5.5 | 6,349 | 12,946 | 20,605,608 | 1,449,713,603 | 4,145,601 | $506 |
+| Claude Fable 5.2 | 16,712 | 34,232 | 55,865,651 | 4,684,843,573 | 17,868,717 | $2,482 |
+| Claude Opus 5.5 | 11,252 | 22,960 | 35,298,039 | 2,928,142,761 | 6,811,555 | $965 |
 | Claude Sonnet 5.5 | 6 | 18 | 32,793 | 303,181 | 4,532 | $0 |
-| **Total** | 16,636 | 34,158 | 52,608,891 | 3,842,541,486 | 14,892,846 | $1,895 |
+| **Total** | 27,970 | 57,210 | 91,196,483 | 7,613,289,515 | 24,684,804 | $3,447 |
 
 A request is one reply from the model, and an agent makes hundreds of
 them in a task. Each request sends the conversation so far. Most of it
@@ -48,4 +48,4 @@ work took, not what was paid.
 Counted by [a script](../../tools/ai/usage.py) from the transcripts the
 agents keep of every conversation. It does not see the few small
 requests the tools make without writing them down, such as the titles
-of conversations. Figures as of 2026-11-19.
+of conversations. Figures as of 2026-11-27.

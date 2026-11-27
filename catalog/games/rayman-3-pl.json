@@ -8,7 +8,7 @@
   "variantOf": "rayman-3",
   "dump": "Rayman 3 [PL]",
   "status": "ingame",
-  "statusNote": "Starts like the original and reaches the first level with the same key script; the story pages are in Polish, the menus and help stay in English.",
+  "statusNote": "Starts like the original and reaches the first level with the same key script; the story pages are in Polish, the menus and help stay in English. The player's Restart leaves it on its loading picture: load the page again instead.",
   "notes": [
     "A fan translation of Rayman 3: the story text is Polish (without Polish diacritics), the menus are still English. The app shows up under the translator's tag, \"By ZbYh\", instead of the game's name.",
     "Single Player has three save slots; pick an empty one to start. The story pages before the first level can be skipped with the left soft key.",
