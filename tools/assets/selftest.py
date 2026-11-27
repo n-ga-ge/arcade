@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -243,6 +244,7 @@ class Upload(unittest.TestCase):
 class AssetServer(http.server.SimpleHTTPRequestHandler):
     token = None
     fail_next = 0
+    slow_next = 0  # requests answered at about 2 kB a second
     requests = []
 
     def log_message(self, *args):
@@ -256,6 +258,22 @@ class AssetServer(http.server.SimpleHTTPRequestHandler):
         if cls.fail_next > 0:
             cls.fail_next -= 1
             return self.send_error(503)
+        if cls.slow_next > 0:
+            cls.slow_next -= 1
+            path = self.translate_path(self.path)
+            with open(path, "rb") as fh:
+                data = fh.read()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            try:
+                for start in range(0, len(data), 200):
+                    self.wfile.write(data[start:start + 200])
+                    self.wfile.flush()
+                    time.sleep(0.1)
+            except OSError:
+                pass  # the client gave up, which is what the test wants
+            return
         super().do_GET()
 
 
@@ -359,6 +377,20 @@ class Fetch(unittest.TestCase):
         out = self.fetch("--fw", code=1)
         self.assertIn("got 100 of 5000 bytes", out)
         self.assertIn("after 3 attempts", out)
+
+    def test_too_slow(self):
+        # a trickling connection is dropped and the file fetched again on a new one
+        AssetServer.slow_next = 1
+        out = self.fetch("--fw", "--min-speed", "50", "--speed-window", "0.5")
+        self.assertIn("too slow", out)
+        self.assertIn("NGAGE.ROM", out)
+        self.assertNotIn("FAILED", out)
+        # the last attempt has no minimum: slow every time still ends with the file
+        os.remove(os.path.join(self.out, "NGAGE.ROM"))
+        AssetServer.slow_next = 3
+        out = self.fetch("--fw", "--min-speed", "50", "--speed-window", "0.5")
+        self.assertEqual(out.count("too slow"), 2)
+        self.assertIn("downloaded", out)
 
     def test_token_and_retry(self):
         AssetServer.token = "secret-token"

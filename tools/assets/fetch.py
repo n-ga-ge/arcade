@@ -12,6 +12,11 @@
   --out DIR        the folder the tests read (testdata)
   --manifest FILE  default catalog/assets.json
   --retries N      attempts after the first for a transient failure (default 4)
+  --min-speed KB   an attempt that brings in less than this many kB a second
+                   over --speed-window seconds is dropped and tried again on a
+                   new connection; the last attempt has no minimum (default
+                   100; 0 switches it off)
+  --speed-window S (default 20)
 
 Environment:
   ASSETS_URL    required: the /assets/ base, e.g. https://n-ga.ge/assets/
@@ -22,6 +27,11 @@ file that is already there with the right hash is not downloaded again; a
 download is written beside its target and only moved into place once it
 verifies. Network errors, timeouts, 429 and 5xx are retried; a wrong hash or a
 401/403/404 fails at once. Exits 1 when any file could not be fetched.
+
+The minimum speed is there because a connection can trickle without ever
+stopping: in CI on 2026-11-27 the ROM's 18.6 MB took 26 minutes on one
+connection, the next file on a new one 3 seconds, and the socket's timeout
+never fired. Several game jobs ran out of time that way.
 """
 import argparse
 import hashlib
@@ -59,20 +69,30 @@ def matches(path, listed):
     return os.path.isfile(path) and os.path.getsize(path) == listed["bytes"] and common.digest(path, "sha256")[1] == listed["sha256"]
 
 
-def download(opener, url, token, target, listed):
-    """One attempt: stream to <target>.part, verify, move into place."""
+def download(opener, url, token, target, listed, min_speed=0, window=20):
+    """One attempt: stream to <target>.part, verify, move into place.
+
+    With min_speed (bytes a second), an attempt slower than that over a window
+    of seconds is given up as an OSError, which fetch() retries."""
     headers = {"User-Agent": "arcade-assets-fetch", "Accept-Encoding": "identity"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     partial = target + ".part"
     hasher, size = hashlib.sha256(), 0
-    with opener.open(urllib.request.Request(url, headers=headers), timeout=120) as response, open(partial, "wb") as out:
-        for block in iter(lambda: response.read(1 << 20), b""):
+    with opener.open(urllib.request.Request(url, headers=headers), timeout=60) as response, open(partial, "wb") as out:
+        since, counted = time.monotonic(), 0
+        for block in iter(lambda: response.read(1 << 16), b""):
             hasher.update(block)
             size += len(block)
             out.write(block)
             if size > listed["bytes"]:
                 raise Failed(f"more than the {listed['bytes']} bytes the manifest lists")
+            counted += len(block)
+            elapsed = time.monotonic() - since
+            if min_speed and elapsed >= window:
+                if counted / elapsed < min_speed:
+                    raise OSError(f"too slow: {counted / elapsed / 1000:.0f} kB/s over {elapsed:.0f} s, {size} of {listed['bytes']} bytes in")
+                since, counted = time.monotonic(), 0
     if size < listed["bytes"]:
         raise OSError(f"got {size} of {listed['bytes']} bytes")  # cut short: worth another attempt
     if hasher.hexdigest() != listed["sha256"]:
@@ -80,7 +100,7 @@ def download(opener, url, token, target, listed):
     os.replace(partial, target)
 
 
-def fetch(opener, url, token, target, listed, retries):
+def fetch(opener, url, token, target, listed, retries, min_speed=0, window=20):
     """Download with retries. Returns None on success, else what went wrong."""
     os.makedirs(os.path.dirname(target), exist_ok=True)
     problem = None
@@ -89,7 +109,7 @@ def fetch(opener, url, token, target, listed, retries):
             if attempt:
                 time.sleep(min(2 ** attempt, 30))
             try:
-                download(opener, url, token, target, listed)
+                download(opener, url, token, target, listed, min_speed if attempt < retries else 0, window)
                 return None
             except Failed as error:
                 return str(error)
@@ -116,6 +136,8 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--manifest", default=common.MANIFEST)
     parser.add_argument("--retries", type=int, default=4)
+    parser.add_argument("--min-speed", type=float, default=100)
+    parser.add_argument("--speed-window", type=float, default=20)
     args = parser.parse_args()
 
     try:
@@ -156,7 +178,8 @@ def main():
         if matches(target, listed):
             print(f"{key:44} {common.megabytes(listed['bytes'])}  already there", flush=True)
             continue
-        problem = fetch(opener, base + urllib.parse.quote(key), token, target, listed, args.retries)
+        problem = fetch(opener, base + urllib.parse.quote(key), token, target, listed, args.retries,
+                        args.min_speed * 1000, args.speed_window)
         failed += bool(problem)
         print(f"{key:44} {common.megabytes(listed['bytes'])}  {'FAILED: ' + problem if problem else 'downloaded'}", flush=True)
     if failed:
