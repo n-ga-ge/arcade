@@ -19,8 +19,11 @@ pull request). --wait asks again every 30 seconds for that long, because the
 mirror runs beside CI. Any error in reaching GitHub also exits 1 with a
 message: the caller then leaves the link out.
 
-Environment: GITHUB_API_URL (default https://api.github.com), GITHUBTOKEN or
-GITHUB_TOKEN (optional, for the higher rate limit).
+Environment: GITHUBTOKEN (optional, a GitHub token for the higher rate limit).
+It reads neither GITHUB_API_URL nor GITHUB_TOKEN: inside a Forgejo Actions job
+those name the forge's own API and the forge's token, and the forge's token
+must never be sent to GitHub. The first run with them (916) asked the forge
+for GitHub's commits and got 404.
 """
 import argparse
 import datetime
@@ -88,8 +91,8 @@ def main():
     except (subprocess.CalledProcessError, IndexError, ValueError) as error:
         print(f"github-commit: cannot read {args.rev}: {error}", file=sys.stderr)
         return 1
-    api = os.environ.get("GITHUB_API_URL") or "https://api.github.com"
-    token = os.environ.get("GITHUBTOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+    api = "https://api.github.com"
+    token = os.environ.get("GITHUBTOKEN", "")
     deadline = time.monotonic() + args.wait
     while True:
         try:
