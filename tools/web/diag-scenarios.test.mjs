@@ -36,23 +36,31 @@ const result = (scenario, more = {}) => ({
 
 test('the table of scenarios is sound', () => {
   assert.deepEqual(tableProblems(SCENARIOS, player ? { codes: player.CODES, levels: player.LEVELS } : {}), []);
-  for (const name of ['baseline', 'cpu60', 'cpu30', 'software', 'hidden', 'undrawn', 'phone', 'nosound', 'stall']) assert.ok(SCENARIOS[name], name);
+  for (const name of ['baseline', 'cpu60', 'cpu30', 'slow8', 'software', 'hidden', 'undrawn', 'phone', 'nosound', 'stall']) assert.ok(SCENARIOS[name], name);
 });
 
 test('the table says what each condition is there for', () => {
-  assert.deepEqual(SCENARIOS.cpu30.expect, ['cpu-bound']);
-  assert.deepEqual(SCENARIOS.software.expect, ['software-rendering']);
+  assert.deepEqual(SCENARIOS.slow8.expect, ['cpu-bound']);
+  assert.deepEqual(SCENARIOS.slow8.options, { slow: '8' });
+  // A quota makes timers late; whether the processor is also found too slow is the machine's to say.
+  assert.deepEqual(SCENARIOS.cpu30.expect, ['timers-late']);
+  assert.ok(!SCENARIOS.cpu30.absent.includes('cpu-bound'));
+  // On software rendering the player draws the picture smaller by itself, and says so.
+  assert.deepEqual(SCENARIOS.software.expect, ['software-rendering', 'adapted-to-device']);
   assert.deepEqual(SCENARIOS.hidden.expect, ['tab-was-hidden']);
   assert.deepEqual(SCENARIOS.undrawn.expect, ['no-animation-frames']);
   assert.deepEqual(SCENARIOS.nosound.expect, ['audio-suspended']);
   assert.deepEqual(SCENARIOS.cpu60.expect, []);
   assert.deepEqual(SCENARIOS.baseline.expect, []);
   // The finding a condition provokes is unwanted where the condition is not.
-  for (const [code, owner] of [['cpu-bound', 'cpu30'], ['software-rendering', 'software'], ['no-animation-frames', 'undrawn'], ['tab-was-hidden', 'hidden'],
+  for (const [code, owner] of [['cpu-bound', 'slow8'], ['software-rendering', 'software'], ['no-animation-frames', 'undrawn'], ['tab-was-hidden', 'hidden'],
     ['audio-suspended', 'nosound']]) {
     assert.ok(SCENARIOS.baseline.absent.includes(code), `baseline must not have ${code}`);
     assert.ok(!SCENARIOS[owner].absent.includes(code), `${owner} may have ${code}`);
   }
+  // A machine that keeps up is left as it is.
+  for (const name of ['baseline', 'phone']) assert.ok(SCENARIOS[name].absent.includes('adapted-to-device'), `${name} must not have adapted-to-device`);
+  for (const name of ['cpu30', 'slow8']) assert.ok(!SCENARIOS[name].absent.includes('adapted-to-device'), name);
   assert.deepEqual(SCENARIOS.baseline.absentLevels, ['bad']);
   // cpu60 says nothing about speed either way.
   assert.ok(!SCENARIOS.cpu60.absent.includes('cpu-bound'));
@@ -79,10 +87,10 @@ test('a broken table is told apart', () => {
 
 test('a list of scenarios is read in the order given, each once', () => {
   assert.deepEqual(parseScenarios('all'), Object.keys(SCENARIOS));
-  assert.deepEqual(parseScenarios('cpu30, baseline'), ['cpu30', 'baseline']);
+  assert.deepEqual(parseScenarios('slow8, baseline'), ['slow8', 'baseline']);
   assert.deepEqual(parseScenarios('hidden,hidden,baseline,hidden'), ['hidden', 'baseline']);
-  assert.deepEqual(parseScenarios('cpu30,all').slice(0, 2), ['cpu30', 'baseline']);
-  assert.equal(parseScenarios('cpu30,all').length, Object.keys(SCENARIOS).length);
+  assert.deepEqual(parseScenarios('slow8,all').slice(0, 2), ['slow8', 'baseline']);
+  assert.equal(parseScenarios('slow8,all').length, Object.keys(SCENARIOS).length);
   assert.throws(() => parseScenarios('baseline,slow'), /unknown scenario: slow \(there are: baseline, .*or all\)/);
   assert.throws(() => parseScenarios(''), /needs a name/);
   assert.throws(() => parseScenarios(' , '), /needs a name/);
@@ -105,6 +113,13 @@ test('a condition is checked as the command line gives it', () => {
   assert.match(conditionProblem({ cpu: '0' }), /--cpu must be a positive number/);
   assert.match(conditionProblem({ throttle: 'x' }), /--throttle must be/);
   assert.match(conditionProblem({ cores: '1.5' }), /whole number/);
+  assert.equal(conditionProblem({ slow: '8' }), null);
+  assert.equal(conditionProblem({ slow: '1.5' }), null);
+  assert.match(conditionProblem({ slow: '0.5' }), /--slow must be a number above 1/);
+  assert.match(conditionProblem({ slow: '1' }), /--slow must be/);
+  assert.match(conditionProblem({ slow: true }), /--slow must be/);
+  assert.match(conditionProblem({ slow: '100' }), /--slow must be/);
+  assert.match(conditionProblem({ slow: 'x' }), /--slow must be/);
   assert.match(conditionProblem({ cpu: '30', 'cpu-from': 'later' }), /start or play/);
   assert.match(conditionProblem({ 'cpu-from': 'play' }), /needs --cpu/);
   assert.match(conditionProblem({ device: 'watch' }), /unknown device: watch \(there are: phone, /);
@@ -130,6 +145,11 @@ test('a hidden page that was not hidden is told', () => {
   assert.match(conditionMissed({ hidden: true }, { ...hidden, animationFrames: 3 }), /it got 3 animation frames in a second$/);
   assert.equal(conditionMissed({ undrawn: true }, { hidden: false, animationFrames: 0 }), null);
   assert.equal(conditionMissed({ undrawn: true }, { hidden: false, animationFrames: 58 }), 'the page was not undrawn: it got 58 animation frames in a second');
+  // A slowed emulator whose switch is off again after the play (the page loaded again) was not slowed.
+  assert.equal(conditionMissed({ slow: '8' }, { slowFactor: 8 }), null);
+  assert.equal(conditionMissed({ slow: '8' }, { slowFactor: 1 }), 'the emulator was not slowed down: after the play its switch says 1, not 8');
+  assert.match(conditionMissed({ slow: '8' }, { slowFactor: null }), /its switch says nothing, not 8$/);
+  assert.equal(conditionMissed({}, { slowFactor: 1 }), null);
   // Any other condition is not judged here.
   assert.equal(conditionMissed({ cpu: '30' }, { hidden: false, animationFrames: 60 }), null);
   assert.equal(conditionMissed({}, { hidden: false, animationFrames: 60 }), null);
@@ -206,7 +226,8 @@ test('the speed and what was seen, in words', () => {
   assert.equal(speedText({ fps: null }), 'not measured');
   assert.equal(speedText(null), 'not measured');
   assert.equal(seenText(result('baseline')), "the page's own thread got 60 animation frames in a second; its sound was running; WebGL is drawn by ANGLE (Intel); the page was told it is visible");
-  assert.match(seenText(result('cpu30', { condition: { quota: '30000 100000' } })), /^the browser's cgroup has the quota "30000 100000"/);
+  assert.match(seenText(result('cpu60', { condition: { quota: '60000 100000' } })), /^the browser's cgroup has the quota "60000 100000"/);
+  assert.match(seenText(result('slow8', { condition: { slowed: 8 } })), /^the emulator's slowdown switch said 8; /);
   assert.match(seenText(result('software', { measured: { animationFrames: 0, sound: 'not started', renderer: 'SwiftShader', softwareRenderer: true, hidden: true } })),
     /0 animation frames.*sound was not started.*SwiftShader \(on the processor\).*told it is hidden$/);
   assert.match(seenText(result('hidden', { measured: { animationFrames: 0, hidden: true, paused: true, hiddenSamples: 10 }, condition: { hidden: true } })),
@@ -219,7 +240,7 @@ test('the speed and what was seen, in words', () => {
 test('the summary has a row and a line for every scenario', () => {
   const results = [
     result('baseline'),
-    result('cpu30', { measured: { fps: 5.5, fpsWorst: 4, seconds: 30 }, condition: { quota: '30000 100000' }, missing: ['cpu-bound'] }),
+    result('slow8', { measured: { fps: 5.5, fpsWorst: 4, seconds: 30 }, condition: { slowed: 8 }, missing: ['cpu-bound'] }),
     result('software', { verdict: 'fail', findings: ['software-rendering', 'audio-suspended'], levels: { 'software-rendering': 'warn', 'audio-suspended': 'info' }, unwanted: ['audio-suspended'] }),
     result('cpu60', { verdict: 'skipped', skipped: 'no user systemd | none', measured: null }),
     result('hidden', { verdict: 'fail', error: 'the browser went away (while playing)', measured: null }),
@@ -229,20 +250,20 @@ test('the summary has a row and a line for every scenario', () => {
   assert.equal(rows.length, results.length);
   assert.match(text, /^# Diagnostics scenarios: shadowkey\n\n2026-11-18T10:00:00Z, Chrome 157\.0\. 5 scenarios: 2 passed, 2 failed, 1 skipped\. Not strict/);
   assert.equal(rows[0], '| baseline | `(nothing)` | 18.4 (worst 15.0) over 30 s | none | nothing | pass |');
-  assert.equal(rows[1], '| cpu30 | `--cpu 30 --cpu-from play` | 5.5 (worst 4.0) over 30 s | none | cpu-bound | pass (not produced: cpu-bound) |');
-  assert.equal(rows[2], '| software | `--browser chrome-software` | 18.4 (worst 15.0) over 30 s | software-rendering (warn), audio-suspended (info) | software-rendering | FAIL: unwanted audio-suspended |');
+  assert.equal(rows[1], '| slow8 | `--slow 8` | 5.5 (worst 4.0) over 30 s | none | cpu-bound | pass (not produced: cpu-bound) |');
+  assert.equal(rows[2], '| software | `--browser chrome-software` | 18.4 (worst 15.0) over 30 s | software-rendering (warn), audio-suspended (info) | software-rendering, adapted-to-device | FAIL: unwanted audio-suspended |');
   // A cell cannot end the row early, and a run with nothing to show has empty cells.
   assert.equal(rows[3], '| cpu60 | `--cpu 60 --cpu-from play` |  |  | nothing | skipped: no user systemd \\| none |');
   assert.equal(rows[4], '| hidden | `--hidden` | not measured |  | tab-was-hidden | FAIL: the browser went away (while playing) |');
   for (const row of rows) assert.equal(row.replace(/\\\|/g, '').split('|').length, 8, row);
   assert.match(text, /- \*\*baseline\*\* \(files in `baseline\/`\): The game as this machine runs it: nothing is wrong\. Must not have: any finding of level "bad", browser-unsupported, /);
-  assert.match(text, /- \*\*cpu30\*\*.*Seen: the browser's cgroup has the quota "30000 100000"/);
+  assert.match(text, /- \*\*slow8\*\*.*Seen: the emulator's slowdown switch said 8/);
   assert.match(summary({ game: 'shadowkey', strict: true, when: 'now' }, results), /^now\. 5 scenarios.*Strict: an expected finding that is missing fails/m);
   assert.doesNotMatch(text, /Unfinished|Warning/);
   // A run that is cut short says what is still to come, and a picture that could not be taken is named.
-  const partial = summary({ game: 'shadowkey', strict: false, when: 'now', planned: ['baseline', 'cpu30', 'phone', 'stall'] },
-    [result('baseline'), result('cpu30', { warnings: ['no page.png: Timeout 20000ms exceeded'] })]);
+  const partial = summary({ game: 'shadowkey', strict: false, when: 'now', planned: ['baseline', 'slow8', 'phone', 'stall'] },
+    [result('baseline'), result('slow8', { warnings: ['no page.png: Timeout 20000ms exceeded'] })]);
   assert.match(partial, /^\*\*Unfinished\.\*\* Not run yet, or never: phone, stall\.$/m);
-  assert.match(partial, /- \*\*cpu30\*\*.*Warning: no page\.png: Timeout 20000ms exceeded\.$/m);
+  assert.match(partial, /- \*\*slow8\*\*.*Warning: no page\.png: Timeout 20000ms exceeded\.$/m);
   assert.doesNotMatch(summary({ game: 'shadowkey', strict: false, when: 'now', planned: ['baseline'] }, [result('baseline')]), /Unfinished/);
 });

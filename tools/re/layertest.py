@@ -207,8 +207,10 @@ def composite(frame, textures, screen, scale, smooth=False):
 
     The rules:
       1. under the triangles is the picture, where a pixel in the key colour
-         takes the nearest pixel (by its centre, at most REACH pixels away)
-         that has nothing of the key colour; with none in reach it is black;
+         takes the nearest pixel (by its centre, at most REACH pixels away;
+         at a scale of one, the picture's own size, only the pixels beside
+         it) that has nothing of the key colour; with none in reach it is
+         black;
       2. the triangles are drawn as render.py draws them;
       3. over them comes the picture again, without its pixels in the key colour.
     A pixel that has a good part of the key colour in it (`key_share`) and a
@@ -269,8 +271,9 @@ def composite(frame, textures, screen, scale, smooth=False):
 
             if key[cell] or mixed[cell]:
                 best, colour = None, b'\0\0\0'
-                for dy in range(-REACH, REACH + 1):
-                    for dx in range(-REACH, REACH + 1):
+                reach = 1 if scale == 1 else REACH
+                for dy in range(-reach, reach + 1):
+                    for dx in range(-reach, reach + 1):
                         px, py = cx + dx, cy + dy
                         if px < 0 or py < 0 or px >= WIDTH or py >= HEIGHT or keyish[py * WIDTH + px]:
                             continue

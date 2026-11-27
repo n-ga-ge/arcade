@@ -22,7 +22,7 @@
     ],
     "menu": "Main menu > Multiplayer (second from the top) > Host / Client",
     "status": "plays",
-    "statusNote": "Two players in one room: one hosts, the other is the client and connects to the host it finds, the host accepts, starts and sets up the race; a single race ran on both screens, and one player fell from 7th to 8th when the other drove past. One player's pause is shown to the other, and both say Connection Lost when one leaves. More than two players were not tried."
+    "statusNote": "Two players in one room: one hosts, the other is the client and connects to the host it finds, the host accepts, starts and sets up the race; a single race ran on both screens, each sees the other's kart on the track, and the places change on both when one passes. One player's pause is shown to the other, and both say Connection Lost when one leaves. More than two players were not tried."
   },
   "controls": {
     "source": "The game's defaults from its Options > Controls screen (Hop 2, Brake 8, Fire 4, Accel 5; the game can change them there). Accelerate, hop, the soft keys and the pause menu were confirmed in a race; steering, brake and fire were not checked there.",

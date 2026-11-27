@@ -9,10 +9,12 @@
 #            the one an earlier run built from the same emulator commit),
 #            checks the catalogue and decides which of the later jobs can run
 #   game     one job per catalogue entry, named after the game: starts the game
-#            in headless Chromium and fails when it falls short of the level its
-#            entry expects (test.expect). All of them start together
-#   status   collects the results into status.json and the screenshots the
-#            front page shows; runs even when games fail
+#            in headless Chromium and then in headless Firefox, and fails when
+#            it falls short, in either, of the level its entry expects
+#            (test.expect). All of them start together
+#   status   collects the results into status.json, with one result per
+#            browser, and the screenshots the front page shows; runs even
+#            when games fail
 #   deploy   builds the site and publishes it to Cloudflare: production on
 #            main, the dev site for a pull request or a manual run elsewhere.
 #            Runs even when games failed (the front page reports them), but
@@ -148,10 +150,12 @@ jobs:
             say "deploy: skipped ($why)"
           fi
 
-      # The game jobs all need the same Node packages and browser. They only
+      # The game jobs all need the same Node packages and browsers. They only
       # read this cache; it is filled here, once, instead of by every game
       # job finding it empty at the same moment. The key is handed to them,
-      # and .forgejo/actions/game-test must name the same paths.
+      # and .forgejo/actions/game-test must name the same paths. The key
+      # names the browsers, so that a cache filled before one was added is
+      # not taken for a full one.
       - name: Node
         if: steps.plan.outputs.game == 'true'
         run: tools/ci/setup-toolchain.sh --only node
@@ -159,7 +163,7 @@ jobs:
       - name: Test dependencies cache key
         if: steps.plan.outputs.game == 'true'
         id: deps-key
-        run: echo "key=test-deps-$(cat package.json package-lock.json 2>/dev/null | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        run: echo "key=test-deps-$( (cat package.json package-lock.json 2>/dev/null; echo "chromium-shell firefox") | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Test dependencies cache
         if: steps.plan.outputs.game == 'true'
@@ -176,6 +180,7 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npx playwright install --only-shell chromium
+          npx playwright install firefox
 
       # The tests that need no browser (tools/web/*.test.mjs). The fork is not
       # checked out yet, so its page tests run after the checkout below.
@@ -194,7 +199,10 @@ jobs:
           eka2l1=$(git ls-tree HEAD eka2l1 | awk '{print $3}')
           echo "eka2l1=$eka2l1" >> "$GITHUB_OUTPUT"
           echo "toolchain=$(sha256sum tools/ci/setup-toolchain.sh | cut -c1-16)" >> "$GITHUB_OUTPUT"
-          echo "player=$( (echo "$eka2l1"; cat tools/ci/setup-toolchain.sh tools/ci/build-web.sh tools/ci/checkout-eka2l1.sh) | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          # The recompiler's differential test runs in the same steps as the
+          # build, so its sources count as the build's: a change to them
+          # builds the player again and runs the test.
+          echo "player=$( (echo "$eka2l1"; cat tools/ci/setup-toolchain.sh tools/ci/build-web.sh tools/ci/checkout-eka2l1.sh tools/wasm-spike/difftest.cpp tools/wasm-spike/difftest.sh) | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Player cache
         uses: https://data.forgejo.org/actions/cache@v4
@@ -241,6 +249,13 @@ jobs:
       - name: The page's own tests
         if: steps.player.outputs.cached != 'true'
         run: node tools/web/unit-tests.mjs
+
+      # The recompiler against the interpreter it replaces (docs/testing.md,
+      # "The recompiler's differential test"), once per emulator commit like
+      # the page's tests. It builds the two alone, for Node: a minute.
+      - name: The recompiler's differential test
+        if: steps.player.outputs.cached != 'true'
+        run: tools/wasm-spike/difftest.sh 1 30000
 
       # Saved once per emulator commit; any earlier one is a good start.
       - name: Compiler cache
@@ -301,7 +316,9 @@ jobs:
     needs: build
     if: needs.build.outputs.game == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Two runs of the test, one per browser, of at most 20 minutes each (see
+    # ATTEMPTS_WITHIN_MS in tools/web/gametest.mjs), and the installing.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -333,17 +350,23 @@ jobs:
           token: ${{ secrets.FORGE_TOKEN || forge.token }}
           persist-credentials: false
 
+      # Two artifacts per game, each with a <slug>.json and a <slug>.png:
+      # result-<slug> from the Chromium run and result-firefox-<slug> from the
+      # Firefox run. Each is unpacked into a folder of its own name, because
+      # their files are called the same; status.py looks into every folder and
+      # takes the browser from the result itself. It is told that every game
+      # must have a Firefox run, so that a job that died before it, with only
+      # its Chromium result uploaded, is not counted as a game that passed.
       - name: Download the results
         uses: https://data.forgejo.org/forgejo/download-artifact@v4
         with:
           pattern: result-*
           path: results
-          merge-multiple: true
 
       - name: Summarise
         run: |
           mkdir -p results
-          python3 -I tools/ci/status.py results --out status --summary "$GITHUB_STEP_SUMMARY"
+          python3 -I tools/ci/status.py results --out status --browsers firefox --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the status
         uses: https://data.forgejo.org/forgejo/upload-artifact@v4

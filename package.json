@@ -8,7 +8,7 @@
     "test:game": "node tools/web/gametest.mjs",
     "test:status": "python3 -I tools/ci/status.py",
     "test:suite": "tools/web/suite.sh",
-    "browsers": "playwright install --only-shell chromium"
+    "browsers": "playwright install --only-shell chromium && playwright install firefox"
   },
   "devDependencies": {
     "playwright": "1.65.1",

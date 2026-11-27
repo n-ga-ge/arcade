@@ -69,6 +69,31 @@ def check(value, schema, root, where, errors):
                 check(item, schema["items"], root, f"{where}[{i}]", errors)
 
 
+def speed_problem(slug, profile_file, variant_of=None):
+    """Why the game `slug` cannot have the speed mode with this profile, or None.
+
+    The mode has the graphics card draw the game's 3D so that the game need
+    not: the profile must have an image for the game with a hook that skips.
+    A variant of another game (`variant_of`) is the same program and may run
+    on that game's image.
+    """
+    try:
+        with open(profile_file) as fh:
+            profile = json.load(fh)
+    except (OSError, ValueError):
+        return None  # reported when the profile is checked
+    if not isinstance(profile, dict) or not isinstance(profile.get("images"), list):
+        return None  # likewise
+    games = {slug, variant_of} - {None}
+    images = [image for image in profile["images"] if isinstance(image, dict) and image.get("game") in games]
+    if not images:
+        return f"the profile {profile.get('engine')} has no image for this game"
+    hooks = [hook for image in images for hook in (image.get("hooks") if isinstance(image.get("hooks"), list) else [])]
+    if not any(isinstance(hook, dict) and hook.get("skip") is True for hook in hooks):
+        return f"no hook of the profile {profile.get('engine')} for this game skips the game's own drawing, so nothing would be gained"
+    return None
+
+
 def main():
     with open(os.path.join(ROOT, "catalog", "schema.json")) as fh:
         schema = json.load(fh)
@@ -159,6 +184,12 @@ def main():
         enhance = game.get("enhance")
         if isinstance(enhance, dict) and isinstance(enhance.get("engine"), str) and enhance["engine"] not in profile_names:
             errors.append(f"{slug}.enhance: there is no catalog/enhance/{enhance['engine']}.json")
+        elif isinstance(enhance, dict) and enhance.get("speed") is True:
+            # The speed mode gains only where the guest's own rasteriser is skipped.
+            base = game.get("variantOf") if isinstance(game.get("variantOf"), str) else None
+            problem = speed_problem(slug, os.path.join(profiles_folder, f"{enhance.get('engine')}.json"), base)
+            if problem:
+                errors.append(f"{slug}.enhance.speed: {problem}")
     profiles = 0
     if not sys.argv[1:] and profile_names:
         with open(os.path.join(ROOT, "catalog", "enhance.schema.json")) as fh:
@@ -193,7 +224,9 @@ def main():
                         errors.append(f"{at}: a draw needs fields")
                     if kind == "set" and "vars" not in hook:
                         errors.append(f"{at}: a set needs vars")
-                    allowed = {"begin": {"target"}, "end": set(), "set": {"vars"},
+                    if kind == "resolve" and (hook.get("skip") or "return" in hook):
+                        errors.append(f"{at}: a resolve hook does not skip")
+                    allowed = {"begin": {"target"}, "end": set(), "set": {"vars"}, "resolve": set(),
                                "draw": {"mode", "count", "vertex", "fields", "texture", "blend", "depth"}}.get(kind, set())
                     for field in set(hook) - allowed - {"at", "do", "note", "when", "skip", "return"}:
                         errors.append(f"{at}: {field} means nothing on a {kind} hook")

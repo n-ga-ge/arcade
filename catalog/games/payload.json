@@ -22,7 +22,7 @@
     ],
     "menu": "Multiplayer > Play > Host Game / Join Game",
     "status": "plays",
-    "statusNote": "Two players in one room: one hosts a challenge, the other joins and selects the host, the host ticks the joiner in its lobby and continues; a Pit Qualifier ran on both screens, one player's craft drives away on the other's screen, and a pause and quitting are announced to the other by name. Exit To Menu from the race then stopped the game of each player who chose it (access violation)."
+    "statusNote": "One hosts a challenge, the other joins and selects the host, the host ticks the joiner and continues; a Pit Qualifier runs on both screens, one craft drives away on the other's, pauses and quitting are announced by name. 8 of 8 tries got through on 26 November 2026. Exit To Menu from a Bluetooth race stops that player's game (access violation); from a solo race it does not."
   },
   "controls": {
     "source": "The game's own Default Key Controls screen, shown while a mission loads, and the Select 5 / Back 7 labels in its menus. Accelerating (up and 5), steering, the map (#), race info (9) and the right soft key's pause menu were also observed in the first race. Publisher and year are from the game's copyright screen.",

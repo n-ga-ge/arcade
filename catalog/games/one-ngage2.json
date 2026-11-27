@@ -18,9 +18,9 @@
     "modes": [
       "bluetooth"
     ],
-    "menu": "Play > Multiplayer > Host a Game / Join a Game",
-    "status": "broken",
-    "statusNote": "Choosing Fight! under Host a Game, or Join a Game, ends the game at once with an access violation, before it makes any Bluetooth call, so two players cannot meet. Two linked phones do find each other; the game stops first."
+    "menu": "Play > Multiplayer > Host a Game, then Fight! (left soft key) / Join a Game, then the host's name",
+    "status": "plays",
+    "statusNote": "Two pages fought the three rounds, in Chromium and with the joiner in Firefox. Each player sees their own fighter on the left. With Punch given the key 5 in the pause menu (Controls), each walked up and punched: the other's health bar lost a piece on both screens. A pause shows on the other page (\"Fighter 1 has paused the game\"); when one leaves, the other reads \"Connection lost\"."
   },
   "controls": {
     "source": "Watched in play during the bring-up: the menus, Versus and a fight. Punch and kick were not mapped to phone keys by default.",

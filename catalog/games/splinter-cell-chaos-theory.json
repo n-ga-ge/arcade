@@ -12,7 +12,7 @@
     "5 confirms on the title screen and in every menu; the left soft key selects and the right one goes back.",
     "A new game starts with a training mission in which Redding explains the keys as you go.",
     "In play the left soft key opens the menu (Objectives, Notes, E-mail, Config with Load Game and Quit); the right soft key resumes.",
-    "Multiplayer (Host Game, Join Game, Bluetooth Settings) does not work yet: the game keeps asking to enable Bluetooth. N-Gage Arena was Nokia's online service and cannot work."
+    "Multiplayer is a game over Bluetooth for two in one room: one chooses Host Game, the other Join Game and the host's name; the host then chooses Connect Players and Start. N-Gage Arena was Nokia's online service and cannot work."
   ],
   "multiplayer": {
     "modes": [
@@ -20,8 +20,8 @@
       "arena"
     ],
     "menu": "Multiplayer > Host Game / Join Game",
-    "status": "broken",
-    "statusNote": "Host Game and Join Game both ask \"Bluetooth is required for multiplayer. Do you want to enable Bluetooth?\", and Yes brings the same question back, also after Bluetooth Active was ticked under Bluetooth Settings. So neither player gets to host or to search. The game switches Bluetooth on through a phone service the emulator does not implement, and probably goes on reading it as off."
+    "status": "plays",
+    "statusNote": "Two players in one room: one chooses Host Game, the other Join Game and the host in its list; the host then chooses Connect Players and Start. The co-op mission Rooftops ran on both screens after its briefing, one agent each (Assault and Hacker): each walked, jumped onto a ledge and crouched, and the other's screen showed the agent there. Versus and the rest of the mission were not tried."
   },
   "controls": {
     "source": "The training mission's own instructions (controller keys move, 2, 4, 6 and 8 position the camera) and its on-screen prompt \"7: Interact\"; the other keys were observed in the training room. The game has no controls screen. Firing was not tried (the training starts without ammunition).",

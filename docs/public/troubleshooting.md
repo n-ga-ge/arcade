@@ -74,9 +74,12 @@ What to try:
 - Try another game. Some ask for much less than others.
 - Play on a faster device if you have one.
 
-There is no setting that makes the emulator faster, and the display options
-make no difference here. If none of this helps, the device is too slow for
-this game, and that cannot be cured.
+There is no setting that makes the emulator faster, and with a graphics card
+the display options make no difference here. For a few 3D games the player
+has one more thing to try, and tries it by itself: see
+[the player made itself cheaper for this device](#the-player-made-itself-cheaper-for-this-device).
+If none of this helps, the device is too slow for this game, and that cannot
+be cured.
 
 *In a report: `cpu-bound`*
 
@@ -118,6 +121,41 @@ settings report fewer cores than the device has, and then this finding can
 be wrong.
 
 *In a report: `few-cores`*
+
+### The player made itself cheaper for this device
+
+Nothing is wrong with the player. It found this device slow and changed one
+or two display settings by itself, so that more of the processor is left for
+the game. The dialog says which:
+
+- **The picture is drawn smaller and the browser enlarges it.** This happens
+  when the browser draws without a graphics card, where every pixel is work
+  for the processor, or when drawing the picture was holding the game back.
+  With **Sharp pixels**, the default, the picture on your screen is the same
+  as before. With another scaling filter it is a little softer.
+- **The graphics card draws the game's 3D.** A few 3D games allow this. The
+  picture stays as it was, and the game has less work to do.
+
+The player does this once and keeps it until you close the page, with one
+exception: if the game draws fewer pictures a second with the graphics card
+drawing its 3D, the player notices within a minute, switches that off again
+and does not try it again. It never changes a setting you chose yourself, and you can undo each step in
+**Menu → Display**: choose **Match the display, always in full** as the
+resolution, or **Off** as the 3D resolution. The dialog says "Chosen for this
+device" or "Switched on by itself" beside a setting it changed.
+
+What is left to try if the game is still slow:
+
+- Close other tabs and programs.
+- On a laptop, phone or tablet, plug in the charger and switch off any power
+  saving mode.
+- If the dialog also says that the browser draws without the graphics card,
+  deal with that: see
+  [below](#the-browser-draws-without-the-graphics-card).
+- Play on a desktop or laptop computer if you have one. They run these games
+  faster than a phone or a tablet.
+
+*In a report: `adapted-to-device`*
 
 ### Something else is using the processor
 
@@ -205,10 +243,11 @@ What to try:
   Edge it is under **System**), and restart the browser.
 - Update the graphics driver, or the operating system where it brings the
   driver.
-- Until then, make the picture cheap: in **Menu → Display** choose
-  **Sharp pixels** or **Smooth** for the scaling, a low resolution such as
-  **1× native** or **2× native**, and **Original shape** for filling the
-  screen.
+- Until then, keep the picture cheap. The player already draws it smaller
+  by itself here (the dialog says so). In **Menu → Display** choose
+  **Sharp pixels** for the scaling, which costs least and looks the same at
+  the smaller size, **Original shape** for filling the screen, and leave
+  **3D resolution** on **Off** or **Automatic**.
 - Try another browser. They do not all distrust the same drivers.
 
 *In a report: `software-rendering`*
@@ -227,6 +266,9 @@ What to try, in **Menu → Display**:
 - Choose **Sharp pixels** or **Smooth** for the scaling.
 - Lower the resolution to **2× native** or **1× native**.
 - Set **Fill the screen** to **Original shape**.
+
+While the resolution is **Match the display**, the player lowers it by
+itself after about a minute of this, and says "Chosen for this device" there.
 
 If the dialog also says that the browser draws without the graphics card,
 deal with that first: see

@@ -40,6 +40,40 @@ export const CI = {
   none: { id: 'none', label: 'CI not run', means: 'No automated run has been recorded for this game.' },
 };
 
+// The browsers a game is tested in besides Chromium, whose result is the
+// run's own (`ci`); status.json keeps theirs under `ci.browsers` by name. One
+// the page has no word for is shown by that name.
+const BROWSER_LABELS = { firefox: 'Firefox' };
+const BROWSER_NAME = /^[a-z][a-z0-9-]{0,30}$/;
+
+// The runs in those browsers, as far as the status has them: [{ id, label,
+// pass, reached, seconds, error, shot, same }], in the order of their names.
+// `same` says there is nothing to add to what Chromium's run says: both
+// passed, or both failed with the same words, at the same level.
+export function otherBrowsers(ci) {
+  const runs = ci && ci.browsers && typeof ci.browsers === 'object' ? ci.browsers : {};
+  return Object.keys(runs).filter((id) => BROWSER_NAME.test(id) && runs[id] && typeof runs[id] === 'object').sort().map((id) => {
+    const run = runs[id];
+    const pass = run.pass === true;
+    const error = run.error ? String(run.error) : '';
+    return {
+      id,
+      label: Object.hasOwn(BROWSER_LABELS, id) ? BROWSER_LABELS[id] : id,
+      pass,
+      reached: run.reached || null,
+      seconds: Number.isFinite(run.seconds) ? run.seconds : null,
+      error,
+      shot: typeof run.shot === 'string' && /^shots\/[a-z0-9-]+\/[a-z0-9-]+\.png$/.test(run.shot) ? run.shot : null,
+      same: pass === (ci.pass === true) && (run.reached || null) === (ci.reached || null) && (pass || error === (ci.error ? String(ci.error) : '')),
+    };
+  });
+}
+
+// Whether a game passed. The status says so itself (`passAll`: in every
+// browser; tools/ci/status.py is where that rule lives); one written before
+// there were two browsers has only the Chromium run's `pass`.
+export const ciPasses = (ci) => Boolean(ci) && (typeof ci.passAll === 'boolean' ? ci.passAll : ci.pass === true);
+
 // How a game can be played with others, in the order the page lists the ways.
 // Only Bluetooth is something this site can carry between two visitors.
 const MODES = ['bluetooth', 'arena', 'hotseat'];
@@ -94,7 +128,12 @@ function normalise(raw, version) {
     hasControls: Boolean(raw.hasControls),
     multiplayer: multiplayerOf(raw.multiplayer),
     ci,
-    ciState: !ci ? CI.none : ci.pass === true ? CI.pass : CI.fail,
+    ciState: !ci ? CI.none : ciPasses(ci) ? CI.pass : CI.fail,
+    // As the game's own picture below: the address carries the run it is from.
+    ciBrowsers: otherBrowsers(ci).map((run) => ({
+      ...run,
+      shotUrl: run.shot ? CATALOG_URL + run.shot + (version ? `?v=${encodeURIComponent(version)}` : '') : null,
+    })),
     shot: null,
     base: null,
     variants: [],

@@ -21,7 +21,7 @@
     "players": 2,
     "menu": "Friendly > 2 Players > Server / Client",
     "status": "plays",
-    "statusNote": "Two players in one room: one chooses Server and waits, the other Client and is connected at once, without a list. Game on the server then opens the settings and the team selection for both; a France v Japan match ran on both screens with the same clock and the same moves, one player's pause shows as \"Remote pause\" on the other's screen, and the server says \"Session ended\" when the other quits."
+    "statusNote": "Two players: one chooses Server and waits, the other Client and is connected at once. With more players in the room the client is asked which one to connect to. Game on the server opens the settings and team selection for both; a France v Japan match ran on both screens with the same clock and moves, a pause shows as \"Remote pause\", and the server says \"Session ended\" when the other quits."
   },
   "controls": {
     "source": "The game's defaults, read from the diagram on its Options > Controls screen. The soft keys, OK and key 5 selecting in menus were observed.",

@@ -22,7 +22,7 @@
     ],
     "menu": "Multiplayer Menu > Host Multiplayer / Join Multiplayer",
     "status": "plays",
-    "statusNote": "Two players in one room, each with a saved game: one chooses Host Multiplayer, the other Join Multiplayer and the host in the list; the host chooses Connect, then Start Game. Both stood in the first room and the host saw the other's character walk. While one has the game menu open the other sees the title picture; after the joiner ended its game the host stayed on that picture and took no keys."
+    "statusNote": "Two players in one room, each with a save: one chooses Host Multiplayer, the other Join Multiplayer and the host in the list; the host chooses Connect, then Start Game. Both stood in the first room; the host saw the other's character walk. While one has the game menu open the other sees the title picture; when the joiner ends its game from there, the host goes back to the room and plays on."
   },
   "controls": {
     "source": "The game's defaults, read from its Options > Customize Controls menu.",

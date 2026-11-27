@@ -17,7 +17,8 @@
   "enhance": {
     "engine": "xforge",
     "status": "experimental",
-    "note": "The floors, the ball and the bananas are captured. The background picture and the 2D text (floor names, score, goal) stay at 176x208."
+    "note": "The floors, the ball and the bananas are captured. The background picture and the 2D text (floor names, score, goal) stay at 176x208.",
+    "speed": true
   },
   "multiplayer": null,
   "controls": {

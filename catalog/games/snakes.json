@@ -12,7 +12,7 @@
   "notes": [
     "Start Game > Single Player > Start New Game begins level 1. Empty the blue bar at the top by collecting pick-ups before the time runs out; the snake cannot stop or go backwards.",
     "The instructions are under Start Game > Instructions and in the pause menu.",
-    "Multiplayer (Start Game > Multiplayer) is a Bluetooth game for up to four. Between two players of the site the host's lobby fills, but Start Game does not start a game yet. Send Game in the main menu was not tried; N-Gage Arena is no longer online."
+    "Multiplayer (Start Game > Multiplayer) is a Bluetooth battle for up to four, tried here with two. The host accepts each player in its lobby (move onto the player's slot, OK, then Yes), chooses Start Game, sets the arena and the time and chooses Start Game again. Send Game in the main menu was not tried; N-Gage Arena is no longer online."
   ],
   "multiplayer": {
     "modes": [
@@ -21,8 +21,8 @@
     ],
     "players": 4,
     "menu": "Start Game > Multiplayer > Host Game / Join Game",
-    "status": "connects",
-    "statusNote": "Two players in one room: one chooses Host Game, the other Join Game and the host in the list; the host accepts the player in its lobby and the joiner is told the connection was accepted. No game starts: when the host chooses Start Game, the joiner disappears from the host's lobby and stays on its waiting screen. The host hangs up after accepting and cannot reach the joiner again."
+    "status": "plays",
+    "statusNote": "Two and three players in one room: one chooses Host Game, the others Join Game and the host in the list; the host accepts each in its lobby and starts. A battle runs on every screen: each steers a snake and sees the others' scores and, when near, their snakes; a pause by one shows on all (\"Game paused by Bo\"). A player who ends the game, or whose page goes, ends the round for everyone."
   },
   "controls": {
     "source": "Observed in play: turning with left and right and with 4 and 6, the camera view on 3, the pause menu on both soft keys, OK and the direction keys in menus. The game's Instructions describe turning and a boost that speeds the snake up or slows it down, but name no keys; no key tried here used the boost.",

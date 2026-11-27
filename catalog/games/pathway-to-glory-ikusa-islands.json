@@ -13,7 +13,8 @@
     "The game is turn-based: move the cursor over the map and press 5 (or OK) to send the selected soldier there (the green line shows the path and what it costs). Key 7 opens the mission menu with End turn, Mission data / Audio, Use (weapons and gear), Commands and End mission.",
     "The first mission opens with rookie help text: the left soft key (OK) closes it, the right soft key (Disable) turns the help off.",
     "Bluetooth games work between two players in one room of the site (Menu > Multiplayer). A battle against each other: Start game > Local battleground, one chooses Host a game and Create, the other Join a game and the host's name; the host chooses Start game, then Start the battle. The campaign together: Start game > Cooperative, one chooses Create Bluetooth game and Create campaign, the other Join, Create player and the host's name; the host chooses Start game twice. Global battleground is N-Gage Arena, which is no longer online.",
-    "The card is the largest in the catalogue (54 MB), so the first start takes longer than other games."
+    "The card is the largest in the catalogue (54 MB), so the first start takes longer than other games.",
+    "Hot seat, two players on one device: Start game > Local battleground > Hot Seat game > Create game, then Select players > Create new player for each (type a name with the keys, Confirm, then Create player) and choose both; the second goes to the other side. Start game. \"Next player\" names the one whose turn it is, for the briefing, the team and the gear too; key 7 > End turn passes the device."
   ],
   "multiplayer": {
     "modes": [

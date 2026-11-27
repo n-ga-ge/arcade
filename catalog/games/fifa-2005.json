@@ -13,7 +13,7 @@
     "The first screen asks for a favourite team: 5 picks the one shown, 9 means no favourite. Either way a confirmation follows with Cancel preselected; move up to Ok and press 5.",
     "Menus show their own key hints: 5 selects (OK works too in most menus), 7 goes back.",
     "Left idle on the first screens, the game starts a demo match; a soft key leaves it for the main menu.",
-    "Multiplayer (Bluetooth, Host or Join in the main menu's Multiplayer): the joining player picks the host from the list, the host accepts and presses Connect, and both choose a side and a team. A match starts, but the joining player's game then loses the connection, so a match cannot be played yet. N-Gage Arena is no longer online."
+    "Multiplayer (Bluetooth, Host or Join in the main menu's Multiplayer) is a friendly for two players in one room: the joining player picks the host from the list, the host accepts and presses Connect, and both choose a side and a team. The two games run in step, so each must keep up with the other: when one falls behind, the other says \"Waiting for connection\", and \"Connection Lost\" if it stays away. N-Gage Arena is no longer online."
   ],
   "multiplayer": {
     "modes": [
@@ -21,8 +21,8 @@
       "arena"
     ],
     "menu": "Multiplayer > Host / Join",
-    "status": "connects",
-    "statusNote": "Two players in one room connect: one chooses Host, the other Join and the host in the list, the host accepts and presses Connect; sides and teams are chosen on shared screens and a match starts on both. Then the joining game shows \"Waiting for connection\" over the match and ends with \"Connection Lost\" (once at kick-off, once at half-time); the host is not told and its match runs on alone."
+    "status": "plays",
+    "statusNote": "Two players in a room play a friendly: one chooses Host, the other Join and the host in the list, the host accepts and presses Connect; sides and teams are chosen on shared screens. The match runs in step on both screens with one clock, through kick-off, half-time and the second half; each steers a marked footballer and the other screen shows it. A game left waiting says \"Waiting for connection\"."
   },
   "controls": {
     "source": "The game's own Game Controls diagrams (Defending and Attacking), shown before kick-off. Moving, pass, instant replay and the pause menu were confirmed in a match.",

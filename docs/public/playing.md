@@ -164,8 +164,15 @@ Good to know:
 **Menu → Display** changes how the small N-Gage picture is enlarged: sharp
 pixels (the default), smooth, or one of several filters, grouped by what they
 suit. For 2D games, which most N-Gage games are, **xBRZ** and **MMPX** redraw
-pixel art with smoother edges; for 3D games **FSR** is the one to try. These
-change only the look, not the speed of the game.
+pixel art with smoother edges; for 3D games **FSR** is the one to try. With a
+graphics card these change only the look, not the speed of the game.
+
+On a device the player finds slow it makes the picture cheaper by itself:
+where the browser draws without a graphics card, or where drawing holds the
+game back, the picture is drawn smaller and the browser enlarges it. With
+sharp pixels that looks the same. The dialog then says "Chosen for this
+device" under **Resolution**, and **Match the display, always in full** puts
+it back. A setting you chose yourself is never changed.
 
 For pixels that are all the same size, set **Resolution** to **Largest whole
 multiple** (it leaves a margin), or keep the picture large and choose
@@ -186,6 +193,14 @@ or smooth. The game's menus, text and logos are drawn at that size too, and
 their edges smooth (the default), blended, or as sharp pixels. These settings
 show only for a game that has been prepared for them, and parts of the picture
 may still be wrong.
+
+For a few of those games **3D resolution** starts as **Automatic**. The game
+then draws its 3D itself, as on the phone, unless your device turns out too
+slow for it: then your graphics card takes the 3D over at the game's own
+size, which leaves the picture as it was and lets the game run faster. The
+dialog says when that has happened ("Switched on by itself"). Choose **Off**
+to keep the game drawing its 3D itself, or **Game's own size, by the graphics
+card (faster)** to have it from the start.
 
 ## Playing your own copy
 

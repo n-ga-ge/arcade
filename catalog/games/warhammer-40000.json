@@ -13,7 +13,9 @@
     "A quick battle: Main Menu > Skirmish, then choose Done on each setup screen (Up from the top of a list jumps to Done), read the briefing and press 5.",
     "A battle starts with deployment: 5 on a unit's card opens the grid, the pad moves the unit and 5 places it.",
     "Either soft key pauses a battle (resume, save, audio settings, quit). In the pause menu the left soft key selects; OK does not.",
-    "The main menu also has a Tutorial. Multiplayer has a Bluetooth game (Host a Game, Search for Local Game) and Hot Seat. The Bluetooth game does not work here yet: do not choose the host in the list, the game stops answering."
+    "The main menu also has a Tutorial. Multiplayer has Hot Seat, two players on one device (the setup screens of Skirmish, Side A for player 1, Side B for player 2; a banner names the side whose turn it is), and a Bluetooth game: one player chooses Host a Game and Done twice, the other Search for Local Game and the host in the list. The host then picks that player and Done for each side, the other player its army, and both read the briefing.",
+    "A battle is played in phases. 5 on a unit shows where it can go, 5 on one of those squares moves it. Key 2 opens the in-game menu: End Phase (then Yes) ends the phase, and the turn passes when a player's phases are over. In a two-player game the one who waits watches the other's moves.",
+    "The player's Restart ends this game with \"DSA Error/-5\": load the page again instead."
   ],
   "multiplayer": {
     "modes": [
@@ -21,20 +23,23 @@
       "hotseat"
     ],
     "menu": "Multiplayer > Local Game via Bluetooth > Host a Game / Search for Local Game",
-    "status": "broken",
-    "statusNote": "Hosting works: after the force limit and the map the host waits for players. The other player's search lists the host, but choosing it freezes that player's game on \"Choose a host to join\": nothing is drawn any more, no key is taken and no connection is tried, while the host keeps waiting. Seen twice. Hot Seat was not tried."
+    "status": "plays",
+    "statusNote": "A Cleanse Mission between two pages: the host picked the joiner and set up both sides, the joiner chose its army, and the battle loaded on both. Both deployed, the host moved a tank and ended its phase, the joiner moved a truck, and the turn came back to the host; the waiting screen showed each move. The game used to freeze on choosing the host: an emulator fault. Hot Seat plays too."
   },
   "controls": {
-    "source": "Seen by pressing keys in the menus and in the deployment phase of a skirmish battle; the title screen itself says to press key 5. The game's Tutorial and the later phases of a turn (moving, shooting, ending the turn) were not gone through, so keys used only there are missing.",
+    "source": "Seen by pressing keys in the menus, in the deployment phase of a skirmish battle and in the first turn of a two-player battle; the title screen itself says to press key 5. The game's Tutorial and the shooting and assault phases were not gone through, so keys used only there are missing.",
     "actions": {
       "up": "Move the cursor or the unit being placed; move the selection in menus",
       "down": "Move the cursor or the unit being placed; move the selection in menus",
       "left": "Move the cursor or the unit being placed",
       "right": "Move the cursor or the unit being placed",
-      "5": "Start from the title; select and confirm (place a unit)",
+      "5": "Start from the title; select and confirm (place a unit, choose a unit, move it to the square)",
       "ok": "Start from the title (like 5); select in menus; continue from the briefing and the turn banner",
       "lsk": "Select in menus; pause in a battle",
-      "rsk": "Back in menus; pause in a battle"
+      "rsk": "Back in menus; pause in a battle",
+      "1": "In a battle: go to the next unit",
+      "2": "In a battle: the in-game menu (Back, End Phase, Quit, Audio Settings)",
+      "7": "In a battle: what kind of terrain the cursor is on"
     }
   },
   "test": {

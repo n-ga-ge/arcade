@@ -10,26 +10,33 @@
   "status": "ingame",
   "notes": [
     "The game is in English; Options has a Language setting.",
-    "Save from the pause menu (either soft key, then Save Game). Load-a-Sim on the main menu brings a saved sim back."
+    "Save from the pause menu (either soft key, then Save Game). Load-a-Sim on the main menu brings a saved sim back.",
+    "Bluetooth Auctions are in the game, not in a menu: stand next to the computer in the middle of the Public Library (east of the Clock Tower; Show Map names it), press 5, then Host Auction or Join Auction. In a new game the road out of the farm is closed, so the library comes later."
   ],
   "multiplayer": {
     "modes": [
-      "bluetooth"
+      "bluetooth",
+      "arena"
     ],
-    "status": "untested",
-    "statusNote": "Not found, so not tried. The main menu (Create-a-Sim, Load-a-Sim, Options, Quit Game), with and without a saved sim, its Options, and the pause menu of a new game (Show Map, Catalog, Jobs, Options, Save Game) have no multiplayer entry. The game's files include a Bluetooth library (GAMECOMMS.DLL), so it should have Bluetooth play somewhere later in the game."
+    "players": 2,
+    "menu": "In play: the Public Library's computer (5 next to it) > Host Auction / Join Auction",
+    "status": "plays",
+    "statusNote": "Two players in one room, each with a sim at the library's computer (from saves made for the test: a new sim cannot walk there yet). One chose Host Auction, the other Join Auction and the host's name; both read \"Paradise Island unlocked!\". The host put up an End Table and lowered its price, the other raised the bid; where they met it was sold: the table and the money changed hands on both screens."
   },
   "controls": {
-    "source": "The game has no controls screen. Select, Go Back, Resume, Save Game, Yes and No are from the labels above the soft keys; the direction pad, 5, the soft keys and * were tried in the menus, in Create-a-Sim, while walking on the farm and in a conversation. Next to a sign and a tree 5, OK, 7, 0 and # did nothing; using an object was not seen.",
+    "source": "The game has no controls screen. Select, Go Back, Resume, Save Game, Yes and No are from the labels above the soft keys; the direction pad, 5, the soft keys and * were tried in the menus, in Create-a-Sim, while walking on the farm and in a conversation. 5 at the library's computer, with the yellow arrow over it, opened its menu and 7 closed it; * showed the character menus, 2 and 3 their pages. In an auction between two players up and down moved the bid and the price.",
     "actions": {
-      "up": "Walk; move in menus",
-      "down": "Walk; move in menus; scroll a sim's answer (conversation)",
+      "up": "Walk; move in menus; raise your bid (auction)",
+      "down": "Walk; move in menus; scroll a sim's answer (conversation); lower your price or bid (auction)",
       "left": "Walk; change a value or the save slot",
       "right": "Walk; change a value or the save slot",
-      "5": "Talk to the sim next to you; pick a line; start, select and confirm in menus; type a letter (name)",
+      "5": "Use the object under the yellow arrow; talk to a sim; pick a line; select in menus; type a letter (name)",
+      "7": "Close an object's menu; leave an auction",
+      "2": "Previous page of the character menus",
+      "3": "Next page of the character menus (Goals, your sim, Pockets)",
       "lsk": "Pause menu (in play); Select, Yes, Save Game or Load Game (menus)",
       "rsk": "Pause menu (in play); Go Back, Resume, Cancel or No (menus)",
-      "star": "Open and close the Goals screen (in play)"
+      "star": "Open and close the character menus, Goals first (in play)"
     },
     "notes": [
       "Create-a-Sim: on the name screen pick letters with 5, then choose Done. On the personality screen hand out all the points (right on a trait) before 5 accepts the sim.",

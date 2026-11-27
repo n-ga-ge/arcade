@@ -8,7 +8,7 @@
   "status": "ingame",
   "statusNote": "Logos, title and menus work. All eight arcade games start from Choose Game (Asteroids, Battlezone, Black Widow, Lunar Lander, Millipede, Missile Command, Red Baron, Super Breakout); Asteroids was played: the ship turns, thrusts and fires. The four Atari 2600 extras are locked until score targets are met, as on the console.",
   "notes": [
-    "Each game opens on its arcade attract screen; press 1 to start a one-player game.",
+    "Each game opens on its arcade attract screen; press 1 to start a one-player game, or 2 (3 in Black Widow) for two players who take turns on this device, as the Control Keys screens say; tried in Asteroids.",
     "Either soft key pauses a game. The pause menu has Control Keys (that game's keys, which can be changed there), Game Settings, and Quit Game to go back to the game list.",
     "Adventure, Surround, Video Chess and Yars' Revenge (Atari 2600) unlock by reaching a score in Missile Command, Millipede, Red Baron and Asteroids.",
     "N-Gage Arena is no longer online, so its menu entry does nothing useful here."
@@ -18,7 +18,8 @@
       "arena",
       "hotseat"
     ],
-    "status": "untested"
+    "status": "untested",
+    "statusNote": "Two players take turns on one device, as at the arcade: 2 on a game's attract screen (3 in Black Widow) starts a game for two. In Asteroids the turn passed at each lost ship (\"PLAYER 2\", \"PLAYER 1\"), each player with a score and ships of their own, until \"PLAYER 2 GAME OVER\". The other games were not tried that way."
   },
   "controls": {
     "source": "Each game's Control Keys screen in its pause menu (defaults). Movement on the direction pad is not listed there; it was confirmed in Asteroids (turn and thrust) and is assumed for the other games.",

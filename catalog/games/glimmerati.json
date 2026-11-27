@@ -22,7 +22,7 @@
     "players": 4,
     "menu": "Start Game > Multiplayer Race > Host Game / Join Game",
     "status": "plays",
-    "statusNote": "Two players in one room: one hosts and opens Player Setup, the other joins and picks the host from the list, the host chooses Launch Game and both pick a car; a race in Milan ran on both screens, each sees the other's car under its name in the room, one player's pause is shown to the other, and the host's race is cancelled when the other quits. More than two players were not tried."
+    "statusNote": "Two players in one room: one hosts and opens Player Setup, the other joins and picks the host, the host chooses Launch Game and both pick a car; a race in Milan runs on every screen, with two players and with three, each seeing the others' cars; a pause shows to all, and a quit cancels the race for all. The race no longer stops after the join (the two drop the link at once there)."
   },
   "controls": {
     "source": "The game's defaults from Options > Control Settings (the game can change them there). Accelerating, steering, the map, the soft keys and the pause menu were confirmed in a race.",

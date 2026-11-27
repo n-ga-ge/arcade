@@ -61,7 +61,8 @@
       "properties": {
         "engine": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 64, "description": "The profile that reads this game's rasteriser: catalog/enhance/<engine>.json." },
         "status": { "enum": ["experimental", "verified"], "description": "experimental (the capture passes tools/re/enhancetest.py; the picture on the GPU layer was not looked at in play), verified (played at a higher resolution and the picture is right)." },
-        "note": { "type": "string", "maxLength": 400, "description": "What is not right yet, or what a player should know." }
+        "note": { "type": "string", "maxLength": 400, "description": "What is not right yet, or what a player should know." },
+        "speed": { "type": "boolean", "description": "true: the game may have its 3D drawn by the graphics card at its own resolution so that it runs faster (the player's speed mode, which it may switch on by itself on a device too slow for the game). Only for a game whose picture was looked at in play that way and is right, and whose frames it was measured to gain (docs/enhancements.md, \"The speed mode\"). Left out: not allowed." }
       }
     },
     "controls": {

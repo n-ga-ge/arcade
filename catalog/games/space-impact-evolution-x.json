@@ -12,7 +12,7 @@
     "The game reaches its main menu by itself, a few seconds after the Space Impact logo.",
     "The right soft key pauses a game and opens Continue, Save game, Options and End game.",
     "Save game and the high scores ask for a three-letter name: type it with the number keys (2 gives A, 3 gives D, 4 gives G), then choose Ok.",
-    "New game also offers 2-player as server or client, a game over Bluetooth. It does not start here: either choice returns to the same menu.",
+    "New game also offers 2-player as server or client, a game over Bluetooth for two in one room: the server waits, and once the client has found it the server picks a craft and the level starts on both.",
     "A plain Series 60 application rather than an N-Gage card title: it has no N-Gage start screens."
   ],
   "multiplayer": {
@@ -21,8 +21,8 @@
     ],
     "players": 2,
     "menu": "Play > New game > 2-player (server) / 2-player (client)",
-    "status": "broken",
-    "statusNote": "Neither player gets past the menu: choosing 2-player (server) or 2-player (client) leaves the game on the same menu with Play selected again, and it neither hosts nor searches. At that moment the game asks for the phone's dialog that switches Bluetooth on, which the emulator does not have."
+    "status": "plays",
+    "statusNote": "Two players in one room: one chooses 2-player (server) and waits at \"Please wait\", the other 2-player (client); the server picks a craft and the first level starts on both, each screen with both ships and one score. Each ship went where its player steered it on the other's screen too, and the score counted up alike on both. Only the start of the first level was played."
   },
   "controls": {
     "source": "The game's Help screen and its Options > Control keys screen (Fire: 5, Fire Special: 7, the defaults); the soft keys and OK by pressing them in the menus and in play.",

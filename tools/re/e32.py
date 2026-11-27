@@ -199,28 +199,36 @@ NOISE = re.compile(r'\s*<_binary_[^>]*>')
 TARGET = re.compile(r'\b(bl?[a-z]{0,2}|blx)\s+0x([0-9a-f]+)')
 
 
-def disassemble(image, start, length, thumb=False):
-    """[(offset, raw word, text)] for a stretch of the code section."""
-    start &= ~1 if thumb else ~3
-    length = max(4, min(length, len(image.code) - start))
+def objdump(data, thumb=False):
+    """[(offset, raw word, text)] of a stretch of code, through the ARM objdump of the toolchain."""
     with tempfile.TemporaryDirectory(prefix='e32-') as scratch:
         # Short fixed names: llvm-objcopy makes symbols out of the path.
         raw, obj = os.path.join(scratch, 'c'), os.path.join(scratch, 'o')
         with open(raw, 'wb') as out:
-            out.write(image.code[start:start + length])
+            out.write(data)
         subprocess.run([objdump_tool('llvm-objcopy'), '-I', 'binary', '-O', 'elf32-littlearm',
                         '--rename-section', '.data=.text,code', raw, obj], check=True)
         text = subprocess.run([objdump_tool('llvm-objdump'), '-d', '--triple=' + ('thumbv5te' if thumb else 'armv5te'), obj],
                               check=True, capture_output=True, text=True).stdout
-    thunks = image.thunks()
     out = []
     for line in text.splitlines():
         match = LINE.match(line)
         if not match:
             continue
-        offset = start + int(match.group(1), 16)
         body = NOISE.sub('', match.group(3)).replace('\t', ' ')
         body = re.sub(r'\s*@ imm = #-?0x[0-9a-f]+', '', body)
+        out.append((int(match.group(1), 16), match.group(2).split()[0], body))
+    return out
+
+
+def disassemble(image, start, length, thumb=False):
+    """[(offset, raw word, text)] for a stretch of the code section."""
+    start &= ~1 if thumb else ~3
+    length = max(4, min(length, len(image.code) - start))
+    thunks = image.thunks()
+    out = []
+    for at, raw, body in objdump(image.code[start:start + length], thumb):
+        offset = start + at
 
         def absolute(m):
             target = start + int(m.group(2), 16)
@@ -237,7 +245,7 @@ def disassemble(image, start, length, thumb=False):
                     value = image.word(where)
                     inside = image.base <= value < image.base + len(image.code)
                     body += f'   ; [{where:#x}] = {value:#x}' + (f' (code+{value - image.base:#x})' if inside else '')
-        out.append((offset, match.group(2).split()[0], body))
+        out.append((offset, raw, body))
     return out
 
 

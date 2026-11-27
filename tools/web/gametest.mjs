@@ -8,10 +8,15 @@
 //                      emulator's last screenshot) are written
 //   --browser NAME     chrome-software (default): Playwright's own Chromium with
 //                      software rendering, which is what a CI container has;
-//                      chrome: the toolchain's Chrome on this machine's GPU
+//                      chrome: the toolchain's Chrome on this machine's GPU;
+//                      firefox: Playwright's Firefox, drawing with what the
+//                      machine has (Mesa's software renderer in a CI container)
 //   --port N           port for the dev server this tool starts (default: a free one)
 //   --bin DIR          web build to test (default: eka2l1/build/web/bin of this
 //                      checkout, else of $ARCADE_MAIN)
+//   --shell DIR        page sources (eka2l1/src/emu/web/shell of a checkout) laid
+//                      over that build's own, to test a change to the page
+//                      against a player that was built before it
 //   --assets DIR       folder with NGAGE.ROM and games/<slug>.zip (default:
 //                      testdata/ of this checkout, else of $ARCADE_MAIN); an
 //                      N-Gage 2.0 game ("platform": "ngage2") needs
@@ -26,6 +31,16 @@
 //                      as soon as the game runs, with replacing off, and record
 //                      in the result what it captured: shows that the hooks do
 //                      not disturb the game (docs/enhancements.md)
+//   --enhance-scale N  with --enhance: once the script has run, have the
+//                      graphics card draw the game's 3D at N times its size (1
+//                      to 8; 1 is the speed mode), the game's own rasteriser
+//                      skipped. The checks that follow (the game runs, draws,
+//                      is shown, and changes) then hold for the game played
+//                      that way
+//   --take-turns       a key press and a screenshot of the test's own wait for
+//                      each other. Only for a player built before keys were
+//                      queued (it froze in Firefox when the two met); the test
+//                      lets them overlap otherwise, as they do for a visitor
 //
 // Levels, from what a machine can check:
 //   broken   the game did not install or launch, the page reported an error,
@@ -57,8 +72,14 @@
 // those of the last one. To try this path without waiting for a game to quit,
 // GAMETEST_END_ATTEMPTS=N ends each of the first N attempts as if the game had
 // exited, as soon as it runs (for testing this script only). A later attempt is
+// GAMETEST_INPUT_DIRECT=1 has the player deliver keys on the page's thread, as
+// it did before it queued them: in Firefox the test then ends with "the page's
+// thread stopped answering during a key press" for a game that reads pixels
+// when a key arrives (Civilization), which is the fault the overlap of keys
+// and screenshots is there to catch (for testing this script only). A later attempt is
 // started only when it fits, with its whole time limit, in 14 minutes from the
-// start (ATTEMPTS_WITHIN_MS), so that the CI job's 20 minutes hold the run.
+// start (ATTEMPTS_WITHIN_MS), so that a run never takes more than 20 minutes:
+// a CI job runs the game twice, in Chromium and in Firefox, and has 45.
 //
 // Exit code 0 on pass, 1 on fail, 2 when the command line is wrong. It always
 // ends: every wait has a limit and the browser and the server are stopped.
@@ -66,20 +87,23 @@
 // Beside the verdict the result keeps what the player's diagnostics said about
 // the run ("perf": frame rates and the codes of its findings; perfFrom() in
 // gamecheck.mjs, docs/diagnostics.md). That is a record only: it never changes
-// pass or fail, and a player without diagnostics has no such block.
-import { chromium } from 'playwright';
+// pass or fail, and a player without diagnostics has no such block. So is
+// "keys": how many key events of the script the guest was given and how long
+// each took to get there (askKeys()).
+import { chromium, firefox } from 'playwright';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLATFORM_FILES, SHOWN_AT, checkScript, difference, gameQuery, likeness, perfFrom, picture, platformOf, scriptMs, stepTiming, targetLevel, verdict, rank } from './gamecheck.mjs';
+import { BROWSER_NAMES, FIREFOX_PREFS, PLATFORM_FILES, SHOWN_AT, checkScript, difference, gameQuery, likeness, perfFrom, picture, platformOf, scriptMs, stepTiming, targetLevel, verdict, rank } from './gamecheck.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OPTIONS = { game: 'value', out: 'value', browser: 'value', port: 'value', bin: 'value', assets: 'value', entry: 'value', 'time-limit': 'value', verbose: 'flag', enhance: 'value' };
+const OPTIONS = { game: 'value', out: 'value', browser: 'value', port: 'value', bin: 'value', shell: 'value', assets: 'value', entry: 'value', 'time-limit': 'value', verbose: 'flag', enhance: 'value', 'enhance-scale': 'value', 'take-turns': 'flag' };
 
 function usage(message) {
-  console.error(`${message}\nusage: node tools/web/gametest.mjs --game <slug> --out <dir> [--browser chrome-software|chrome] [--port N] [--bin DIR] [--assets DIR] [--entry FILE] [--time-limit SEC] [--verbose] [--enhance FILE]`);
+  console.error(`${message}\nusage: node tools/web/gametest.mjs --game <slug> --out <dir> [--browser chrome-software|chrome|firefox] [--port N] [--bin DIR] [--shell DIR] [--assets DIR] [--entry FILE] [--time-limit SEC] [--verbose] [--enhance FILE [--enhance-scale N]] [--take-turns]`);
   process.exit(2);
 }
 
@@ -104,7 +128,8 @@ if (!args.game && args.entry) {
 if (!args.game) usage('--game is required');
 // The name becomes part of file names and of a URL.
 if (typeof args.game !== 'string' || !/^[a-z0-9-]+$/.test(args.game)) usage(`not a game name: ${args.game}`);
-if (args.browser && !['chrome-software', 'chrome'].includes(args.browser)) usage(`unknown browser: ${args.browser}`);
+if (args.browser && !BROWSER_NAMES.includes(args.browser)) usage(`unknown browser: ${args.browser}`);
+if (args['enhance-scale'] !== undefined && (!args.enhance || !/^[1-8]$/.test(args['enhance-scale']))) usage('--enhance-scale takes 1 to 8 and needs --enhance FILE');
 for (const name of ['port', 'time-limit']) {
   if (args[name] !== undefined && !(Number(args[name]) > 0)) usage(`--${name} must be a positive number`);
 }
@@ -114,6 +139,7 @@ for (const name of ['port', 'time-limit']) {
 const MAIN = process.env.ARCADE_MAIN || ROOT;
 const firstWith = (file, ...folders) => folders.find((folder) => fs.existsSync(path.join(folder, file))) || folders[0];
 const binDir = path.resolve(args.bin || firstWith('eka2l1_web.wasm', path.join(ROOT, 'eka2l1', 'build', 'web', 'bin'), path.join(MAIN, 'eka2l1', 'build', 'web', 'bin')));
+const shellDir = args.shell ? path.resolve(args.shell) : null;
 const assetsDir = path.resolve(args.assets || firstWith('NGAGE.ROM', path.join(ROOT, 'testdata'), path.join(MAIN, 'testdata')));
 const outDir = path.resolve(args.out);
 const browserName = args.browser || 'chrome-software';
@@ -156,6 +182,7 @@ const attemptState = () => ({
   shotBlank: true,
   console: [],
   enhance: null, // with --enhance: the capture machine's counters after the script
+  keys: null, // how the script's keys reached the guest, when the player can say
 });
 const run = {
   slug: args.game,
@@ -171,8 +198,8 @@ const run = {
 const FORCED_ENDS = Number(process.env.GAMETEST_END_ATTEMPTS) || 0;
 const MAX_ATTEMPTS = 3;
 // A later attempt is only started when it fits in this much time from the
-// start of the run, with its whole time limit: a CI job has 20 minutes, and
-// one stopped at its timeout writes no result.
+// start of the run, with its whole time limit: a CI job has 45 minutes for
+// two runs, one per browser, and one stopped at its timeout writes no result.
 const ATTEMPTS_WITHIN_MS = 14 * 60000;
 let browser = null;
 let server = null;
@@ -254,6 +281,7 @@ async function finish() {
   if (run.earlier.length) result.earlierAttempts = run.earlier;
   if (run.enhance) result.enhance = run.enhance;
   if (run.perf) result.perf = run.perf;
+  if (run.keys) result.keys = run.keys;
   if (better) {
     result.better = true;
     result.note = `listed as ${expect}, reached ${run.reached}: the catalogue entry can be updated`;
@@ -280,12 +308,14 @@ async function finish() {
     const { findings, ...numbers } = run.perf;
     console.log(`diagnostics  ${run.slug}  ${Object.entries(numbers).map(([name, value]) => `${name} ${value}`).join(', ')}; findings: ${findings.join(', ') || 'none'}`);
   }
+  if (run.keys) console.log(`keys  ${run.slug}  ${Object.entries(run.keys).map(([name, value]) => `${name} ${value}`).join(', ')}`);
   console.log(`${result.pass ? 'PASS' : 'FAIL'}  ${run.slug}  ${level}${expect ? ` (expected ${expect})` : ''} in ${result.seconds} s${run.attempt > 1 ? ` after ${run.attempt} attempts` : ''}${better ? '  BETTER than listed' : ''}${error ? `  ${error}` : ''}`);
 
   // Closing can hang when the browser is stuck; exiting kills what is left
   // (Playwright ends its browsers when this process exits).
   if (browser) await Promise.race([browser.close().catch(() => {}), sleep(5000)]);
   if (server) server.kill('SIGKILL');
+  dropBrowserTemp();
   process.exit(result.pass ? 0 : 1);
 }
 
@@ -297,7 +327,7 @@ function failed(error) {
   run.ended = level === 'broken' && error instanceof Problem && error.ended === true;
 }
 
-process.on('exit', () => { if (server) server.kill('SIGKILL'); });
+process.on('exit', () => { if (server) server.kill('SIGKILL'); dropBrowserTemp(); });
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
   process.on(signal, () => {
     failed(setupProblem(`interrupted by ${signal} while ${run.phase}`));
@@ -324,7 +354,7 @@ async function startServer() {
   // binds it, so that is tried again; a port the caller asked for is not.
   for (let attempt = 1; ; attempt++) {
     const port = args.port ? Number(args.port) : await freePort();
-    const child = spawn('python3', ['-I', path.join(ROOT, 'tools', 'web', 'devserver.py'), '--bin', binDir, '--assets', assetsDir, String(port)], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('python3', ['-I', path.join(ROOT, 'tools', 'web', 'devserver.py'), '--bin', binDir, ...(shellDir ? ['--shell', shellDir] : []), '--assets', assetsDir, String(port)], { stdio: ['ignore', 'pipe', 'pipe'] });
     let output = '';
     let exited = false;
     child.stdout.on('data', (chunk) => { output = (output + chunk).slice(-2000); });
@@ -367,7 +397,35 @@ const BROWSERS = {
   'chrome-software': () => chromium.launch({ ...LAUNCH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }),
   // The toolchain's Chrome for Testing on the machine's GPU, as in suite.mjs.
   chrome: async () => chromium.launch({ ...LAUNCH, executablePath: toolchainChrome(), args: ['--use-gl=angle', '--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist'] }),
+  // Playwright's Firefox (its preferences are in gamecheck.mjs). It draws
+  // WebGL2 with what the machine has: the GPU on a laptop, Mesa's software
+  // renderer (llvmpipe) in a CI container. There it needs a display, which
+  // may be Xvfb (tools/ci/with-display.sh), because headless Firefox makes no
+  // GL context without one; without it, or without Mesa, the page says that
+  // the browser lacks WebGL2, and FIREFOX_WEBGL below is what the test adds.
+  // Firefox keeps what a page holds as large blobs (the firmware and the game
+  // it downloaded) in files of the temporary folder, mozilla-temp-<number>,
+  // and leaves them there when it is stopped the hard way, as it is at the
+  // end of a run: some 40 MB a run, 3.8 GB after the 65 games of the
+  // catalogue, on a /tmp that is memory. So it gets a temporary folder of its
+  // own, which this tool removes (dropBrowserTemp).
+  firefox: () => {
+    browserTemp = fs.mkdtempSync(path.join(os.tmpdir(), 'gametest-firefox-'));
+    return firefox.launch({ ...LAUNCH, firefoxUserPrefs: FIREFOX_PREFS, env: { ...process.env, TMPDIR: browserTemp } });
+  },
 };
+let browserTemp = null;
+function dropBrowserTemp() {
+  if (!browserTemp) return;
+  try {
+    fs.rmSync(browserTemp, { recursive: true, force: true });
+  } catch {
+    // Not worth a failed run; the next start of the machine clears it.
+  }
+  browserTemp = null;
+}
+// For the page's message that the browser has no WebGL2, in Firefox.
+const FIREFOX_WEBGL = 'headless Firefox draws WebGL2 only with a display and a GL library: in a container run this under tools/ci/with-display.sh, which starts Xvfb, and install Mesa (libegl1, libgl1-mesa-dri)';
 
 // --- the page --------------------------------------------------------------------
 
@@ -402,6 +460,59 @@ const probe = (session = false) => ask(async (wantSession) => {
   return out;
 }, session);
 
+// What draws the game's picture, for the result: the numbers of a run say
+// little without it. The page knows (support.js). Firefox tells a page only a
+// family of graphics cards ("Intel(R) HD Graphics, or similar", and a name of
+// that kind for a software renderer too), so there the test asks a WebGL
+// context of its own for the driver's name, which the launch preferences let
+// it have. It asks once, in a page of its own that is closed before the
+// player is opened: a second WebGL context made on the player's page while a
+// game runs made the hang described at turn() below all but certain, in a
+// player that still delivered keys on the page's thread.
+// null when nobody can say.
+let firefoxRenderer = null;
+async function askFirefoxRenderer() {
+  let asking = null;
+  try {
+    asking = await browser.newPage();
+    firefoxRenderer = await withTimeout(asking.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '') || null : null;
+    }), ANSWER_MS, 'the renderer');
+  } catch {
+    firefoxRenderer = null;
+  }
+  if (asking) await Promise.race([asking.context().close().catch(() => {}), sleep(5000)]);
+}
+const rendererName = async () => firefoxRenderer || ask(() => {
+  const support = window.eka2l1Page.support;
+  return support && support.webgl ? support.webgl.renderer : null;
+}, null, 'the renderer').catch(() => null);
+
+// A key press and a screenshot of the emulator overlap, as a visitor's keys
+// overlap with whatever reads pixels: the watcher's screenshots come while the
+// script presses its keys. That is on purpose. A player that delivered a key
+// on the page's thread froze for good in Firefox when the key came during a
+// pixel read (the page's thread waited in a loop for the emulator's lock, the
+// game's thread held the lock and waited for the read, and in Firefox a
+// worker's gl.readPixels() does not return while the page's thread is busy:
+// docs/emulator-port.md, "Keys and touches"). Civilization, whose first key
+// comes with the watcher's first screenshot, did in five runs of six. The
+// player now queues its keys for a thread of their own; were that undone, this
+// test would say KEY_HANG again.
+// With --take-turns a key press and a screenshot wait for each other, which
+// is how the test had to run against a player from before that queue.
+let turns = Promise.resolve();
+const turn = (work) => {
+  if (!args['take-turns']) return work();
+  const mine = turns.then(work, work);
+  turns = mine.catch(() => {});
+  return mine;
+};
+const KEY_HANG = ': the page\'s thread stopped answering during a key press';
+const FIREFOX_KEY_HANG = ' (a player that delivers keys on the page\'s thread does this in Firefox: it waits for the emulator\'s lock while the game thread, which holds the lock, waits for a pixel read that Firefox does not finish while the page\'s thread is busy. docs/emulator-port.md, "Keys and touches"; --take-turns is the way round it for a player built before the input queue)';
+
 // With --enhance: what the capture machine counted, for every hook of the
 // profile's images that are loaded (those of other games are left out).
 let enhanceLoaded = false;
@@ -418,10 +529,10 @@ async function readEnhance() {
 
 // The emulator's own screenshot: the guest's screen, whatever the page shows.
 async function guestShot(keep = true) {
-  const bytes = await ask(async () => {
+  const bytes = await turn(() => ask(async () => {
     const res = await window.eka2l1.request('GET', '/v1/screenshot');
     return res.status === 200 ? Array.from(res.body) : null;
-  }, null, 'screenshot');
+  }, null, 'screenshot'));
   if (!bytes) return null;
   const png = Buffer.from(bytes);
   const seen = picture(png);
@@ -438,6 +549,14 @@ async function guestShot(keep = true) {
 // when presenting the frame to the page fails.
 // The page's own overlays (the "click for sound" hint) are hidden for the
 // picture, so that only the canvas is compared.
+// Chromium takes this picture from its compositor. Firefox has the page's own
+// process paint it again, from what each element holds, and a canvas that a
+// worker draws holds a picture there only while the browser still ties the two
+// together. A player that let Firefox cut that tie (the canvas handed to the
+// graphics thread by way of another worker: shell/canvas.js of the fork has
+// the story) gives a transparent canvas here and fails the check, and where
+// Firefox composites in software, as in a CI container, the visitor's screen
+// stood still as well.
 async function pageShot() {
   const overlays = (hidden) => page.evaluate((hide) => {
     for (const id of ['overlay', 'setup']) {
@@ -514,7 +633,7 @@ async function watcher() {
       }
       // Before the game runs the session is not asked: the page's record says it.
       if (state.gameEnded) throw ended(`the game ended by itself while ${run.phase}${state.status ? `: ${state.status}` : ''}`);
-      if (state.error) throw problem(`the page reported: ${state.status}`);
+      if (state.error) throw problem(`the page reported: ${state.status}${browserName === 'firefox' && /WebGL2/.test(state.status) ? ` (${FIREFOX_WEBGL})` : ''}`);
       if (watch.running) {
         if (watch.lastFrames >= 0 && state.frames > watch.lastFrames) watch.sawFrames = true;
         watch.lastFrames = state.frames;
@@ -604,6 +723,30 @@ async function pictureChanges(before, press, actionKeys = []) {
   return null;
 }
 
+// How the keys of the script reached the guest, as the result's "keys" block:
+// how many key events the player was handed, how many its input thread gave
+// the guest and how many it dropped, and the delay from the call on the page
+// to the event being in the guest's queue (GET /v1/web/input of the web
+// frontend: mean, longest, and the shares under 1 ms and under 16 ms). A
+// record only, like "perf". null for a player without that route.
+async function askKeys() {
+  try {
+    const input = await withTimeout(page.evaluate(async () => {
+      const res = await window.eka2l1.request('GET', '/v1/web/input');
+      return res.status === 200 ? res.json() : null;
+    }), PERF_MS, 'the input queue');
+    // No key, no record: a game without a script has none to speak of.
+    if (!input || !input.delay || !input.posted) return null;
+    const under = (us) => Number((input.delay.classes.filter((c) => c.underUs !== null && c.underUs <= us).reduce((sum, c) => sum + c.count, 0) / Math.max(1, input.delay.count)).toFixed(3));
+    return {
+      events: input.posted, delivered: input.delivered, dropped: input.dropped.full + input.dropped.detached + input.dropped.stale,
+      meanMs: Number((input.delay.meanUs / 1000).toFixed(2)), maxMs: Number((input.delay.maxUs / 1000).toFixed(1)), under1Ms: under(1000), under16Ms: under(16000),
+    };
+  } catch {
+    return null;
+  }
+}
+
 // What the player's diagnostics say about the run so far, as the result's
 // "perf" block, or null. Never in the way: it does not go through ask(), so a
 // game that has just failed can still be asked what it found, and a player
@@ -677,6 +820,7 @@ async function prepare() {
   const limitMs = args['time-limit'] ? Number(args['time-limit']) * 1000 : startTimeout + (script ? Math.round(scriptMs(script) * 1.5) : BOOT_MAX_MS) + 150000;
 
   for (const [file, hint] of [[path.join(binDir, 'eka2l1_web.wasm'), 'build it with tools/ci/build-web.sh or pass --bin'],
+    ...(shellDir ? [[path.join(shellDir, 'eka2l1-client.js'), '--shell takes the folder with the page\'s sources, eka2l1/src/emu/web/shell of a checkout']] : []),
     ...Object.values(PLATFORM_FILES[platformOf(entry)]).map((firmware) => [path.join(assetsDir, ...firmware.split('/')), 'fetch it with tools/assets/fetch.py --fw <slug> or pass --assets']),
     [path.join(assetsDir, 'games', `${run.slug}.zip`), 'fetch it with tools/assets/fetch.py, pack it with tools/games/pack.py, or pass --assets']]) {
     if (!fs.existsSync(file)) throw setupProblem(`missing ${file}: ${hint}`);
@@ -692,6 +836,7 @@ async function prepare() {
     throw setupProblem(`could not start ${browserName}: ${firstLine(error)}`);
   }
   run.version = browser.version();
+  if (browserName === 'firefox') await askFirefoxRenderer();
   // A browser that goes away is not the game's doing.
   browser.on('disconnected', () => { if (!finished) failNow(setupProblem(`the browser went away while ${run.phase}`)); });
   return { entry, script, startTimeout, attempts, limitMs, port };
@@ -768,10 +913,13 @@ async function attempt({ entry, script, startTimeout, limitMs, port }) {
   await waitRunning(startTimeout);
   const since = Date.now();
   watch.running = true;
-  run.renderer = await ask(() => {
-    const support = window.eka2l1Page.support;
-    return support && support.webgl ? support.webgl.renderer : null;
-  }).catch(() => null);
+  run.renderer = await rendererName();
+
+  if (process.env.GAMETEST_INPUT_DIRECT) {
+    // For testing this script only: the player delivers keys on the page's
+    // thread, as it did before it queued them (see turn()).
+    await ask(async () => (await window.eka2l1.request('PATCH', '/v1/web/input', { direct: true })).status, null, 'the input switch');
+  }
 
   if (args.enhance) {
     run.phase = 'loading the enhancement profile';
@@ -787,10 +935,14 @@ async function attempt({ entry, script, startTimeout, limitMs, port }) {
   // Keys go straight to the emulator by N-Gage name: the page's own bindings
   // differ per game.
   const codes = await ask(async () => (await import('./eka2l1-client.js')).KEYS, null, 'key table');
+  const send = (key, down) => turn(() => ask(([code, pressed]) => window.eka2l1.key(code, pressed), [codes[key], down], down ? 'key down' : 'key up')).catch((error) => {
+    if (!(error instanceof Problem) || !error.cause || !error.cause.timedOut) throw error;
+    throw new Problem(`${error.message}${KEY_HANG}${browserName === 'firefox' ? FIREFOX_KEY_HANG : ''}`, error.level, error.cause);
+  });
   const press = async (key, hold) => {
-    await ask(([code]) => window.eka2l1.key(code, true), [codes[key]], 'key down');
+    await send(key, true);
     await pause(hold);
-    await ask(([code]) => window.eka2l1.key(code, false), [codes[key]], 'key up');
+    await send(key, false);
   };
 
   if (script) {
@@ -806,6 +958,26 @@ async function attempt({ entry, script, startTimeout, limitMs, port }) {
   if (args.enhance) {
     const status = await readEnhance();
     if (!status.active) throw setupProblem('the enhancement profile matches no code of this game: no hook was placed');
+    if (args['enhance-scale']) {
+      run.phase = 'switching the enhancement layer on';
+      const scale = Number(args['enhance-scale']);
+      const presentsBefore = status.presents;
+      const patched = await ask(async ([wanted]) => {
+        const res = await window.eka2l1.request('PATCH', '/v1/enhance', JSON.stringify({ scale: wanted }));
+        return { ok: res.ok, status: res.status };
+      }, [scale], 'enhancement scale');
+      if (!patched.ok) throw setupProblem(`PATCH /v1/enhance { scale: ${scale} } was refused (${patched.status})`);
+      // A few pictures drawn that way before anything is checked.
+      await pause(3000);
+      const drawn = await readEnhance();
+      run.enhance.scale = drawn.scale;
+      run.enhance.composed = drawn.composed;
+      run.enhance.layerFailed = Boolean(drawn.layerFailed);
+      if (drawn.layerFailed) throw setupProblem('the emulator could not draw the 3D itself (layerFailed)');
+      // Without these the checks below would hold for the game drawing its 3D itself.
+      if (drawn.scale !== scale || !drawn.replace) throw setupProblem(`the emulator did not take the scale ${scale}: it says scale ${drawn.scale}, replace ${drawn.replace} (a build without the GPU layer?)`);
+      if (!(drawn.presents > presentsBefore)) throw setupProblem('no picture went through the layer in three seconds');
+    }
   }
   // A game with no script is watched for a while. One whose script was too
   // short to see a picture gets the same patience before it is called blank.
@@ -818,6 +990,7 @@ async function attempt({ entry, script, startTimeout, limitMs, port }) {
   // emulator and press keys of their own, which is not the game's speed.
   run.perfAsked = true;
   run.perf = await guard(askPerf());
+  run.keys = await guard(askKeys());
 
   // How far did it get? Still here means: installed, launched, no reported
   // error, no abort, not exited.
@@ -852,9 +1025,19 @@ async function attempt({ entry, script, startTimeout, limitMs, port }) {
   // one colour is broken for the visitor, whatever the emulator says.
   const alike = await shownOnPage();
   run.checks.pageLikeness = alike;
+  // How the canvas got to the graphics thread: 'direct' in one transfer
+  // (shell/canvas.js of the fork), null in a player from before that. A
+  // record, except that it explains the failure below in Firefox.
+  const handoff = await ask(() => {
+    const given = window.eka2l1Page.emu && window.eka2l1Page.emu.canvasHandoff;
+    return given && typeof given.state === 'string' ? given.state : null;
+  }, null, 'the canvas hand-over').catch(() => null);
+  run.checks.canvasHandoff = handoff;
   if (alike !== null && alike < SHOWN_AT) {
     run.reached = 'broken';
-    run.error = `the game draws, but the page does not show it (likeness ${alike}, needs ${SHOWN_AT}): the visitor sees something else`;
+    const why = browserName === 'firefox' && handoff !== 'direct'
+      ? '; this player hands its canvas to the graphics thread by way of another worker, and Firefox then cuts the page off from the picture (the fork\'s shell/canvas.js is the remedy)' : '';
+    run.error = `the game draws, but the page does not show it (likeness ${alike}, needs ${SHOWN_AT}): the visitor sees something else${why}`;
     return;
   }
   run.reached = 'boots';
@@ -885,6 +1068,7 @@ async function nextAttempt() {
   page = null;
   if (old) await Promise.race([old.context().close().catch(() => {}), sleep(10000)]);
   Object.assign(run, attemptState());
+  turns = Promise.resolve();
   watch = watchState();
   enhanceLoaded = false;
   arm();

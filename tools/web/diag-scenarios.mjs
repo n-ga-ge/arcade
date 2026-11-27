@@ -6,8 +6,8 @@
 // A scenario is a condition and what the diagnostics must say under it:
 //
 //   what          one line for the summary: the visitor's situation it stands for
-//   options       the condition, as options of diag.mjs (so `--cpu 30` here is
-//                 { cpu: '30' }, and the same run can be made by hand)
+//   options       the condition, as options of diag.mjs (so `--cpu 60` here is
+//                 { cpu: '60' }, and the same run can be made by hand)
 //   expect        finding codes the report must have. While the sections that
 //                 make them are not all there, a missing one is only reported
 //                 ("not produced"); with --strict it fails the scenario
@@ -48,13 +48,18 @@ const SOFTWARE = ['software-rendering'];
 const UNDRAWN = ['no-animation-frames'];
 const HIDDEN = ['tab-was-hidden'];
 const SILENT = ['audio-suspended'];
+// What the player says when it made itself cheaper for a slow device: the
+// picture drawn smaller where the browser draws on the processor or the
+// picture holds the game back, a game's 3D handed to the graphics card where
+// the processor does. On a machine that keeps up it does nothing.
+const ADAPTED = ['adapted-to-device'];
 
 export const SCENARIOS = {
   baseline: {
     what: 'The game as this machine runs it: nothing is wrong.',
     options: {},
     expect: [],
-    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT],
+    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT, ...ADAPTED],
     absentLevels: ['bad'],
   },
   cpu60: {
@@ -66,8 +71,28 @@ export const SCENARIOS = {
     absent: [...BROKEN, ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT],
   },
   cpu30: {
-    what: 'A device far too slow: the browser gets 30% of one processor core.',
+    what: 'A browser that gets far too little of the processor: 30% of one core.',
     options: { cpu: '30', 'cpu-from': 'play' },
+    // This quota used to stand for the device far too slow and made the
+    // interpreted game cpu-bound. Since the guest's code runs recompiled it
+    // needs a third of a core, and what a quota this small does first is
+    // stop every thread of the browser for the rest of each period: the
+    // game's timers go off late, which is what the report must say. Whether
+    // it also finds the processor too slow depends on the machine.
+    expect: ['timers-late'],
+    absent: [...BROKEN, 'game-limited', ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT],
+  },
+  // The emulator's own slowdown stretches the work of the emulator's threads
+  // (the guest's, the graphics thread, the sound mixer) and leaves the
+  // browser and its timers alone, which is what a slower processor does to
+  // a game. Eight times, because on a quiet machine Shadowkey nearly keeps
+  // its pace at four (20 of its 21 frames a second).
+  slow8: {
+    what: "A device far too slow: the emulator's threads run eight times slower once the game is in play.",
+    options: { slow: '8' },
+    // The player has a step of its own for this (the speed mode) only in a
+    // game whose catalogue entry allows it: `adapted-to-device` is neither
+    // expected nor unwanted here.
     expect: ['cpu-bound'],
     // A game held back by the processor is not one that draws as fast as it wants.
     absent: [...BROKEN, 'game-limited', ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT],
@@ -75,7 +100,8 @@ export const SCENARIOS = {
   software: {
     what: 'A browser without a usable GPU: WebGL is drawn on the processor.',
     options: { browser: 'chrome-software' },
-    expect: ['software-rendering'],
+    // The player draws the picture smaller there from the start, and says so.
+    expect: ['software-rendering', 'adapted-to-device'],
     absent: [...BROKEN, ...UNDRAWN, ...HIDDEN, ...SILENT],
   },
   hidden: {
@@ -87,7 +113,7 @@ export const SCENARIOS = {
     // nor unwanted here. The page also stops the sound of a paused game:
     // that is not a browser that has not let sound start (audio-suspended).
     expect: ['tab-was-hidden'],
-    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...SILENT],
+    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...SILENT, ...ADAPTED],
   },
   undrawn: {
     what: 'The browser does not draw the page and still calls it visible (a covered window on some systems): the game goes on, drawn by a timer.',
@@ -99,14 +125,14 @@ export const SCENARIOS = {
     what: "The player as a phone lays it out (Chromium's emulation of a Pixel 7; the processor is still this machine's).",
     options: { device: 'phone' },
     expect: [],
-    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT],
+    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT, ...ADAPTED],
     absentLevels: ['bad'],
   },
   nosound: {
     what: 'The visitor has not clicked or pressed anything yet, so the browser keeps sound off.',
     options: { nosound: true },
     expect: ['audio-suspended'],
-    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...UNDRAWN, ...HIDDEN],
+    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...ADAPTED],
   },
   stall: {
     what: "The page's own thread is held up for a third of every second; the emulator's threads are not.",
@@ -115,13 +141,13 @@ export const SCENARIOS = {
     // Only the page's thread is held up, so the game itself must not be found
     // slow. (Chrome's throttling, --throttle, slows that thread too, but on a
     // quiet machine the page has too little to do for it to stall.)
-    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT],
+    absent: [...BROKEN, ...SLOW, ...SOFTWARE, ...UNDRAWN, ...HIDDEN, ...SILENT, ...ADAPTED],
   },
 };
 
 // Options of diag.mjs that make the condition. A scenario sets its own, so
 // none of them, and no --expect or --absent, can be given beside --scenario.
-export const CONDITION_OPTIONS = ['browser', 'cpu', 'cpu-from', 'cores', 'throttle', 'block', 'hidden', 'undrawn', 'device', 'nosound'];
+export const CONDITION_OPTIONS = ['browser', 'cpu', 'cpu-from', 'slow', 'cores', 'throttle', 'block', 'hidden', 'undrawn', 'device', 'nosound'];
 export const BROWSER_NAMES = ['chrome', 'chrome-software'];
 
 // What is wrong with a condition, as the message for the command line, or
@@ -130,6 +156,9 @@ export function conditionProblem(options) {
   if (options.browser !== undefined && !BROWSER_NAMES.includes(options.browser)) return `unknown browser: ${options.browser}`;
   for (const name of ['cpu', 'cores', 'throttle', 'block']) {
     if (options[name] !== undefined && !(Number(options[name]) > 0)) return `--${name} must be a positive number`;
+  }
+  if (options.slow !== undefined && (typeof options.slow === 'boolean' || !(Number(options.slow) > 1 && Number(options.slow) <= 64))) {
+    return '--slow must be a number above 1 (1 is the switch off) and at most 64';
   }
   if (options.cores !== undefined && !Number.isInteger(Number(options.cores))) return '--cores must be a whole number';
   if (options.block !== undefined && Number(options.block) >= 1000) return '--block must be less than 1000: it is milliseconds of every second';
@@ -194,13 +223,18 @@ export function tableProblems(table, { codes = null, levels = LEVELS } = {}) {
 // Why the page was not under the condition the options asked for, from what
 // the page showed after the play, or null when it was. Only the conditions
 // the tool makes inside the page can fail to take without anything else
-// failing: a hidden page and one without animation frames.
+// failing: a hidden page, one without animation frames, and a slowed
+// emulator (a page that loaded again starts with the switch off).
 //   seen  { hidden, visibility, animationFrames, paused, hiddenSamples,
 //           reportHidden }: the document's own words, the animation frames
 //           the page's thread got in a second, whether the page paused the
 //           game, how many of the last samples of the report say "hidden",
-//           and what the report says of the page
+//           and what the report says of the page; slowFactor: what the
+//           slowdown switch says after the play
 export function conditionMissed(options, seen) {
+  if (options.slow && !(Math.abs(seen.slowFactor - Number(options.slow)) < 0.001)) {
+    return `the emulator was not slowed down: after the play its switch says ${seen.slowFactor === null || seen.slowFactor === undefined ? 'nothing' : seen.slowFactor}, not ${Number(options.slow)}`;
+  }
   if (options.hidden) {
     const lacks = [];
     // These two are what the tool set, read back: they catch a page that
@@ -286,6 +320,7 @@ export function seenText(result) {
   const parts = [];
   const seen = result.measured;
   if (result.condition && result.condition.quota) parts.push(`the browser's cgroup has the quota "${result.condition.quota}" (microseconds of each period)`);
+  if (result.condition && result.condition.slowed) parts.push(`the emulator's slowdown switch said ${result.condition.slowed}`);
   if (seen) {
     if (typeof seen.animationFrames === 'number') parts.push(`the page's own thread got ${seen.animationFrames} animation frames in a second`);
     if (seen.sound) parts.push(`its sound was ${seen.sound}`);

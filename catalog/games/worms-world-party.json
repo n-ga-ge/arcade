@@ -12,7 +12,8 @@
     "The title screen asks for key 5, and 5 is the select key in every menu. The right soft key goes back.",
     "A title screen left alone starts a demo match; any key returns to the title.",
     "Single Game Deck has Quick Game, Missions, Custom Game and Training. Game Options > Misc. Options > Key Layout shows what every key does.",
-    "A Bluetooth game is under Multiplayer on the main menu (Host Quick Game, Host Custom Game, Join Game), and each player picks a team first. It does not work on this site yet: the joining player's list of hosts stays empty. N-Gage Arena is no longer online."
+    "A Bluetooth game is under Multiplayer on the main menu (Host Quick Game, Host Custom Game, Join Game). Each player picks a team first; the joining player then picks the host's team from a list, and the host is asked whether to play with the joiner's team. N-Gage Arena is no longer online.",
+    "Several players on one device: Single Game Deck > Custom Game, the tick at the bottom (Continue), then 5 on two or more teams with the worm icon (players; the numbered ones are the computer) and the tick. The teams take turns, each named before its turn."
   ],
   "multiplayer": {
     "modes": [
@@ -21,8 +22,8 @@
       "hotseat"
     ],
     "menu": "Multiplayer > Host Quick Game or Host Custom Game / Join Game, then pick a team",
-    "status": "broken",
-    "statusNote": "Two players in one room: one chose Host Quick Game and a team and was told the team \"is waiting for clients to connect\"; the other chose Join Game and a team, and its Select Host list stayed empty under \"is looking for hosts\" for a minute and a half. Its phone finds the host's game and reads the host's team name from it, over and over, but the game never lists it, so nobody can join."
+    "status": "plays",
+    "statusNote": "Two players in one room: one chose Host Quick Game and a team, the other Join Game, a team and the host's team in the list; the host said yes, and a match ran on both screens: in turn each walked a worm and fired, with the same walk, blast and health on both. The match is for two devices: a third player in the room gets \"Connection request failed\" and the two play on."
   },
   "controls": {
     "source": "The game's own Game Options > Misc. Options > Key Layout screen, which describes every key; moving, aiming, the weapons menu, firing, jumping and both soft keys were also tried in a Quick Game.",
