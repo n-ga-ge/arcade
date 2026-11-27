@@ -27,6 +27,8 @@ IMAGES = [
         'sprite': 0x97e48,          # rectangle, clipped: x r7, y r8, width r4, height r5, u r9, v r10
         'line': 0x1c43c,            # line(a, b, colour)
         'spans': 0xa003c,           # draws the queued spans
+        'screens': 0x51048,         # a literal: the address of the game's stack of screens (its array, then its count)
+        'screen_flags': 0x9d618,    # a literal: the address of a byte whose bit 0x40 stops the frame's last step
         'vertices': -0x7d310,       # the clipped polygon's vertex pointers, from the state block
         'shade': -0x54507c,         # the brightness tables, from the state block
     },
@@ -82,6 +84,14 @@ def texture(depth):
 DEPTHS = {1: '16 colours', 2: '256 colours', 3: '16 bits a texel'}
 
 
+def menu(image):
+    """1 when the game tints the whole picture this frame: the test its frame function makes before it does."""
+    screens = f'u32({off("pc", image["screens"] - image["walk"])})'
+    flags = f'u32({off("pc", image["screen_flags"] - image["walk"])})'
+    top = f'u32(u32({screens}) + u32({screens} + 4) * 4 - 4)'
+    return f'(u8({flags}) & 0x40) == 0 && u32({screens} + 4) != 0 && u32({top} + 0x24) != 106'
+
+
 def hooks(image):
     g = f'u32({off("pc", image["walk_g"])})'
     out = [
@@ -91,6 +101,11 @@ def hooks(image):
         {'at': hexa(image['walk']), 'do': 'set',
          'note': 'G: the renderer\'s state block. T: the brightness table in use, 32 bytes of 0 to 63.',
          'vars': {'G': g, 'T': f'{off(g, image["shade"])} + (u32({off(g, image["shade"] - 4)}) << 5)'}},
+        {'at': hexa(image['walk']), 'do': 'set',
+         'note': 'menu: the game will darken and tint this frame blue, after the walk and outside the display list, '
+                 'because a screen is open over the race (the pause menu; the top of its stack of screens is not the race, '
+                 'number 106). The game does that exactly then, so its own rasteriser draws the race under it.',
+         'vars': {'menu': menu(image)}},
         {'at': hexa(image['walk_end']), 'do': 'end', 'note': 'The walk has returned.'},
     ]
 
@@ -160,15 +175,16 @@ def hooks(image):
         fields = {'x': f'sar(s16(p + 4), 3) + sel(i >= 2 && ({steep}), 1, 0)',
                   'y': f'sar(s16(p + 6), 3) + sel(i >= 2 && !({steep}), 1, 0)'}
         out.append({
-            'at': hexa(image['line']), 'do': 'draw', 'when': when,
+            'at': hexa(image['line']), 'do': 'draw', 'when': f'{when} && !$menu',
             'note': f'A line, {name}: r0 and r1 point at the ends (x and y at +4 and +6, eighths of a pixel), r2 is the colour.',
             'mode': 'fan', 'count': 4, 'vertex': 'sel(i == 1 || i == 2, r1, r0)',
             'fields': colours(fields, '(r2 & 0xf0) * 17 / 16', '((r2 >> 8) & 0xf0) * 17 / 16', '((r2 >> 16) & 0xf0) * 17 / 16', alpha),
             'blend': blend, 'skip': True})
 
-    out.append({'at': hexa(image['spans']), 'do': 'set', 'skip': True,
+    out.append({'at': hexa(image['spans']), 'do': 'set', 'skip': True, 'when': '!$menu',
                 'note': 'Draws the spans the polygons and rectangles queued. Skipping it leaves them undrawn; '
-                        'the caller empties the queue either way.',
+                        'the caller empties the queue either way. Not while a screen is open over the race: '
+                        'the game tints its own picture then, which it cannot do to the key colour.',
                 'vars': {'spans': 'r0'}})
     return out
 

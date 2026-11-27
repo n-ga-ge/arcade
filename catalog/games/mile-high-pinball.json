@@ -21,7 +21,7 @@
     "players": 2,
     "menu": "Bluetooth > Start Server / Join Server",
     "status": "plays",
-    "statusNote": "Two players in one room: one chooses Start Server and waits, the other Join Server and the host in the list; the host answers Yes and presses Start Game. A game ran on both screens with the clocks in step and each player's height shown to the other, and ended with \"You won!\" and \"You lost!\"; Play Again started another, a pause is shown to the other, and when one exits the other is told."
+    "statusNote": "One chooses Start Server, the other Join Server and the host; the host answers Yes and Start Game. A game runs on both screens, clocks in step, each sees the other's height. The joiner's knock and the host's call back cross a link drop; that race is fixed, and 8 of 8 tries got through on 26 November 2026. When one leaves, the other's \"Bo has quit the game!\" takes OK."
   },
   "controls": {
     "source": "The game's defaults, read from its Options > Key Configuration screen (flippers, power-ups, pause) and its welcome message. The soft keys and OK were observed in menus and in play. Publisher and year are from general knowledge of the game; its own logo screen names the developer, Bonus.com.",

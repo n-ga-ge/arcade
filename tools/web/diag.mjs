@@ -48,6 +48,13 @@
 //                      gets 100/PERCENT times as long by itself); play: it is
 //                      set once the
 //                      game is in play, so only what is measured is slow
+//   --slow F           make the emulator's own threads F times slower once
+//                      the game is in play (the player's slowdown switch,
+//                      PATCH /v1/web/slow; docs/speed.md): a processor F
+//                      times slower, with the browser, its timers and the
+//                      graphics processor as fast as they are. A player
+//                      without the switch fails the run (and a scenario
+//                      that needs it is skipped)
 //   --cores N          let the browser use only N processor cores (taskset)
 //   --throttle N       slow the page's own thread down N times (Chrome's CPU
 //                      throttling, which does not reach workers, so it does
@@ -86,7 +93,7 @@
 //                      run; "all" is every one. A scenario is a condition
 //                      from the options above and the findings it must and
 //                      must not produce; the table is in diag-scenarios.mjs:
-//                      baseline, cpu60, cpu30, software, hidden, undrawn,
+//                      baseline, cpu60, slow8, software, hidden, undrawn,
 //                      phone, nosound, stall. The condition options, --expect
 //                      and --absent cannot be given with it
 //   --strict           fail a scenario whose expected finding is missing.
@@ -94,8 +101,9 @@
 //                      for a build whose diagnostics are not complete; an
 //                      unwanted finding fails either way
 //
-// A scenario whose condition this machine cannot make (no user systemd with
-// the cpu controller for --cpu) is skipped and not failed.
+// A scenario whose condition cannot be made (no user systemd with the cpu
+// controller for --cpu, a player without the slowdown switch for --slow) is
+// skipped and not failed.
 //
 // The game is brought into play with the key script of its catalogue entry
 // (test.script), as the per-game test does; a game without one is measured
@@ -156,14 +164,14 @@ import { CODE, CONDITION_OPTIONS, DEVICES, SCENARIOS, conditionMissed, condition
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OPTIONS = {
   game: 'value', out: 'value', scenario: 'value', strict: 'flag', browser: 'value', seconds: 'value', keys: 'value', idle: 'flag', stretch: 'value',
-  cpu: 'value', 'cpu-from': 'value', cores: 'value', throttle: 'value', block: 'value', hidden: 'flag', undrawn: 'flag', device: 'value', nosound: 'flag',
+  cpu: 'value', 'cpu-from': 'value', slow: 'value', cores: 'value', throttle: 'value', block: 'value', hidden: 'flag', undrawn: 'flag', device: 'value', nosound: 'flag',
   query: 'value', hook: 'value', expect: 'value', absent: 'value', port: 'value', bin: 'value', shell: 'value', assets: 'value', verbose: 'flag',
 };
 
 function usage(message) {
   console.error(`${message}\nusage: node tools/web/diag.mjs --game <slug> --out <dir> [--seconds N] [--keys a,b | --idle] [--stretch F] [--query STRING] [--hook FILE]`
     + ' [--port N] [--bin DIR] [--shell DIR] [--assets DIR] [--verbose]\n'
-    + '       one run:   [--browser chrome|chrome-software] [--cpu PERCENT [--cpu-from start|play]] [--cores N] [--throttle N] [--block MS] [--hidden | --undrawn]'
+    + '       one run:   [--browser chrome|chrome-software] [--cpu PERCENT [--cpu-from start|play]] [--slow F] [--cores N] [--throttle N] [--block MS] [--hidden | --undrawn]'
     + ` [--device ${Object.keys(DEVICES).join('|')}] [--nosound] [--expect a,b] [--absent a,b]\n`
     + `       scenarios: --scenario ${Object.keys(SCENARIOS).join(',')} | all  [--strict]`);
   process.exit(2);
@@ -441,6 +449,8 @@ async function play(run, prepared) {
       cpu: options.cpu ? Number(options.cpu) : null,
       cpuFrom: options.cpu ? options['cpu-from'] || 'start' : null,
       quota: null, // what the browser's cgroup says once the quota is set
+      slow: options.slow ? Number(options.slow) : null,
+      slowed: null, // the factor the player's switch answers once it is set
       throttle: options.throttle ? Number(options.throttle) : 1,
       block: options.block ? Number(options.block) : 0,
       cores: options.cores ? Number(options.cores) : null,
@@ -579,6 +589,18 @@ async function play(run, prepared) {
       command('systemctl', ['--user', 'set-property', '--runtime', `${state.unit}.scope`, `CPUQuota=${Number(options.cpu)}%`]);
       result.condition.quota = checkedQuota(state.unit, Number(options.cpu));
     }
+    if (options.slow) {
+      state.phase = 'slowing the emulator down';
+      const answer = await evaluate(async (factor) => {
+        const res = await window.eka2l1.request('PATCH', '/v1/web/slow', JSON.stringify({ factor }));
+        return { status: res.status, factor: res.ok ? res.json().factor : null };
+      }, Number(options.slow), 'PATCH /v1/web/slow');
+      // A player built before the switch cannot make the condition, as a
+      // machine without a user systemd cannot make a quota: the scenario is
+      // skipped, and a single run fails with the reason.
+      if (answer.status === 404) throw new Unavailable('this player has no slowdown switch (PATCH /v1/web/slow): test a build that has it (--bin)');
+      if (!(Math.abs(answer.factor - Number(options.slow)) < 0.001)) throw new Error(`the slowdown switch did not take the factor ${options.slow} (HTTP ${answer.status})`);
+    }
     if (options.throttle) {
       state.phase = 'throttling';
       await throttle(page, Number(options.throttle));
@@ -629,7 +651,7 @@ async function play(run, prepared) {
 
     // The diagnostics measure the last 30 seconds of play. A condition that
     // begins with the play and lasts less mixes with the play before it.
-    if (seconds < 30 && (options.throttle || options.block || options.undrawn || (options.cpu && options['cpu-from'] === 'play'))) {
+    if (seconds < 30 && (options.throttle || options.block || options.undrawn || options.slow || (options.cpu && options['cpu-from'] === 'play'))) {
       result.warnings.push(`played ${seconds} s under the condition, and the diagnostics measure the last 30: the rates mix in the play before it`);
     }
 
@@ -678,6 +700,14 @@ async function play(run, prepared) {
         });
       }, 1000);
     }), null, 'the page');
+    if (options.slow) {
+      // What the switch says after the play: the factor the play was under.
+      seen.slowFactor = await evaluate(async () => {
+        const res = await window.eka2l1.request('GET', '/v1/web/slow');
+        return res.ok ? res.json().factor : null;
+      }, null, 'GET /v1/web/slow');
+      result.condition.slowed = seen.slowFactor;
+    }
 
     state.phase = 'reading the report';
     const { report, text } = await evaluate(async () => {

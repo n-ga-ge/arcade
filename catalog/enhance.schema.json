@@ -115,7 +115,8 @@
                     "begin",
                     "end",
                     "draw",
-                    "set"
+                    "set",
+                    "resolve"
                   ]
                 },
                 "note": {

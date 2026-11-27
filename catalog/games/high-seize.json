@@ -11,7 +11,8 @@
   "statusNote": "Rating and RedLynx screens, intro cutscene, main menu, Single-player > New game with the default commander and perk, the \"Broken Tranquility\" briefing, then the first battle: the sea map with both fleets, the adviser's messages, unit selection with its move range, the order menu, the pause menu and the help pages.",
   "notes": [
     "Battles are turn based: put the cursor on one of your ships, press 5 to select it, move the cursor inside the highlighted range and press 5 again, then pick an order.",
-    "Multiplayer game > Bluetooth works between two players in one room. The host chooses Host a game, Select mission, a mission and Ready, and waits on Select players; the other chooses Join a game and the host. The host then presses OK on the joiner's name to tick it, which lights Start. Both pick a commander and press Ready, on the teams screen too. Hot Seat (several players on one device) was not tried; N-Gage Arena is no longer online."
+    "Multiplayer game > Bluetooth works between two players in one room. The host chooses Host a game, Select mission, a mission and Ready, and waits on Select players; the other chooses Join a game and the host. The host then presses OK on the joiner's name to tick it, which lights Start. Both pick a commander and press Ready, on the teams screen too. N-Gage Arena is no longer online.",
+    "Hot Seat, several players on one device: Multiplayer game > Hot Seat > New game, the number of players, Select mission and a mission, then Ready. Each player makes a commander, and Players lists them all as Human; Ready starts. \"You are next\" names the player whose turn it is: pass the device then. A turn ends when its time runs out; ending it sooner from the menu was not tried."
   ],
   "multiplayer": {
     "modes": [

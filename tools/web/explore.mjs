@@ -26,11 +26,16 @@
 //   curl 'http://127.0.0.1:8091/api?method=GET&target=/v1/apps'   control API call
 //   curl 'http://127.0.0.1:8091/api?raw=1&target=/v1/screenshot'  the same, the body as it is (status in X-Status)
 //   curl 'http://127.0.0.1:8091/eval' --data 'return document.title'
+//   curl 'http://127.0.0.1:8091/trace?ms=8000&name=play'          Chrome's processor profile of every thread for that
+//                                                                 time -> DIR/play.trace.json (read it with
+//                                                                 tools/re/hostprof.py; names need a build linked
+//                                                                 with --profiling-funcs)
 //   curl 'http://127.0.0.1:8091/quit'
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { rawRequest, sendRaw } from './controlraw.mjs';
 import { PLATFORM_FILES, platformOf } from './gamecheck.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, value, i, all) => {
@@ -115,8 +120,10 @@ console.log(started ? 'ready' : 'ready (game not running)');
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const q = Object.fromEntries(url.searchParams);
-  let body = '';
-  for await (const chunk of req) body += chunk;
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const raw = Buffer.concat(chunks);
+  const body = raw.toString('utf8');
   try {
     let out = 'ok';
     if (url.pathname === '/key') {
@@ -141,15 +148,7 @@ http.createServer(async (req, res) => {
     } else if (url.pathname === '/api' && q.raw) {
       // The response as it is: the body's bytes, the status in a header. For
       // tools (tools/re/dbg.py); the form below is for reading by eye.
-      const r = await page.evaluate(async ([m, t, b]) => {
-        const r = await window.eka2l1.request(m, t, b || null);
-        let binary = '';
-        for (let i = 0; i < r.body.length; i += 0x8000) binary += String.fromCharCode.apply(null, r.body.subarray(i, i + 0x8000));
-        return { status: r.status, type: r.type, body: btoa(binary) };
-      }, [q.method || 'GET', q.target, body]);
-      res.setHeader('X-Status', String(r.status));
-      res.setHeader('Content-Type', r.type || 'application/octet-stream');
-      res.end(Buffer.from(r.body, 'base64'));
+      sendRaw(res, await rawRequest(page, q.method || 'GET', q.target, raw));
       return;
     } else if (url.pathname === '/api') {
       out = await page.evaluate(async ([m, t, b]) => {
@@ -158,6 +157,21 @@ http.createServer(async (req, res) => {
       }, [q.method || 'GET', q.target, body]);
     } else if (url.pathname === '/eval') {
       out = JSON.stringify(await page.evaluate(`(async () => { ${body} })()`));
+    } else if (url.pathname === '/trace') {
+      // The sampling profiler of every thread of the page, the emulator's
+      // workers included, as Chrome's performance panel records it.
+      const ms = Number(q.ms || 5000);
+      if (!Number.isFinite(ms) || ms <= 0 || ms > 600000) throw new Error(`ms must be a number of milliseconds up to 600000, not "${q.ms}"`);
+      const file = path.join(outDir, `${q.name || 'trace'}.trace.json`);
+      await browser.startTracing(page, { categories: ['disabled-by-default-v8.cpu_profiler', '__metadata'] });
+      let trace;
+      try {
+        await sleep(ms);
+      } finally {
+        trace = await browser.stopTracing();
+      }
+      fs.writeFileSync(file, trace);
+      out = file;
     } else if (url.pathname === '/quit') {
       res.end('bye\n');
       await browser.close();

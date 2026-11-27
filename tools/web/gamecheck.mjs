@@ -7,6 +7,30 @@ import { PNG } from 'pngjs';
 export const LEVELS = ['broken', 'boots', 'menu', 'ingame'];
 export const rank = (level) => LEVELS.indexOf(level);
 
+// The browsers the test can start a game in, the default first. The first two
+// are Chromium (drawing on the CPU, as a CI container does, or on this
+// machine's GPU). tools/ci/status.py keeps the result of a Chromium run as the
+// game's own and that of any other browser beside it ("browsers").
+export const BROWSER_NAMES = ['chrome-software', 'chrome', 'firefox'];
+
+// The preferences the test starts Playwright's Firefox with.
+//   media.autoplay.default    sound may start without a click
+//   gfx.webrender.all         the page is composited by WebRender
+// (suite.mjs and nettest.mjs give it those two as well.) And for a machine
+// without a GPU, which a CI container is:
+//   webgl.force-enabled       WebGL2 although Firefox's own test of the
+//                             graphics driver did not get through, as on Xvfb
+//                             with Mesa's software renderer (llvmpipe)
+//   webgl.sanitize-unmasked-renderer   off, so that the test can ask for the
+//                             renderer's name: a page is otherwise told only a
+//                             family of graphics cards, llvmpipe included
+export const FIREFOX_PREFS = {
+  'media.autoplay.default': 0,
+  'gfx.webrender.all': true,
+  'webgl.force-enabled': true,
+  'webgl.sanitize-unmasked-renderer': false,
+};
+
 // The level a run of this entry tries to show: what its script is expected to
 // reach, or a plain boot check when it has no script.
 export function targetLevel(entry) {
@@ -186,11 +210,15 @@ export const PLATFORM_FILES = {
 export const platformOf = (entry) => (entry && entry.platform === 'ngage2' ? 'ngage2' : 'ngage');
 
 // The bare player's query string that starts `slug` from files served at
-// `base` (`/local/`), without keeping anything between visits.
-export function gameQuery(entry, slug, base = '/local/') {
+// `base` (`/local/`), without keeping anything between visits. `extra` is
+// more page parameters ("jit=1&log=*:info"); the tools that start a game take
+// them from the environment variable PLAYER_QUERY, so that one run of any of
+// them can be made with a switch of the player set (docs/testing.md).
+export function gameQuery(entry, slug, base = '/local/', extra = process.env.PLAYER_QUERY || '') {
   const files = PLATFORM_FILES[platformOf(entry)];
   const query = Object.entries(files).map(([name, file]) => `${name}=${base}${file}`);
-  return `?${[...query, `game=${base}games/${slug}.zip`, 'persist=0'].join('&')}`;
+  const more = extra.replace(/^[?&]+/, '');
+  return `?${[...query, `game=${base}games/${slug}.zip`, 'persist=0', ...(more ? [more] : [])].join('&')}`;
 }
 
 // --- what the player's diagnostics said -------------------------------------------
@@ -214,6 +242,17 @@ export const PERF_NUMBERS = [
   { name: 'fpsWorst', digits: 1, paths: ['sections.session.data.fpsWorst'] },
   // The share of the time the emulated processor was busy, 0 to 1 (speed).
   { name: 'cpuLoad', digits: 2, paths: ['sections.speed.data.busy'] },
+  // Millions of instructions per second of interpreting the game's code: how
+  // fast the machine runs it, whatever the game (speed; docs/speed.md).
+  { name: 'mipsCode', digits: 0, paths: ['sections.speed.data.mipsCode'] },
+  // The share of the instructions that ran as compiled code, 0 to 1, and the
+  // compiled functions alive at the end (speed, "Recompiler"): a game that is
+  // slow with a share near 1 is slow compiled, one with a low share is
+  // interpreted, and the report's recompiler numbers say why.
+  { name: 'compiled', digits: 2, paths: ['sections.speed.data.recompiler.share'] },
+  { name: 'functions', digits: 0, paths: ['sections.speed.data.recompiler.live'] },
+  // What the game waited per frame it drew, in milliseconds: with cpuLoad, who sets the pace.
+  { name: 'waitMs', digits: 1, paths: ['sections.speed.data.waitMsPerFrame'] },
   // What the graphics thread spends on a frame, in milliseconds (graphics).
   { name: 'graphicsMs', digits: 1, paths: ['sections.graphics.data.busyMsPerFrame'] },
   // The emulator's memory, in megabytes (memory).

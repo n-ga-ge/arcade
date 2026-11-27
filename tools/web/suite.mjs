@@ -2,6 +2,7 @@
 //
 //   node suite.mjs [--browsers chrome,firefox] [--tests boot,gameplay,...] [--devices desktop,phone,...]
 //                  [--out results] [--port 8080] [--headed]
+//                  [--input-seconds 30] [--input-game SLUG] [--input-direct] [--input-no-shots]
 //
 // Needs the dev server (tools/web/devserver.py) and testdata/ (firmware + game).
 // Each test gets a fresh browser profile unless it says otherwise. Results go to
@@ -18,11 +19,23 @@
 //   touch     on-screen controls drive the game into 3D; layout fits the viewport
 //   controls  game layout picked automatically, rebinding by keyboard and gamepad, reset
 //   display   every scaling filter renders, resolutions resize the canvas, speed holds;
-//             the 3D resolution settings of a game with an enhancement profile
+//             the 3D resolution settings of a game with an enhancement profile,
+//             and the speed mode (the game's own size drawn by the graphics
+//             card): offered, chosen, and switched on by the page itself;
+//             what the page chooses by itself for a device (the device test's
+//             result and the renderer are made up): nothing on a fast one,
+//             the picture drawn smaller on software rendering, the speed
+//             mode at once on a slow one, and each undone in the dialog
 //   urlload   "Load from URL" and the site's one-click Play button
 //   saves     an in-game save is exported, deleted, imported back and survives a reload
 //   diagnostics  the Diagnostics dialog in play: its sections, that it refreshes, the
 //             report's format, "Copy report" and "Download report"
+//   input     keys pressed without a break while the emulator's screenshot is read
+//             without a break: the page's thread never stands still (it froze for
+//             good in Firefox while it delivered the keys itself), every key
+//             arrives, each down before its up, 95% within 100 ms; a key held at
+//             a pause or when the tab is hidden is released in the guest, and
+//             keys reach a game that was restarted
 import { chromium, firefox, devices } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -38,7 +51,9 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, value, i, all
 const TOOLCHAIN = process.env.EKA2L1_TOOLCHAIN || '';
 const port = args.port || 8080;
 const base = `http://127.0.0.1:${port}`;
-const query = 'fw=/local/NGAGE.ROM&game=/local/shadowkey.zip';
+// PLAYER_QUERY adds page parameters to every page the suite opens, e.g.
+// PLAYER_QUERY=jit=0 for a run with the recompiler off (docs/testing.md).
+const query = 'fw=/local/NGAGE.ROM&game=/local/shadowkey.zip' + (process.env.PLAYER_QUERY ? `&${process.env.PLAYER_QUERY.replace(/^[?&]+/, '')}` : '');
 const outDir = path.resolve(String(args.out || 'results'));
 const GAME = 'Elder Scrolls';
 fs.mkdirSync(outDir, { recursive: true });
@@ -107,7 +122,8 @@ async function open(browser, { device = 'desktop', url = `${base}/?${query}`, in
   page.on('crash', () => log.push('[crash]'));
   if (args.verbose) {
     page.on('console', (message) => console.log(`  [${message.type()}] ${message.text().slice(0, 240)}`));
-    page.on('pageerror', (error) => console.log(`  [pageerror] ${error.message.slice(0, 240)}`));
+    // Whole: a crash in the emulator's wasm is named by its stack (Firefox puts the frames in the message).
+    page.on('pageerror', (error) => console.log(`  [pageerror] ${error.message.slice(0, 4000)}`));
   }
   if (init) await page.addInitScript(init);
   const started = Date.now();
@@ -182,6 +198,9 @@ async function toGameplay(press) {
   await sleep(1000); await press('ok'); await sleep(4000);
   await press('down'); await sleep(1000); await press('ok'); await sleep(12000);
 }
+
+// Two looks of the page's watcher at the device (one every ten seconds), and a little more.
+const SLOW_LOOKS_MS = 25000;
 
 const KEYBOARD = { ok: 'Enter', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
 const keyboardPress = (page) => async (name, hold = 120) => {
@@ -553,7 +572,18 @@ const TESTS = {
   },
 
   async display(browser, name) {
-    const { context, page, log } = await open(browser);
+    // "Match the display, always in full" is chosen before the page loads, as
+    // a visitor would have chosen it on an earlier visit: this part is about
+    // the filters and the sizes as they are chosen, and on a machine busy
+    // with other work a heavy filter makes the page lower the picture by
+    // itself halfway through (its picture step: shell/adapt.js in the fork),
+    // which is tried by itself further down.
+    const inFull = () => {
+      // Also run on the blank page a test starts from, which has no storage.
+      if (!location.protocol.startsWith('http')) return;
+      if (!localStorage.getItem('eka2l1.settings.v1')) localStorage.setItem('eka2l1.settings.v1', JSON.stringify({ display: { resolution: 'full' } }));
+    };
+    const { context, page, log } = await open(browser, { init: inFull });
     await waitRunning(page);
     await page.mouse.click(5, 5);
     await toGameplay(keyboardPress(page)); // a still scene, redrawn every frame
@@ -569,7 +599,7 @@ const TESTS = {
     const resolutions = await page.evaluate(() => [...document.querySelectorAll('#resolution-select option')].map((option) => option.value));
 
     // Every filter, at the resolution that matches the display.
-    await page.selectOption('#resolution-select', 'auto');
+    await page.selectOption('#resolution-select', 'full');
     const results = {};
     let reference = null;
     let smooth = null;
@@ -615,6 +645,8 @@ const TESTS = {
       if (size.got[0] !== size.want.width || size.got[1] !== size.want.height) sizesOk = false;
       if (/^\d+$/.test(resolution) && size.got[0] !== 176 * Number(resolution)) sizesOk = false;
     }
+    // On a device the page leaves alone, "Match the display" and "always in full" are one size.
+    if (!resolutions.includes('full') || !(await page.evaluate(() => window.eka2l1Page.adapt.canvas.on)) && sizes.auto !== sizes.full) sizesOk = false;
 
     // The largest whole multiple, with sharp pixels: the page shows the canvas
     // pixel for pixel, so every game pixel is a square block of one size.
@@ -633,6 +665,62 @@ const TESTS = {
     if (!(Number.isInteger(whole.multiple) && whole.multiple >= 1 && whole.rows === whole.multiple
       && Math.abs(whole.shown[0] - whole.backing[0]) < 0.01 && Math.abs(whole.shown[1] - whole.backing[1]) < 0.01 && blocks === 1)) sizesOk = false;
     await page.click('#btn-menu'); await page.click('#m-display');
+
+    // The picture step of a slow device (the fork's shell/adapt.js), taken
+    // here by hand: with sharp pixels the canvas has the game's own size and
+    // the browser enlarges it, and what the screen shows must be the picture
+    // the full canvas shows. The game redraws its scene all the time, so two
+    // pictures of the page are never of one frame: each canvas is compared,
+    // with the emulator paused, with the emulator's own screenshot of that
+    // frame enlarged as sharp pixels are.
+    const unlikeGuest = async () => {
+      await page.evaluate(() => window.eka2l1.pause());
+      await sleep(600); // the last frame the game drew reaches the page
+      const shown = await shot();
+      const guest = PNG.sync.read(Buffer.from(await page.evaluate(async () => Array.from((await window.eka2l1.request('GET', '/v1/screenshot')).body))));
+      await page.evaluate(() => window.eka2l1.resume());
+      let sum = 0;
+      for (let y = 0; y < shown.height; y++) {
+        const from = Math.min(guest.height - 1, Math.floor(((y + 0.5) * guest.height) / shown.height));
+        for (let x = 0; x < shown.width; x++) {
+          const at = (y * shown.width + x) * 4;
+          const source = (from * guest.width + Math.min(guest.width - 1, Math.floor(((x + 0.5) * guest.width) / shown.width))) * 4;
+          for (let c = 0; c < 3; c++) sum += Math.abs(shown.data[at + c] - guest.data[source + c]);
+        }
+      }
+      return { shown, differs: sum / (shown.width * shown.height) / 3 };
+    };
+    // Takes or drops the step as the page's watcher would, and has the page
+    // apply its display again (any change in the dialog does). The dialog is
+    // open before and after. Resolves to what "Resolution" then says.
+    const step = async (canvas) => {
+      await page.evaluate((state) => { window.eka2l1Page.adapt.canvas = state; }, canvas);
+      await page.selectOption('#fill-select', 'stretch');
+      await page.selectOption('#fill-select', 'none');
+      const hint = await page.evaluate(() => document.getElementById('resolution-hint').textContent);
+      await page.evaluate(() => document.getElementById('display').close());
+      await sleep(1500);
+      const picture = await unlikeGuest();
+      const size = await page.evaluate(() => [document.getElementById('canvas').width, document.getElementById('canvas').height]);
+      await page.click('#btn-menu'); await page.click('#m-display');
+      return { hint, picture, size };
+    };
+    // What the page itself decided for this browser (on software rendering
+    // the step is on from the start) is put back afterwards.
+    const ownStep = await page.evaluate(() => ({ ...window.eka2l1Page.adapt.canvas }));
+    await page.selectOption('#resolution-select', 'auto');
+    const { picture: fullPicture, size: fullSize } = await step({ on: false, why: null, seen: 0 });
+    const { hint: loweredHint, picture: loweredPicture, size: loweredSize } = await step({ on: true, why: 'graphics', seen: 2 });
+    const sameBox = fullPicture.shown.width === loweredPicture.shown.width && fullPicture.shown.height === loweredPicture.shown.height;
+    fs.writeFileSync(path.join(outDir, `${name}-display-lowered.png`), PNG.sync.write(loweredPicture.shown));
+    await page.evaluate((state) => { window.eka2l1Page.adapt.canvas = state; }, ownStep);
+    // The same picture in the same place: no further from the game's own
+    // than the full canvas is, give or take the columns and rows that fall
+    // on the other side of a game pixel's edge (half of 255ths a channel on
+    // average, and never more than 2).
+    const loweredOk = loweredSize[0] === 176 && loweredSize[1] === 208 && fullSize[0] > 176 && sameBox
+      && loweredPicture.differs <= fullPicture.differs + 0.5 && loweredPicture.differs < 2
+      && /^Chosen for this device: drawing the picture was holding the game back/.test(loweredHint) && /With "Sharp pixels" the picture on the screen is the same/.test(loweredHint);
 
     // The choice is kept for the next visit.
     await page.selectOption('#filter-select', 'fsr');
@@ -673,9 +761,18 @@ const TESTS = {
     await site.page.evaluate(() => {
       window.__enhance = [];
       const original = window.eka2l1.request.bind(window.eka2l1);
-      window.eka2l1.request = (method, target, body = null) => {
-        if (target.startsWith('/v1/enhance')) window.__enhance.push(`${method} ${target}${method === 'PATCH' ? ` ${JSON.stringify(body)}` : ''}`);
-        return original(method, target, body);
+      window.eka2l1.request = async (method, target, body = null) => {
+        const said = `${method} ${target}${method === 'PATCH' ? ` ${JSON.stringify(body)}` : ''}`;
+        let response;
+        try {
+          response = await original(method, target, body);
+        } catch (error) {
+          if (target.startsWith('/v1/enhance')) window.__enhance.push(`${said} (failed: ${error.message})`);
+          throw error;
+        }
+        // A change refused as busy is asked again by the page: it counts once, when taken.
+        if (target.startsWith('/v1/enhance') && response.status !== 409) window.__enhance.push(said);
+        return response;
       };
     });
     const sent = () => site.page.evaluate(() => window.__enhance.splice(0).join(' | '));
@@ -739,6 +836,272 @@ const TESTS = {
     await site.page.evaluate(() => { localStorage.removeItem('eka2l1.settings.v1'); });
     await site.context.close();
 
+    // The speed mode: for a game whose entry allows it ("speed": true) the
+    // setting also offers the game's own size drawn by the graphics card, and
+    // its default is "Automatic": the page switches that on by itself when
+    // the diagnostics say the device sets the game's pace, unless the picture
+    // is drawn without a graphics card. The diagnostics' answer is made up
+    // here (a fast machine has no such finding); what the page does with it
+    // is the page's own.
+    const speedEntry = { ...entry, enhance: { ...entry.enhance, speed: true } };
+    const speedCatalogue = { ...catalogue, 'index.json': { games: [speedEntry] }, 'games/suite-game.json': speedEntry };
+    // In full, as the first page: this part is about the speed mode, and on a
+    // busy machine the page would take its picture step first.
+    const speedy = await open(browser, { url: 'about:blank', init: inFull });
+    await speedy.page.route('**/config.json', (route) => json(route, { catalog: '/suite-catalog/' }));
+    await speedy.page.route('**/suite-catalog/**', (route) => json(route, speedCatalogue[new URL(route.request().url()).pathname.replace('/suite-catalog/', '')]));
+    await speedy.page.goto(`${base}/?${query}`);
+    await waitRunning(speedy.page);
+    await speedy.page.waitForFunction(() => window.eka2l1Page.enhance && window.eka2l1Page.enhance.state !== 'loading', null, { timeout: 30000 });
+    // The suite's profile hooks nothing, and the page does not switch the
+    // mode on by itself for a copy of the game the profile does not know
+    // (`active: false`). So the emulator's answers are passed on as those of
+    // one whose profile fits.
+    await speedy.page.evaluate(() => {
+      window.__enhance = [];
+      // Requests about the enhancement that have not been answered yet, for
+      // the test's word on a page that did not switch the mode on.
+      window.__waiting = new Map();
+      let asked = 0;
+      const original = window.eka2l1.request.bind(window.eka2l1);
+      window.eka2l1.request = async (method, target, body = null) => {
+        const id = ++asked;
+        if (target.startsWith('/v1/enhance')) window.__waiting.set(id, { what: `${method} ${target}`, since: performance.now() });
+        const response = await original(method, target, body).finally(() => window.__waiting.delete(id));
+        // What the emulator refused: a "busy" here is a request the page sent
+        // while another was in flight, which the page must ask again.
+        if (!response.ok && method !== 'GET') (window.__refused = window.__refused || []).push(`${method} ${target} ${response.status}`);
+        // What the emulator took: a change it refused is asked again by the page, and counts once.
+        if (response.ok && method === 'PATCH' && target.startsWith('/v1/enhance')) window.__enhance.push(JSON.stringify(body));
+        if (!target.startsWith('/v1/enhance') || !response.ok) return response;
+        const answer = { ...response.json(), active: true };
+        return { ok: true, status: response.status, type: response.type, body: response.body, text: () => JSON.stringify(answer), json: () => answer };
+      };
+    });
+    const speedSent = () => speedy.page.evaluate(() => window.__enhance.splice(0).join(' | '));
+    const speedShown = () => speedy.page.evaluate(() => ({
+      scale: document.getElementById('enhance-select').value,
+      scales: [...document.querySelectorAll('#enhance-select option')].map((option) => `${option.value}=${option.textContent}`).join(','),
+      hint: document.getElementById('enhance-hint').textContent,
+      note: document.getElementById('enhance-note').textContent,
+      flatDisabled: document.getElementById('enhance-flat-select').disabled,
+      auto: window.eka2l1Page.enhance.auto.on,
+      software: Boolean(window.eka2l1Page.support.webgl && window.eka2l1Page.support.webgl.software),
+    }));
+    await speedy.page.click('#btn-menu'); await speedy.page.click('#m-display');
+    await sleep(500);
+    const speedFirst = await speedShown();
+    await speedSent();
+    await speedy.page.selectOption('#enhance-select', 'speed');
+    await sleep(500);
+    const choseSpeed = await speedSent();
+    const speedChosen = await speedShown();
+    const speedAnswer = await speedy.page.evaluate(async () => (await window.eka2l1.request('GET', '/v1/enhance')).json().scale);
+    await speedy.page.selectOption('#enhance-select', 'off');
+    await sleep(500);
+    const choseAutomatic = await speedSent();
+
+    // Now the device "sets the pace": the speed section of the page's
+    // diagnostics is made to say so. After two looks ten seconds apart the
+    // page switches the speed mode on by itself, where a graphics card draws.
+    await speedy.page.evaluate(() => {
+      const speed = window.eka2l1Page.diag.sections.find((section) => section.id === 'speed');
+      const collect = speed.collect.bind(speed);
+      speed.collect = (ctx) => ({ ...(collect(ctx) || {}), pace: 'device', seconds: 30 });
+      speed.findings = () => [{ code: 'cpu-bound', level: 'warn', title: 'This device holds the game back.', detail: 'Made up by the suite.', advice: '' }];
+    });
+    const switched = await speedy.page.waitForFunction(() => window.eka2l1Page.enhance.auto.on, null, { timeout: 40000 }).then(() => true, () => false);
+    // When it did not: what the page's decision saw, as its own look reads it.
+    const speedRefused = await speedy.page.evaluate(() => window.__refused || []).catch(() => []);
+    const speedWhy = switched ? '' : await speedy.page.evaluate(async () => {
+      const p = window.eka2l1Page;
+      const { adaptFacts } = await import('./adapt.js');
+      const { checkedFindings } = await import('./diag/core.js');
+      const { SPEED_MODE } = await import('./speedmode.js');
+      const ctx = p.diag.context();
+      const sections = [];
+      for (const section of p.diag.sections) {
+        if (!SPEED_MODE.sections.includes(section.id) || !section.collect) continue;
+        const data = await section.collect(ctx);
+        if (data !== null && data !== undefined) sections.push({ id: section.id, data, findings: checkedFindings(section, data) });
+      }
+      // The page's own last look is in watch.facts; this is the same worked out
+      // now, with the page's settings (the canvas is in full here).
+      const stored = JSON.parse(localStorage.getItem('eka2l1.settings.v1') || '{}').display || {};
+      const display = { resolution: stored.resolution, enhance: document.getElementById('enhance-select').value, filter: stored.filter, layer: 0 };
+      const facts = adaptFacts({ adapt: p.adapt, enhance: p.enhance, support: p.support, collected: { sections, findings: sections.flatMap((entry) => entry.findings) }, display, lowerable: false });
+      return JSON.stringify({ auto: p.enhance.auto, state: p.enhance.state, active: p.enhance.answer && p.enhance.answer.active, paused: p.paused, ended: Boolean(p.ended), hidden: document.hidden,
+        rest: p.adapt.rest, measured: facts.measured, fps: facts.fps, speedOpen: facts.speedOpen, speed: facts.speed, watch: p.adapt.watch || null,
+        waiting: [...window.__waiting.values()].map((item) => `${item.what} for ${Math.round((performance.now() - item.since) / 1000)} s`) });
+    }).catch((error) => `could not be read: ${error.message}`);
+    await sleep(1000);
+    const autoSent = await speedSent();
+    const speedAuto = await speedShown();
+    const autoAdvances = await framesAdvance(speedy.page);
+    // And the visitor switches it off.
+    await speedy.page.selectOption('#enhance-select', 'never');
+    await sleep(500);
+    const choseNever = await speedSent();
+    const speedNever = await speedShown();
+    await speedy.page.locator('#display').screenshot({ path: path.join(outDir, `${name}-display-speed.png`) });
+    await speedy.page.evaluate(() => { localStorage.removeItem('eka2l1.settings.v1'); });
+    await speedy.context.close();
+
+    // What the page chooses by itself for a device. Its two sources before a
+    // game runs are made up here, as a browser would give them: the device
+    // test is a worker, whose script this test answers (a result of so many
+    // million steps a second), and the renderer's name is what WebGL says.
+    // The emulator draws in a worker of its own and is the real one.
+    const device = async ({ mips, renderer, speed = false }) => {
+      const made = await open(browser, { url: 'about:blank' });
+      const worker = `self.onmessage = (event) => { if (event.data && event.data.cmd === 'run') self.postMessage({ ok: true, engine: 'wasm', mips: ${mips}, bestMips: ${mips}, slices: 1, ms: event.data.ms }); };`;
+      await made.page.route('**/diag/bench-worker.js', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: worker,
+        headers: { 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin' } }));
+      await made.page.addInitScript((text) => {
+        const real = WebGL2RenderingContext.prototype.getParameter;
+        WebGL2RenderingContext.prototype.getParameter = function getParameter(parameter) {
+          return parameter === this.RENDERER || parameter === 0x9246 ? text : real.call(this, parameter);
+        };
+      }, renderer);
+      if (speed) {
+        await made.page.route('**/config.json', (route) => json(route, { catalog: '/suite-catalog/' }));
+        await made.page.route('**/suite-catalog/**', (route) => json(route, speedCatalogue[new URL(route.request().url()).pathname.replace('/suite-catalog/', '')]));
+      }
+      await made.page.goto(`${base}/?${query}`);
+      await waitRunning(made.page);
+      await made.page.waitForFunction(() => window.eka2l1Page.adapt && window.eka2l1Page.adapt.device.score !== null, null, { timeout: 30000 });
+      return made;
+    };
+    // What the Display dialog shows of it, and what the page draws on.
+    const chosen = async (made) => {
+      // The canvas takes the size the page asked for with the next frame the
+      // game presents, which on a busy machine drawing in software is a while.
+      await made.page.waitForFunction(() => {
+        const canvas = document.getElementById('canvas');
+        const asked = window.eka2l1Page.surface;
+        return Boolean(asked) && canvas.width === asked.width && canvas.height === asked.height;
+      }, null, { timeout: 20000 }).catch(() => {});
+      await made.page.click('#btn-menu'); await made.page.click('#m-display');
+      await sleep(300);
+      const seen = await made.page.evaluate(() => {
+        const p = window.eka2l1Page;
+        const canvas = document.getElementById('canvas');
+        const stage = document.getElementById('stage').getBoundingClientRect();
+        const ratio = window.devicePixelRatio || 1;
+        return {
+          device: p.adapt.device, step: p.adapt.canvas.on, lowered: Boolean(p.adapt.lowered), canvas: [canvas.width, canvas.height],
+          // The canvas "Match the display" has always had: as many screen pixels as the picture takes in the stage.
+          full: Math.round(176 * Math.min(Math.floor(stage.width * ratio + 0.01) / 176, Math.floor(stage.height * ratio + 0.01) / 208, 2400 / 208)),
+          filter: document.getElementById('filter-select').value, resolution: document.getElementById('resolution-select').value,
+          resolutions: [...document.querySelectorAll('#resolution-select option')].map((option) => option.value).join(','),
+          fill: document.getElementById('fill-select').value, hint: document.getElementById('resolution-hint').textContent,
+          software: Boolean(p.support.webgl.software),
+          // What is kept for the next visit: the visitor's choices, never what the page chose by itself.
+          stored: (() => {
+            const display = JSON.parse(localStorage.getItem('eka2l1.settings.v1') || '{}').display;
+            return display ? `${display.filter} ${display.resolution} ${display.enhance}` : 'nothing';
+          })(),
+        };
+      });
+      await made.page.evaluate(() => document.getElementById('display').close());
+      return seen;
+    };
+    const choose = async (made, select, value) => {
+      await made.page.click('#btn-menu'); await made.page.click('#m-display');
+      await made.page.selectOption(select, value);
+      await made.page.evaluate(() => document.getElementById('display').close());
+      await sleep(900);
+    };
+    const chosenFor = /^Chosen for this device: this browser draws without a graphics card/;
+    const unchosen = ['nothing', 'nearest auto off'];
+
+    // A fast device with a graphics card: every default is what it always
+    // was, nothing is said, and nothing is stored.
+    const fast = await device({ mips: 2000, renderer: 'ANGLE (Suite, Made-up Graphics Card, OpenGL ES 3.2)' });
+    const fastSeen = await chosen(fast);
+    await sleep(SLOW_LOOKS_MS);
+    const fastLater = await chosen(fast);
+    await fast.context.close();
+    const fastOk = !fastSeen.device.slow && !fastSeen.device.software && !fastSeen.software && !fastSeen.step && !fastSeen.lowered
+      && fastSeen.filter === 'nearest' && fastSeen.resolution === 'auto' && fastSeen.fill === 'none' && fastSeen.resolutions === 'auto,fit,1,2,3,4,6'
+      && fastSeen.canvas[0] === fastSeen.full && fastSeen.canvas[0] > 176 && !/Chosen for this device/.test(fastSeen.hint) && unchosen.includes(fastSeen.stored)
+      && !fastLater.step && fastLater.canvas[0] === fastSeen.canvas[0] && !/Chosen for this device/.test(fastLater.hint)
+      && !fast.log.some((line) => line.startsWith('[pageerror]'));
+
+    // A slow device without a graphics card: the picture is drawn at the
+    // game's own size from the start and the dialog says so; the visitor's
+    // filter is kept and gets a canvas of its own size; "always in full"
+    // undoes it, and is the visitor's choice from then on.
+    const soft = await device({ mips: 80, renderer: 'ANGLE (Suite, Made-up SwiftShader Device, SwiftShader driver)' });
+    const softSeen = await chosen(soft);
+    await choose(soft, '#filter-select', 'fsr');
+    const softFsr = await chosen(soft);
+    await choose(soft, '#resolution-select', 'full');
+    const softFull = await chosen(soft);
+    await choose(soft, '#resolution-select', 'auto');
+    await choose(soft, '#filter-select', 'nearest');
+    const softAgain = await chosen(soft);
+    const softAdvances = await framesAdvance(soft.page);
+    // The diagnostics say what was done.
+    const softFinding = await soft.page.evaluate(async () => {
+      const found = (await window.eka2l1Page.diag.collect()).findings.find((finding) => finding.code === 'adapted-to-device');
+      return found ? `${found.level}: ${found.detail}` : 'none';
+    });
+    await soft.page.locator('#stage').screenshot({ path: path.join(outDir, `${name}-display-device-slow.png`) });
+    await soft.page.evaluate(() => { localStorage.removeItem('eka2l1.settings.v1'); });
+    await soft.context.close();
+    const softOk = softSeen.device.slow && softSeen.device.software && softSeen.step && softSeen.lowered
+      && softSeen.filter === 'nearest' && softSeen.resolution === 'auto' && softSeen.resolutions === 'auto,full,fit,1,2,3,4,6'
+      && softSeen.canvas[0] === 176 && softSeen.canvas[1] === 208 && chosenFor.test(softSeen.hint) && unchosen.includes(softSeen.stored)
+      && softFsr.filter === 'fsr' && softFsr.canvas[0] === 528 && softFsr.canvas[1] === 624 && chosenFor.test(softFsr.hint)
+      && softFull.resolution === 'full' && !softFull.lowered && softFull.canvas[0] === softFull.full && softFull.canvas[0] > 528 && !/Chosen for this device/.test(softFull.hint)
+      && softAgain.resolution === 'auto' && softAgain.canvas[0] === 176 && softAgain.lowered && softAdvances > 0
+      && /^info: This browser draws without a graphics card.*drawn at 176×208/.test(softFinding)
+      && !soft.log.some((line) => line.startsWith('[pageerror]'));
+
+    // A slow device with a graphics card and a game that allows the speed
+    // mode: on at the page's first look, on the device test's word alone;
+    // the picture is left as it is.
+    const slow = await device({ mips: 80, renderer: 'ANGLE (Suite, Made-up Graphics Card, OpenGL ES 3.2)', speed: true });
+    await slow.page.waitForFunction(() => window.eka2l1Page.enhance && window.eka2l1Page.enhance.state !== 'loading', null, { timeout: 30000 });
+    await slow.page.evaluate(() => {
+      // As above: the suite's profile hooks nothing, so the emulator's
+      // answers are passed on as those of one whose profile fits.
+      const original = window.eka2l1.request.bind(window.eka2l1);
+      window.eka2l1.request = async (method, target, body = null) => {
+        const response = await original(method, target, body);
+        if (!target.startsWith('/v1/enhance') || !response.ok) return response;
+        const answer = { ...response.json(), active: true };
+        return { ok: true, status: response.status, type: response.type, body: response.body, text: () => JSON.stringify(answer), json: () => answer };
+      };
+    });
+    // The step wants half a minute of play measured (its frames are counted
+    // again half a minute later), so the first look that can take it comes
+    // about 30 seconds into the game.
+    const slowSwitched = await slow.page.waitForFunction(() => window.eka2l1Page.enhance.auto.on, null, { timeout: 30000 + SLOW_LOOKS_MS }).then(() => true, () => false);
+    const slowSeen = await chosen(slow);
+    const slowWhy = await slow.page.evaluate(() => `${window.eka2l1Page.enhance.auto.why}: ${document.getElementById('enhance-hint').textContent.slice(0, 22)}`);
+    await slow.page.evaluate(() => { localStorage.removeItem('eka2l1.settings.v1'); });
+    await slow.context.close();
+    const slowOk = slowSeen.device.slow && !slowSeen.device.software && slowSwitched && slowWhy === 'device-slow: Switched on by itself:'
+      && !slowSeen.step && !slowSeen.lowered && slowSeen.canvas[0] === slowSeen.full && slowSeen.resolutions === 'auto,fit,1,2,3,4,6'
+      && !slow.log.some((line) => line.startsWith('[pageerror]'));
+    const deviceOk = loweredOk && fastOk && softOk && slowOk;
+
+    const patch = (scale) => `{"scale":${scale},"filter":"nearest","flat":"scaler"}`;
+    const byItself = /^Switched on by itself/;
+    const speedOk = speedFirst.scale === 'off' && speedFirst.auto === false
+      && speedFirst.scales === 'off=Automatic,never=Off,speed=Game\'s own size, by the graphics card (faster),2=2×,3=3×,4=4×,auto=Match the display'
+      && (speedFirst.software ? /software rendering/.test(speedFirst.hint) : /takes the 3D over/.test(speedFirst.hint))
+      && choseSpeed === patch(1) && speedChosen.flatDisabled && /game's own 176×208/.test(speedChosen.hint) && !/^Beta/.test(speedChosen.note)
+      && (!emulator.layer || speedAnswer === 1)
+      && choseAutomatic === patch(0)
+      // On a graphics card it comes on, says so, and the game goes on; without one it never does.
+      && (speedFirst.software ? (!switched && autoSent === '' && !speedAuto.auto)
+        : (switched && autoSent === patch(1) && speedAuto.auto && speedAuto.scale === 'off' && byItself.test(speedAuto.hint) && autoAdvances > 0))
+      && choseNever === (speedFirst.software ? '' : patch(0)) && speedNever.scale === 'never' && !byItself.test(speedNever.hint)
+      && !speedy.log.some((line) => line.startsWith('[pageerror]'));
+
     // The emulator of this build may or may not draw the 3D yet (`scale` in
     // its answer says which); the page has to say which it is.
     const notAvailable = /^Not available in this version/;
@@ -754,13 +1117,22 @@ const TESTS = {
       && without.shown && without.scale === '4' && notAvailable.test(without.notice) && withoutAdvances > 0
       && !site.log.some((line) => line.startsWith('[pageerror]'));
 
-    const pass = failed.length === 0 && sizesOk && heavy.fps >= 15 && kept.filter === 'fsr' && kept.width === 704 && enhanceOk;
+    const pass = failed.length === 0 && sizesOk && heavy.fps >= 15 && kept.filter === 'fsr' && kept.width === 704 && enhanceOk && speedOk && deviceOk;
     return { pass, filters: filters.length, broken: failed.join(',') || 'none', brightnessVsNearestVsSmooth: JSON.stringify(results), sizes: JSON.stringify(sizes),
       fpsFsrSharp: heavy.fps, graphicsMsFsrSharp: heavy.graphicsMsPerFrame, keptAfterReload: `${kept.filter} ${kept.width}x${kept.height}`,
       enhanceHiddenWithoutProfile: bare.hidden && bare.state === null, enhanceEmulator: JSON.stringify(emulator),
       enhanceOffered: `${first.shown ? 'shown' : 'hidden'}${first.beta ? ', beta' : ''}: ${first.scales} / ${first.filters} / ${first.flats}`, enhanceNotice: first.notice || 'none',
       enhanceSent: `${chose4} | ${choseSmooth} | ${choseSharpFlat}`, enhanceKeptAfterReload: `${again.scale} ${again.filter} ${again.flat}, sent ${againSent}`,
-      enhanceWithoutRoutes: `${without.notice || 'no notice'}; game ${withoutAdvances > 0 ? 'runs' : 'stopped'}`, enhanceOk, errors: log.length + site.log.length };
+      enhanceWithoutRoutes: `${without.notice || 'no notice'}; game ${withoutAdvances > 0 ? 'runs' : 'stopped'}`, enhanceOk,
+      speedOffered: speedFirst.scales, speedSent: `${choseSpeed} | ${choseAutomatic} | by itself: ${autoSent || 'nothing'} | ${choseNever || 'nothing'}`,
+      speedByItself: `${speedFirst.software ? 'software rendering' : 'a graphics card'}: ${switched ? 'switched on' : 'stayed off'}; "${speedAuto.hint.slice(0, 60)}"`, speedOk,
+      ...(speedWhy ? { speedWhy } : {}),
+      speedRefused: speedRefused.join(', ') || 'none',
+      loweredPicture: `${loweredSize.join('x')} for ${fullSize.join('x')}; off the game's own picture by ${loweredPicture.differs.toFixed(2)} of 255 (the full canvas: ${fullPicture.differs.toFixed(2)})`, loweredOk,
+      deviceFast: `canvas ${fastSeen.canvas.join('x')} (full ${fastSeen.full}), ${fastSeen.filter}, ${fastSeen.resolution} of ${fastSeen.resolutions}; step ${fastSeen.step || fastLater.step ? 'taken' : 'not taken'}`, fastOk,
+      deviceSoftware: `canvas ${softSeen.canvas.join('x')}, with fsr ${softFsr.canvas.join('x')}, in full ${softFull.canvas.join('x')}, again ${softAgain.canvas.join('x')}; ${softSeen.resolutions}; finding ${softFinding.slice(0, 60)}`, softOk,
+      deviceSlow: `speed mode ${slowSwitched ? 'on' : 'off'} (${slowWhy}), canvas ${slowSeen.canvas.join('x')} (full ${slowSeen.full})`, slowOk,
+      errors: log.length + site.log.length + speedy.log.length + fast.log.length + soft.log.length + slow.log.length };
   },
 
   async urlload(browser, name) {
@@ -993,12 +1365,218 @@ const TESTS = {
       download: downloaded ? download.suggestedFilename() : `${download.suggestedFilename()}, note "${downloadNote}"`,
       gameGoesOn: advancing > 0, errors: log.length };
   },
+
+  // Keys never hold the page up. Handing a key to the guest takes the
+  // emulator's lock, and the game's thread holds that lock while it waits for
+  // the graphics thread; in Firefox a worker's gl.readPixels() does not return
+  // while the page's thread is busy. A player that delivered keys on the
+  // page's thread therefore froze for good in Firefox when a key arrived
+  // during a pixel read (docs/emulator-port.md, "Keys and touches"). Here
+  // keys are pressed as fast as a player's fingers never could while the
+  // emulator's screenshot, which is a pixel read, is asked for without a
+  // break; then the page's own key state is taken through a pause, a hidden
+  // tab and a restart.
+  //   --input-seconds N   how long the keys are pressed (default 30)
+  //   --input-game SLUG   another game than Shadowkey (testdata/games/SLUG.zip)
+  //   --input-direct      the old way, to see the test fail: the page's thread
+  //                       delivers the keys itself (PATCH /v1/web/input)
+  //   --input-no-shots    without the screenshots, to measure the delay of a key
+  //                       in plain play (then the old way does not freeze either)
+  async input(browser, name) {
+    const seconds = args['input-seconds'] === undefined ? 30 : Number(args['input-seconds']);
+    if (!(seconds > 0) || !Number.isFinite(seconds)) throw new Error(`--input-seconds must be a positive number, not ${args['input-seconds']}`);
+    const url = args['input-game'] ? `${base}/?fw=/local/NGAGE.ROM&game=/local/games/${args['input-game']}.zip&persist=0` : `${base}/?${query}`;
+    const { context, page, log } = await open(browser, { url });
+    // A frozen page answers nothing, and closing it can take for ever too.
+    const SILENT = 'the page did not answer';
+    const answer = (work, arg, ms = 10000) => Promise.race([page.evaluate(work, arg), sleep(ms).then(() => { throw new Error(SILENT); })]);
+    const input = (method = 'GET', body = null) => answer(async ([m, b]) => (await window.eka2l1.request(m, '/v1/web/input', b)).json(), [method, body]);
+    const close = () => Promise.race([context.close().catch(() => {}), sleep(8000)]);
+    const percentile = (sorted, share) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] : null);
+    const ms = (us) => (us === null ? null : Number((us / 1000).toFixed(2)));
+
+    try {
+      await waitRunning(page);
+      await sleep(4000);
+      const first = await input('PATCH', { reset: true, direct: Boolean(args['input-direct']) });
+      if (first.error) throw new Error(`this player has no input queue to ask (PATCH /v1/web/input: ${first.error.message || first.error.code || JSON.stringify(first.error)})`);
+      const framesBefore = (await state(page)).frames;
+
+      // The stress, on the page: a heartbeat that shows when its thread stood
+      // still, keys through the same call the page's own input uses, and the
+      // emulator's screenshot in a loop.
+      await answer(async (withShots) => {
+        const { KEYS } = await import('./eka2l1-client.js');
+        const emu = window.eka2l1;
+        const keys = ['left', 'right', 'up', 'down'].map((key) => KEYS[key]);
+        const stress = { beats: 0, worstGapMs: 0, lastBeat: performance.now(), sent: 0, shots: 0, shotFailures: 0, stop: false };
+        window.__stress = stress;
+        stress.beat = setInterval(() => {
+          const now = performance.now();
+          stress.worstGapMs = Math.max(stress.worstGapMs, now - stress.lastBeat);
+          stress.lastBeat = now;
+          stress.beats++;
+        }, 50);
+        let turn = 0;
+        const down = new Set();
+        stress.keys = setInterval(() => {
+          const code = keys[turn++ % keys.length];
+          // A key goes down only when it is up, as a real one does, so that
+          // the emulator can tell when two events changed places.
+          if (down.has(code)) return;
+          down.add(code);
+          emu.key(code, true);
+          stress.sent++;
+          // Every third press is over within the same task: shorter than any frame.
+          const release = () => { emu.key(code, false); stress.sent++; down.delete(code); };
+          if (turn % 3 === 0) release(); else setTimeout(release, 5 + (turn % 7) * 6);
+        }, 12);
+        if (!withShots) return;
+        (async () => {
+          while (!stress.stop) {
+            const res = await emu.request('GET', '/v1/screenshot');
+            if (res.status === 200) stress.shots++; else { stress.shotFailures++; await new Promise((resolve) => setTimeout(resolve, 100)); }
+          }
+        })();
+      }, !args['input-no-shots']);
+
+      // Watched from outside: the first sign of the freeze is that the page stops answering.
+      let frozen = false;
+      let seen = null;
+      let answeredAt = Date.now();
+      const startedAt = answeredAt;
+      while (Date.now() - startedAt < seconds * 1000) {
+        await sleep(1000);
+        try {
+          const asked = Date.now();
+          seen = await answer(() => ({ beats: window.__stress.beats, worstGapMs: window.__stress.worstGapMs, sent: window.__stress.sent, shots: window.__stress.shots, shotFailures: window.__stress.shotFailures }), null, 15000);
+          answeredAt = asked;
+        } catch (error) {
+          // Only silence is the freeze; a page that crashed says so itself.
+          if (error.message !== SILENT) throw error;
+          frozen = true;
+          break;
+        }
+      }
+      if (frozen) {
+        await close();
+        const lastS = Math.round((answeredAt - startedAt) / 1000);
+        return { pass: false, error: `the page's thread stopped answering ${lastS ? `${lastS} s` : 'within a second'} into the key presses and gave no answer for 15 s (${seen ? `${seen.sent} key events and ${seen.shots} screenshots before that` : 'none before that'})`, direct: first.direct };
+      }
+
+      await answer(() => new Promise((resolve) => {
+        const stress = window.__stress;
+        clearInterval(stress.keys);
+        stress.stop = true;
+        // The releases still on their timers, and what the queue holds.
+        setTimeout(() => { clearInterval(stress.beat); resolve(); }, 600);
+      }));
+      seen = await answer(() => ({ beats: window.__stress.beats, worstGapMs: window.__stress.worstGapMs, sent: window.__stress.sent, shots: window.__stress.shots, shotFailures: window.__stress.shotFailures }));
+      const after = await input();
+      const framesDuring = (await state(page)).frames - framesBefore;
+      const delays = [...after.delay.recentUs].sort((a, b) => a - b);
+      const dropped = after.dropped.full + after.dropped.detached + after.dropped.stale;
+      if (args['input-direct']) await input('PATCH', { direct: false });
+
+      // The page's own key state (input.js): a key held when the game is
+      // paused, hidden or restarted is released in the guest, and a key held
+      // by two sources is released when both let go.
+      const held = async () => (await input()).held;
+      const settle = () => sleep(400);
+      const LEFT = 0x0e;
+      const lifecycle = {};
+
+      await page.keyboard.down('ArrowLeft');
+      await settle();
+      lifecycle.down = (await held()).includes(LEFT);
+      await page.click('#btn-pause');
+      await sleep(800);
+      lifecycle.releasedOnPause = !(await held()).includes(LEFT);
+      await page.keyboard.up('ArrowLeft');
+      await page.click('#btn-pause');
+      await sleep(800);
+
+      const setVisibility = (value) => page.evaluate((v) => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v });
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => v === 'hidden' });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, value);
+      await page.keyboard.down('ArrowLeft');
+      await settle();
+      await setVisibility('hidden');
+      await sleep(800);
+      lifecycle.releasedWhenHidden = !(await held()).includes(LEFT);
+      await page.keyboard.up('ArrowLeft');
+      await setVisibility('visible');
+      await sleep(800);
+
+      // Two sources on one key: the keyboard and the on-screen control.
+      await page.keyboard.down('ArrowLeft');
+      await page.evaluate(() => window.eka2l1Page.input.press('test', 'left'));
+      await page.keyboard.up('ArrowLeft');
+      await settle();
+      lifecycle.heldByTheSecondSource = (await held()).includes(LEFT);
+      await page.evaluate(() => window.eka2l1Page.input.release('test', 'left'));
+      await settle();
+      lifecycle.releasedByBoth = !(await held()).includes(LEFT);
+
+      await page.keyboard.down('ArrowLeft');
+      await settle();
+      await page.click('#btn-menu');
+      await page.click('#m-restart');
+      await page.waitForFunction(() => window.eka2l1Page.app && document.getElementById('status').textContent === window.eka2l1Page.app.name, null, { timeout: 60000 });
+      await page.keyboard.up('ArrowLeft');
+      await sleep(3000);
+      // The keys reach the game that was started again, which has none down.
+      const beforeTap = (await input()).delivered;
+      await page.keyboard.down('ArrowRight');
+      await settle();
+      await page.keyboard.up('ArrowRight');
+      await settle();
+      const last = await input();
+      lifecycle.keysReachTheRestartedGame = last.delivered - beforeTap === 2 && last.held.length === 0;
+      // The game goes on: it draws, or, on a still screen (a game given with
+      // --input-game may draw only when something changes), its code runs.
+      let advancing = await framesAdvance(page);
+      let goesOn = advancing > 0 ? 'it draws' : null;
+      if (!goesOn) {
+        const executed = () => answer(async () => {
+          const res = await window.eka2l1.request('GET', '/v1/web/diag');
+          return res.status === 200 ? ((res.json().speed || {}).instructions || 0) : 0;
+        });
+        const before = await executed();
+        await sleep(3000);
+        advancing = (await state(page)).frames > 0 ? await framesAdvance(page, 100) : 0;
+        if (advancing > 0) goesOn = 'it draws';
+        else if ((await executed()) > before) goesOn = 'a still screen, its code runs';
+      }
+      // A game that closed says so in the status line (Civilization does when it is restarted).
+      const statusLine = goesOn ? '' : (await state(page)).status;
+      await close();
+
+      const wrong = Object.entries(lifecycle).filter(([, fine]) => !fine).map(([what]) => what);
+      // The route keeps the last 512 delays; its classes count the whole run.
+      const p95 = percentile(delays, 0.95);
+      const under = (us) => Number((after.delay.classes.filter((c) => c.underUs !== null && c.underUs <= us).reduce((sum, c) => sum + c.count, 0) / Math.max(1, after.delay.count)).toFixed(4));
+      const pass = seen.worstGapMs < 1000 && (seen.shots > 0 || Boolean(args['input-no-shots'])) && framesDuring > 0 && after.thread && after.queued === 0 && after.held.length === 0
+        && after.posted === seen.sent && after.delivered + dropped === after.posted && dropped === 0 && after.unpaired === 0 && under(100000) >= 0.95
+        && wrong.length === 0 && Boolean(goesOn);
+      return { pass, seconds, direct: after.direct, keyEvents: seen.sent, delivered: after.delivered, dropped, screenshots: seen.shots, framesDuring,
+        outOfOrder: after.unpaired, pageWorstGapMs: Math.round(seen.worstGapMs), delayMeanMs: ms(after.delay.meanUs), delayMaxMs: ms(after.delay.maxUs),
+        shareUnder1Ms: under(1000), shareUnder16Ms: under(16000), shareUnder100Ms: under(100000), last512MedianMs: ms(percentile(delays, 0.5)), last512P95Ms: ms(p95),
+        keyState: wrong.length ? `wrong: ${wrong.join(', ')}` : 'released at a pause and when hidden; two sources share a key; keys reach the restarted game',
+        gameGoesOn: goesOn || `no: it neither draws nor runs (status: "${statusLine}")`, errors: log.length };
+    } catch (error) {
+      await close();
+      throw error;
+    }
+  },
 };
 
 // --- runner ------------------------------------------------------------------
 
 const browsers = String(args.browsers || 'chrome,firefox').split(',');
-const tests = String(args.tests || 'support,boot,gameplay,persist,session,gamepad,touch,controls,display,urlload,saves,diagnostics').split(',');
+const tests = String(args.tests || 'support,boot,gameplay,persist,session,gamepad,touch,controls,display,urlload,saves,diagnostics,input').split(',');
 const touchDevices = String(args.devices || 'phone,phone-landscape,iphone,tablet,tablet-landscape').split(',');
 
 const results = [];
@@ -1027,7 +1605,8 @@ for (const browserName of browsers) {
     }
   }
 
-  await browser.close();
+  // A page whose thread froze (what the input test looks for) can keep the browser from closing.
+  await Promise.race([browser.close().catch(() => {}), sleep(10000)]);
 }
 
 const lines = ['| Browser | Test | Result | Details |', '|---|---|---|---|'];

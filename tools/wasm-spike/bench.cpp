@@ -1,6 +1,9 @@
 // Interpreter speed spike: run an ARMv4T guest workload on EKA2L1's dyncom interpreter
 // and report guest MIPS. Built unchanged for native (g++) and WASM (em++).
 #include <cpu/dyncom/arm_dyncom.h>
+#if EKA2L1_DYNCOM_WASMJIT
+#include <cpu/dyncom/wasmjit/wasmjit.h>
+#endif
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -76,10 +79,59 @@ static double run(const char *name, const unsigned char *bin, unsigned len, std:
     return insts / el / 1e6;
 }
 
+#if EKA2L1_DYNCOM_WASMJIT
+static void report_recompiler() {
+    const arm::wasmjit::counters c = arm::wasmjit::totals();
+    std::printf("       recompiler: %llu regions in %llu modules (%llu guest instructions, %llu module bytes) in %.1f ms, longest %.2f ms; "
+                "%llu refused, %llu failed, %llu deferred; %llu entries, %llu steps between functions, %llu instructions in compiled code\n",
+        (unsigned long long)c.regions, (unsigned long long)c.modules, (unsigned long long)c.region_insts, (unsigned long long)c.module_bytes,
+        c.compile_us / 1000.0, c.compile_us_max / 1000.0, (unsigned long long)c.refused, (unsigned long long)c.failed,
+        (unsigned long long)c.deferred, (unsigned long long)c.calls, (unsigned long long)c.chained, (unsigned long long)c.insts);
+    if (arm::wasmjit::tune().count_exits) {
+        // compiler.h has the slots' names: 313 to 317 are what compiled code did, the others what left it.
+        // The counts add up over the runs (the Thumb line includes the ARM run's).
+        const std::uint32_t *n = arm::wasmjit::exit_counts();
+        std::printf("       counted:");
+        for (std::size_t i = 0; i < arm::wasmjit::EXIT_SLOTS; i++) {
+            if (n[i]) std::printf(" %zu: %u", i, n[i]);
+        }
+        std::printf("\n");
+    }
+}
+#endif
+
+// bench [seconds] [instructions per slice] [recompiler: 0 or 1]
 int main(int argc, char **argv) {
     const double secs = argc > 1 ? std::atof(argv[1]) : 5.0;
     const std::uint32_t slice = argc > 2 ? std::strtoul(argv[2], nullptr, 0) : 20000;
+    const bool recompile = argc > 3 && std::atoi(argv[3]) != 0;
+#if EKA2L1_DYNCOM_WASMJIT
+    arm::wasmjit::set_enabled(recompile);
+    // A fourth argument switches parts of the recompiler off, to measure what each gains:
+    // 1 functions that go on in one another by tail calls, 2 the recompiler's own page table.
+    if (argc > 4) {
+        const int off = std::atoi(argv[4]);
+        arm::wasmjit::tune().link = !(off & 1);
+        arm::wasmjit::tune().page_table = !(off & 2);
+        arm::wasmjit::tune().registers = (off & 16) ? 0 : (off & 32) ? 1 : (off & 256) ? 3 : 2; // 16: registers in locals and written through, 32: stored at the exit, 256: per region
+        arm::wasmjit::tune().direct_state = !(off & 64); // 64: the state addressed through a local
+        arm::wasmjit::tune().system_calls = !(off & 128); // 128: system calls go back to the interpreter
+        arm::wasmjit::tune().count_exits = off & 4; // and 4 counts what compiled code does (slower)
+    }
+#else
+    if (recompile) {
+        std::printf("this build has no recompiler\n");
+        return 2;
+    }
+#endif
+    std::printf("%s\n", recompile ? "recompiler" : "interpreter");
     run("arm", guest_arm_bin, guest_arm_bin_len, guest_arm_entry, false, secs, slice);
+#if EKA2L1_DYNCOM_WASMJIT
+    if (recompile) report_recompiler();
+#endif
     run("thumb", guest_thumb_bin, guest_thumb_bin_len, guest_thumb_entry, false, secs, slice);
+#if EKA2L1_DYNCOM_WASMJIT
+    if (recompile) report_recompiler();
+#endif
     return 0;
 }

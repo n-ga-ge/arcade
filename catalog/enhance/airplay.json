@@ -29,6 +29,14 @@
           }
         },
         {
+          "at": "0x346d8",
+          "do": "set",
+          "note": "menu: the game will darken and tint this frame blue, after the walk and outside the display list, because a screen is open over the race (the pause menu; the top of its stack of screens is not the race, number 106). The game does that exactly then, so its own rasteriser draws the race under it.",
+          "vars": {
+            "menu": "(u8(u32(pc + 0x68f40)) & 0x40) == 0 && u32(u32(pc + 0x1c970) + 4) != 0 && u32(u32(u32(u32(pc + 0x1c970)) + u32(u32(pc + 0x1c970) + 4) * 4 - 4) + 0x24) != 106"
+          }
+        },
+        {
           "at": "0x34ef0",
           "do": "end",
           "note": "The walk has returned."
@@ -1125,7 +1133,7 @@
         {
           "at": "0x1c43c",
           "do": "draw",
-          "when": "(r2 & 0x2000000) == 0",
+          "when": "(r2 & 0x2000000) == 0 && !$menu",
           "note": "A line, opaque: r0 and r1 point at the ends (x and y at +4 and +6, eighths of a pixel), r2 is the colour.",
           "mode": "fan",
           "count": 4,
@@ -1143,7 +1151,7 @@
         {
           "at": "0x1c43c",
           "do": "draw",
-          "when": "(r2 & 0x2000000) != 0",
+          "when": "(r2 & 0x2000000) != 0 && !$menu",
           "note": "A line, half of each: r0 and r1 point at the ends (x and y at +4 and +6, eighths of a pixel), r2 is the colour.",
           "mode": "fan",
           "count": 4,
@@ -1163,7 +1171,8 @@
           "at": "0xa003c",
           "do": "set",
           "skip": true,
-          "note": "Draws the spans the polygons and rectangles queued. Skipping it leaves them undrawn; the caller empties the queue either way.",
+          "when": "!$menu",
+          "note": "Draws the spans the polygons and rectangles queued. Skipping it leaves them undrawn; the caller empties the queue either way. Not while a screen is open over the race: the game tints its own picture then, which it cannot do to the key colour.",
           "vars": {
             "spans": "r0"
           }

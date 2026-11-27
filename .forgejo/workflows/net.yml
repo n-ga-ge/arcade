@@ -1,0 +1,336 @@
+# The multiplayer test for n-ga.ge/arcade on Forgejo Actions: a Bluetooth game
+# hosted on one page and joined on another, for every game that has a session
+# file (tools/web/net-sessions/). docs/ci.md and docs/testing.md describe it.
+#
+# Started by hand only (Actions > Multiplayer > Run workflow, or the API's
+# dispatch): a run takes two emulators per game and several minutes each, far
+# more than the per-game test of ci.yml.
+#
+#   build    takes the player an earlier run built from the same emulator
+#            commit, or builds it, as ci.yml does; fills the cache with the
+#            Node packages, Chromium and Firefox; splits the games into jobs
+#   net      one job per group of games: tools/web/nettest.mjs --games, the
+#            games of a group one after the other, Chromium hosting and the
+#            joiner's browser joining, each judged against its catalogue entry
+#            (multiplayer.status). The groups start together
+#
+# Inputs:
+#   games            the games to run, e.g. rayman-3,call-of-duty; empty: every
+#                    game whose session file has host and join scripts
+#   joiner_browser   firefox (the default) or chrome-software, which puts both
+#                    players in Chromium
+#   jobs             how many jobs share the games (default 3). The runner has
+#                    no way to limit how many jobs of a run it starts at once
+#                    (Forgejo 16 ignores max-parallel), so this number is the
+#                    limit: every job runs two emulators drawing in software
+#
+# Configuration: ASSETS_URL (variable) and ASSETS_TOKEN (secret) for the
+# firmware and the games, FORGE_TOKEN (secret) for the checkout, as in ci.yml.
+# Without the first two nothing can run and the build job says so.
+#
+# The firmware and the game cards are copyrighted. They are downloaded into
+# testdata/ inside a net job and must never be uploaded as an artifact or
+# stored in a cache: the result artifacts hold only what the patterns below
+# name (the results, the emulator's screenshots, the pages' consoles).
+name: Multiplayer
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 'Games to run, e.g. rayman-3,call-of-duty (empty: every game with a session file)'
+        type: string
+        default: ''
+      joiner_browser:
+        description: 'Browser of the joining page: firefox or chrome-software'
+        type: string
+        default: firefox
+      jobs:
+        description: 'How many jobs share the games'
+        type: string
+        default: '3'
+
+# One run at a time, whatever the branch: a second one waits for the first
+# instead of cancelling it (it may have other games as its input), and the
+# runner does not get two runs' emulators at once.
+concurrency:
+  group: net
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the player
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      joiner: ${{ steps.inputs.outputs.joiner }}
+      deps-key: ${{ steps.deps-key.outputs.key }}
+    steps:
+      - name: Check out
+        uses: https://data.forgejo.org/actions/checkout@v7
+        with:
+          token: ${{ secrets.FORGE_TOKEN || forge.token }}
+          persist-credentials: false
+
+      - name: Check the inputs and the configuration
+        id: inputs
+        env:
+          ASSETS_URL: ${{ vars.ASSETS_URL }}
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+          JOINER: ${{ inputs.joiner_browser }}
+          JOBS: ${{ inputs.jobs }}
+        run: |
+          fail() { echo "$1"; echo "- $1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          [ -n "$ASSETS_URL" ] || fail "ASSETS_URL is not set: the firmware and the games cannot be downloaded"
+          [ -n "$ASSETS_TOKEN" ] || fail "ASSETS_TOKEN is not set: the firmware and the games cannot be downloaded"
+          joiner=${JOINER:-firefox}
+          case "$joiner" in
+            firefox|chrome-software) ;;
+            *) fail "joiner_browser is \"$joiner\": it takes firefox or chrome-software" ;;
+          esac
+          case "${JOBS:-3}" in
+            ''|*[!0-9]*|0) fail "jobs is \"$JOBS\": it takes a number from 1" ;;
+          esac
+          echo "joiner=$joiner" >> "$GITHUB_OUTPUT"
+
+      # Every net job needs the same Node packages and browsers. They only
+      # read this cache; it is filled here, once. The key is handed to them,
+      # and they must name the same paths. It is not the cache of ci.yml's
+      # game jobs, which has no Firefox.
+      - name: Node
+        run: tools/ci/setup-toolchain.sh --only node
+
+      - name: Test dependencies cache key
+        id: deps-key
+        run: echo "key=net-deps-$(cat package.json package-lock.json 2>/dev/null | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Test dependencies cache
+        id: deps
+        uses: https://data.forgejo.org/actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: ${{ steps.deps-key.outputs.key }}
+
+      - name: Download the test dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npx playwright install --only-shell chromium
+          npx playwright install firefox
+
+      # The tests that need no browser, the session files among them: a file
+      # that does not load stops the run here.
+      - name: Unit tests
+        run: node tools/web/unit-tests.mjs
+
+      - name: Plan the jobs
+        id: plan
+        env:
+          GAMES: ${{ inputs.games }}
+          JOBS: ${{ inputs.jobs }}
+        run: |
+          args=(--matrix "${JOBS:-3}")
+          if [ -n "$GAMES" ]; then args+=(--games "$GAMES"); fi
+          node tools/web/nettest.mjs "${args[@]}" | tee -a "$GITHUB_OUTPUT"
+          node tools/web/nettest.mjs --list
+
+      # From here on: the player, exactly as the build job of ci.yml gets it,
+      # step for step. The cache keys are the same, so a player built on main
+      # is found, and one built here is what ci.yml finds: keep the two in step
+      # when one changes.
+      - name: Player cache key
+        id: key
+        run: |
+          eka2l1=$(git ls-tree HEAD eka2l1 | awk '{print $3}')
+          echo "eka2l1=$eka2l1" >> "$GITHUB_OUTPUT"
+          echo "toolchain=$(sha256sum tools/ci/setup-toolchain.sh | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "player=$( (echo "$eka2l1"; cat tools/ci/setup-toolchain.sh tools/ci/build-web.sh tools/ci/checkout-eka2l1.sh) | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Player cache
+        uses: https://data.forgejo.org/actions/cache@v4
+        with:
+          path: eka2l1/build/web/bin
+          key: player-${{ steps.key.outputs.player }}
+
+      - name: Is there a player already?
+        id: player
+        run: |
+          if [ -s eka2l1/build/web/bin/eka2l1_web.wasm ]; then
+            echo "using the player built earlier for emulator commit ${{ steps.key.outputs.eka2l1 }}"
+            echo "cached=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no player for emulator commit ${{ steps.key.outputs.eka2l1 }} yet: building it"
+          fi
+
+      - name: Check out the emulator
+        if: steps.player.outputs.cached != 'true'
+        env:
+          FORGE_TOKEN: ${{ secrets.FORGE_TOKEN || forge.token }}
+        run: tools/ci/checkout-eka2l1.sh
+
+      - name: Toolchain cache
+        if: steps.player.outputs.cached != 'true'
+        uses: https://data.forgejo.org/actions/cache@v4
+        with:
+          path: .toolchain
+          key: toolchain-${{ steps.key.outputs.toolchain }}
+
+      - name: Set up the toolchain
+        if: steps.player.outputs.cached != 'true'
+        run: tools/ci/setup-toolchain.sh
+
+      # The fork's page tests (eka2l1/src/emu/web/shell-tests), once per
+      # emulator commit: ci.yml takes a cached player for one whose tests
+      # passed, so a player must not get into the cache without them.
+      - name: The page's own tests
+        if: steps.player.outputs.cached != 'true'
+        run: node tools/web/unit-tests.mjs
+
+      - name: Compiler cache
+        if: steps.player.outputs.cached != 'true'
+        uses: https://data.forgejo.org/actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-emscripten-${{ steps.key.outputs.eka2l1 }}
+          restore-keys: ccache-emscripten-
+
+      - name: Configure cache key
+        if: steps.player.outputs.cached != 'true'
+        id: configure
+        run: |
+          key=$( (pwd; cat tools/ci/setup-toolchain.sh tools/ci/build-web.sh
+                  git -C eka2l1 ls-files --stage --recurse-submodules -- 'CMakeLists.txt' '*/CMakeLists.txt' '*.cmake' '*.cmake.in') | sha256sum | cut -c1-16)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      - name: Configure cache
+        if: steps.player.outputs.cached != 'true'
+        uses: https://data.forgejo.org/actions/cache@v4
+        with:
+          path: eka2l1/build/web/CMakeCache.txt
+          key: configure-${{ steps.configure.outputs.key }}
+
+      - name: Build
+        if: steps.player.outputs.cached != 'true'
+        run: |
+          . tools/env.sh
+          tools/ci/build-web.sh
+          (cd eka2l1/build/web/bin && sha256sum eka2l1_web.wasm eka2l1_web.js eka2l1_web.data)
+
+      - name: Upload the player
+        uses: https://data.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: player
+          path: |
+            eka2l1/build/web/bin
+            !eka2l1/build/web/bin/**/*.a
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  # A job is shown as "Two pages (<its games>)": Forgejo appends the matrix
+  # value itself.
+  net:
+    name: Two pages
+    needs: build
+    runs-on: ubuntu-latest
+    # A game is given 20 minutes at most (nettest.mjs --time-limit) and takes
+    # about 5; a job of the default split of some 50 games has 17 of them.
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        games: ${{ fromJSON(needs.build.outputs.matrix).games }}
+    steps:
+      - name: Check out
+        uses: https://data.forgejo.org/actions/checkout@v7
+        with:
+          token: ${{ secrets.FORGE_TOKEN || forge.token }}
+          persist-credentials: false
+
+      - name: Node
+        run: tools/ci/setup-toolchain.sh --only node
+
+      - name: Download the player
+        uses: https://data.forgejo.org/forgejo/download-artifact@v4
+        with:
+          name: player
+          path: eka2l1/build/web/bin
+
+      # Filled by the build job, which names the same paths.
+      - name: Test dependencies cache
+        id: deps
+        uses: https://data.forgejo.org/actions/cache/restore@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: ${{ needs.build.outputs.deps-key }}
+
+      - name: Install the Node packages
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      # The browsers are downloaded only if the cache did not have them; the
+      # system libraries they need are not in the runner's image and are
+      # installed every time.
+      - name: Install Chromium and Firefox
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npx playwright install --with-deps firefox
+
+      # One game after the other, so that a file that cannot be fetched costs
+      # that game only: nettest.mjs then reports it as not tried.
+      - name: Download the firmware and the games
+        env:
+          GAMES: ${{ matrix.games }}
+          ASSETS_URL: ${{ vars.ASSETS_URL }}
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+        run: |
+          failed=
+          for slug in ${GAMES//,/ }; do
+            python3 -I tools/assets/fetch.py --fw "$slug" --out testdata || failed="$failed $slug"
+          done
+          if [ -n "$failed" ]; then echo "could not fetch:$failed"; exit 1; fi
+
+      # The saves some sessions start from (The Sims Bustin' Out's, Shadowkey's, Requiem of Hell's): a game's
+      # data, so they are kept in the private repository, tests/net/.
+      - name: Fetch the sessions' saves
+        env:
+          FORGE_TOKEN: ${{ secrets.FORGE_TOKEN || forge.token }}
+          FORGE_URL: ${{ forge.server_url }}
+        run: tools/ci/fetch-net-saves.sh
+
+      # Runs even when a step above failed: without its files or a browser
+      # nettest.mjs still writes a result that says so for each game.
+      - name: Test
+        if: ${{ !cancelled() }}
+        env:
+          GAMES: ${{ matrix.games }}
+          JOINER: ${{ needs.build.outputs.joiner }}
+        run: node tools/web/nettest.mjs --games "$GAMES" --joiner-browser "$JOINER" --time-limit 1200 --out results --summary "$GITHUB_STEP_SUMMARY"
+
+      # An artifact's name must be the job's own: the first game of the group.
+      - name: Name the result
+        if: ${{ !cancelled() }}
+        id: result
+        env:
+          GAMES: ${{ matrix.games }}
+        run: echo "name=net-${GAMES%%,*}" >> "$GITHUB_OUTPUT"
+
+      # Only the results, the emulator's screenshots and the pages' consoles:
+      # never anything from testdata/.
+      - name: Upload the result
+        if: ${{ !cancelled() }}
+        uses: https://data.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: ${{ steps.result.outputs.name }}
+          path: |
+            results/nettest.json
+            results/*/*.png
+            results/*/*.log
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 14

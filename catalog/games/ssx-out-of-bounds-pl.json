@@ -24,7 +24,7 @@
     "players": 4,
     "menu": "Multiplayer > Host / Join",
     "status": "plays",
-    "statusNote": "Two players in one room: one chooses Host and accepts the warning that the Bluetooth name will change, the other Join and the host in the list; the host accepts and presses Connect, each picks a rider, the host the track. A race ran on both screens with both riders in view; a pause is shown to the other player, and when one gives up the other is told. Tried with the original game, two players."
+    "statusNote": "Two players in one room: one chooses Host and accepts the warning that the Bluetooth name will change, the other Join and the host in the list; the host accepts and presses Connect, each picks a rider, the host the track. A race ran on both screens with both riders in view; a pause is shown to the other player, and when one gives up the other is told. Two players; the test plays both versions."
   },
   "controls": {
     "source": "Same as SSX Out of Bounds; the translated key mapping screen (Opcje > Sterowanie) lists the same keys. This variant was checked up to its menus by hand and into a race with the same key script.",

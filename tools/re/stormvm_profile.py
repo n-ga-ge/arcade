@@ -43,10 +43,14 @@ IMAGES = [
     {'name': 'stormvm.dll', 'hash': '0x1CFDA991', 'game': 'barakel', 'layout': 'stormvm',
      'renderer': 'u32(sp + 0x24)', 'scene': 0x19ce8, 'scene_end': 0x19f90, 'quad': 0x3cc1c, 'tri': 0x3d2e0},
     # The VM linked into the game: PFriction_lnk.DLL and FreeStyle_lnk.DLL are the same file.
+    # `reads`: the BASIC commands that read the picture back (Image_PasteAlpha blends over it,
+    # Image_Capture copies it into an image), found by their names in the VM's table of commands.
     {'name': 'pfriction_lnk.dll', 'hash': '0x4F530D6E', 'game': 'pool-friction', 'layout': 'lnk',
-     'renderer': 'r9', 'scene': 0x1d28c, 'scene_end': 0x1d514, 'quad': 0x420d0, 'tri': 0x42768},
+     'renderer': 'r9', 'scene': 0x1d28c, 'scene_end': 0x1d514, 'quad': 0x420d0, 'tri': 0x42768,
+     'reads': {'Image_PasteAlpha': 0x11a1c, 'Image_Capture': 0x1031c}},
     {'name': 'freestyle_lnk.dll', 'hash': '0x4F530D6E', 'game': 'freestyle', 'layout': 'lnk',
-     'renderer': 'r9', 'scene': 0x1d28c, 'scene_end': 0x1d514, 'quad': 0x420d0, 'tri': 0x42768},
+     'renderer': 'r9', 'scene': 0x1d28c, 'scene_end': 0x1d514, 'quad': 0x420d0, 'tri': 0x42768,
+     'reads': {'Image_PasteAlpha': 0x11a1c, 'Image_Capture': 0x1031c}},
 ]
 
 
@@ -193,6 +197,15 @@ def image(row):
     } for half in (0, 1)]
     hooks += draw(row['quad'], 4, row['layout'], quad)
     hooks += draw(row['tri'], 3, row['layout'], spans('A triangle (models)', sizes))
+    # The pause menu of Pool Friction darkens the last picture of play with Image_PasteAlpha,
+    # keeps it with Image_Capture, and draws its menu over that copy; no 3D is drawn while it
+    # is up. Replacing, the 3D of that picture is only on the screen: put it back first.
+    # (Not on STORMVM.DLL: TechWars blends its direction arrow over the 3D every frame, and
+    # reading the screen back every frame would cost more than the speed mode gains.)
+    for name, at in row.get('reads', {}).items():
+        hooks.append({'at': hex(at), 'do': 'resolve',
+                      'note': f'{name}: the program reads its picture back. Where the 3D was replaced, '
+                              'what the screen shows goes into the picture first.'})
     return {'name': row['name'], 'hash': row['hash'], 'game': row['game'], 'hooks': hooks}
 
 

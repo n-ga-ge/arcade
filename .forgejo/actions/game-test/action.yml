@@ -1,18 +1,20 @@
 # What one game job of .forgejo/workflows/ci.yml does after checking out:
-# fetch the player built by the build job, a browser, the firmware and the
-# game, run the test and upload its result.
+# fetch the player built by the build job, the two browsers, the firmware and
+# the game, run the test in Chromium and then in Firefox, and upload each
+# result as soon as there is one. The job fails when the game falls short in
+# either.
 #
 # testdata/ holds the copyrighted firmware and game card. Nothing from it may
-# be uploaded or cached: the upload at the end names only the result and the
-# screenshot.
+# be uploaded or cached: the two uploads name only the result and the
+# screenshot of each run.
 name: Test a game
-description: Start one game of the catalogue in headless Chromium and check how far it gets.
+description: Start one game of the catalogue in headless Chromium and in headless Firefox and check how far it gets in each.
 inputs:
   slug:
     description: The game's slug, as in catalog/games/<slug>.json.
     required: true
   deps-key:
-    description: Key of the cache the build job filled with the Node packages and the browser.
+    description: Key of the cache the build job filled with the Node packages and the browsers.
     required: true
   assets-url:
     description: Where tools/assets/fetch.py downloads the firmware and the game from.
@@ -66,15 +68,17 @@ runs:
     # Runs even when a step above failed: without its files or its browser
     # gametest.mjs still writes a result that says so, and the game then shows
     # up in the status as not tested instead of going missing.
-    - name: Test
+    - name: Test in Chromium
       if: ${{ !cancelled() }}
       shell: bash
       env:
         SLUG: ${{ inputs.slug }}
       run: node tools/web/gametest.mjs --game "$SLUG" --out results
 
+    # Uploaded before Firefox is touched: whatever happens from here on, a
+    # failed install or a job that runs out of time, this result is kept.
     # Only the result and the screenshot: never anything from testdata/.
-    - name: Upload the result
+    - name: Upload the Chromium result
       if: ${{ !cancelled() }}
       uses: https://data.forgejo.org/forgejo/upload-artifact@v4
       with:
@@ -82,6 +86,46 @@ runs:
         path: |
           results/*.json
           results/*.png
+        if-no-files-found: warn
+        overwrite: true
+        retention-days: 14
+
+    # Firefox comes after the Chromium test, so that nothing of it can stand
+    # in that test's way. The browser is in the cache; its libraries are not.
+    # It has no renderer of its own as Chromium has (SwiftShader), so WebGL2
+    # needs Mesa's (llvmpipe) and, even headless, a display: Xvfb, which
+    # tools/ci/with-display.sh starts for the test. Playwright's list of
+    # Firefox's libraries has no Mesa, and Xvfb only among its extras, so both
+    # are named here; the package lists are fresh from the line before.
+    - name: Install Firefox
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: |
+        npx playwright install --with-deps firefox
+        as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+        as_root apt-get install -y --no-install-recommends xvfb libegl1 libgl1-mesa-dri
+
+    # Runs whatever Chromium did, and when the install above failed too: the
+    # result then says that Firefox could not be started. The two results are
+    # independent, and the status keeps one per browser. This one has the
+    # same file names as Chromium's, so it goes into a folder and an artifact
+    # of its own.
+    - name: Test in Firefox
+      if: ${{ !cancelled() }}
+      shell: bash
+      env:
+        SLUG: ${{ inputs.slug }}
+      run: tools/ci/with-display.sh node tools/web/gametest.mjs --game "$SLUG" --browser firefox --out results-firefox
+
+    # Again only the result and the screenshot.
+    - name: Upload the Firefox result
+      if: ${{ !cancelled() }}
+      uses: https://data.forgejo.org/forgejo/upload-artifact@v4
+      with:
+        name: result-firefox-${{ inputs.slug }}
+        path: |
+          results-firefox/*.json
+          results-firefox/*.png
         if-no-files-found: warn
         overwrite: true
         retention-days: 14

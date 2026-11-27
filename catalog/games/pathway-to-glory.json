@@ -20,7 +20,8 @@
   "notes": [
     "Start game > Solo player > New creates a campaign; the first mission is Pantelleria, summer 1943.",
     "The game is turn-based: move the cursor over the map and press OK to send the selected soldier there (the green line shows the path and what it costs). Key 7 opens the mission menu with End turn, Mission data, Use (weapons and gear), Commands and End mission.",
-    "A Bluetooth battle works between two players in one room of the site (Menu > Multiplayer): Start game > Local battleground, then one chooses Host a game and Create, the other Join a game and the host's name. The host chooses Start game once the other is listed under Accept players, then Start the battle; both go through the briefing, the team and the gear. Cooperative only showed a page about the full game's features. Global battleground is N-Gage Arena, which is no longer online."
+    "A Bluetooth battle works between two players in one room of the site (Menu > Multiplayer): Start game > Local battleground, then one chooses Host a game and Create, the other Join a game and the host's name. The host chooses Start game once the other is listed under Accept players, then Start the battle; both go through the briefing, the team and the gear. Cooperative only showed a page about the full game's features. Global battleground is N-Gage Arena, which is no longer online.",
+    "Hot seat, two players on one device: Start game > Local battleground > Hot-Seat game > Create game, then Select players > Create new player for each (type a name with the keys, Confirm, then Create player) and choose both; the second goes to the other side. Start game. \"Next player\" names the one whose turn it is, for the briefing, the team and the gear too; key 7 > End turn passes the device."
   ],
   "multiplayer": {
     "modes": [

@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
-import { PERF_NUMBERS, SHOWN_AT, checkScript, difference, gameQuery, likeness, perfFrom, picture, platformOf, scriptMs, stepTiming, targetLevel, verdict } from './gamecheck.mjs';
+import { BROWSER_NAMES, FIREFOX_PREFS, PERF_NUMBERS, SHOWN_AT, checkScript, difference, gameQuery, likeness, perfFrom, picture, platformOf, scriptMs, stepTiming, targetLevel, verdict } from './gamecheck.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const KEYS = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', 'schema.json'), 'utf8')).$defs.key.enum;
@@ -137,6 +137,27 @@ test('a page of one colour, or of something else, is not like the game', () => {
 test('nothing to compare gives null', () => {
   assert.equal(likeness(png(900, 686, screen), png(176, 208, () => [0, 0, 0])), null);
   assert.equal(likeness(Buffer.from('no'), png(176, 208, screen)), null);
+});
+
+test('the browsers: Chromium first, the default being what CI runs first', () => {
+  assert.equal(BROWSER_NAMES[0], 'chrome-software');
+  assert.ok(BROWSER_NAMES.includes('chrome') && BROWSER_NAMES.includes('firefox'));
+  assert.equal(new Set(BROWSER_NAMES).size, BROWSER_NAMES.length);
+  // A name becomes a key of the status and a folder of its pictures
+  // (BROWSER_NAME in tools/ci/status.py, which leaves out any other).
+  for (const browser of BROWSER_NAMES) assert.match(browser, /^[a-z][a-z0-9-]{0,30}$/);
+});
+
+test('Firefox is started so that it draws WebGL2 on a machine without a GPU and says with what', () => {
+  // Without the first, Firefox on Xvfb with llvmpipe has no WebGL2 and every
+  // game fails in CI; without the second, the result cannot name the renderer.
+  assert.equal(FIREFOX_PREFS['webgl.force-enabled'], true);
+  assert.equal(FIREFOX_PREFS['webgl.sanitize-unmasked-renderer'], false);
+  assert.equal(FIREFOX_PREFS['media.autoplay.default'], 0);
+  for (const [name, value] of Object.entries(FIREFOX_PREFS)) {
+    assert.match(name, /^[a-z][a-z0-9.-]+$/);
+    assert.ok(['boolean', 'number', 'string'].includes(typeof value), name);
+  }
 });
 
 test('a game starts with the firmware of its platform', () => {

@@ -20,7 +20,7 @@
     ],
     "menu": "Multiplayer > Host Game / Join Game (each player loads a saved game)",
     "status": "plays",
-    "statusNote": "Two players in one room, each with a saved game: one chooses Host Game and its save, the other Join Game, its save and the host in the list; the host accepts. Both heroes then stand in the host's world, and what one does (walking, an attack) shows on the other's screen. One player's pause is announced to the other. When the joiner quit, the host kept the \"paused\" message until it chose Quit."
+    "statusNote": "Two players in one room, each with a save: one chooses Host Game and its save, the other Join Game, its save and the host in the list; the host accepts. Both heroes then stand in the host's world, and what one does (walking, an attack) shows on the other's screen. One player's pause is announced to the other. When the joiner quits from its pause menu, the host is told \"Bo has quit the game\"."
   },
   "controls": {
     "source": "The game's Options > Control Options screen (its defaults). Moving, attacking, the inventory, the map, the pause menu and the keys used in the story screens were observed in play.",

@@ -40,6 +40,9 @@ PIECES = [
      f"import {{ chromium, firefox }} from '{ROOT}/node_modules/playwright/index.mjs';"),
     ("const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');",
      f"const ROOT = {ROOT!r};"),
+    # The modules beside nettest.mjs, which the copy is not beside.
+    ("from './gamecheck.mjs';", f"from '{ROOT}/tools/web/gamecheck.mjs';"),
+    ("from './netcheck.mjs';", f"from '{ROOT}/tools/web/netcheck.mjs';"),
     # Pages the size of the player in a laptop's window, text at 1.5x.
     ("newContext({ viewport: { width: 900, height: 700 } });",
      "newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, colorScheme: 'dark' });"),

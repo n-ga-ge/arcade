@@ -2,7 +2,8 @@
 """Look into a running game: a client for the emulator's /v1/debug and /v1/enhance routes.
 
 It talks to a session of tools/web/explore.mjs (start one first; it prints
-"ready"), on --control-port (default 8091, or $RE_CONTROL_PORT):
+"ready"), on --control-port (default 8091, or $RE_CONTROL_PORT), or to one of
+the two pages of tools/web/nettest.mjs --serve (--page a or b, or $RE_PAGE):
 
     python3 -I tools/re/dbg.py segs                      the game's code segments: name, hash, where they run
     python3 -I tools/re/dbg.py threads                   threads and their registers
@@ -35,6 +36,12 @@ prints what was recorded and removes the hook:
 --game SLUG so it finds them in the dump.
 
 The emulator must be running the interpreter (it always does in the browser).
+
+Keep hooks off an address where the emulator's own patch for the game has a
+breakpoint (src/emu/scripting/src/builtin_patches.cpp in the fork; `mem`
+shows e1200070 there). The patch steps over its breakpoint one instruction at
+a time, and by the interpreter's code the hook counts as that instruction, so
+the game would not get past it. (Read from the code, not tried on its own.)
 """
 import argparse
 import json
@@ -60,18 +67,27 @@ def stride_of(frame):
 
 
 class Session:
-    def __init__(self, port):
+    def __init__(self, port, page=None):
         self.base = f'http://127.0.0.1:{port}'
+        self.page = f'&page={urllib.parse.quote(page)}' if page else ''
 
     def raw(self, method, target, body=None, timeout=120):
         """(status, bytes) of a control API call."""
-        url = f'{self.base}/api?raw=1&method={method}&target={urllib.parse.quote(target, safe="")}'
+        url = f'{self.base}/api?raw=1&method={method}&target={urllib.parse.quote(target, safe="")}{self.page}'
         data = b'' if body is None else (body if isinstance(body, bytes) else json.dumps(body).encode())
         try:
             with urllib.request.urlopen(urllib.request.Request(url, data=data, method='POST'), timeout=timeout) as res:
                 return int(res.headers.get('X-Status', '200')), res.read()
+        except urllib.error.HTTPError as error:
+            # The session answered and refused: what it says is the message.
+            detail = error.read().decode('utf8', 'replace').strip()
+            try:
+                detail = json.loads(detail).get('error', detail)
+            except (ValueError, AttributeError):
+                pass
+            raise SystemExit(f'the session on {self.base} answered {error.code}: {detail[:300]}')
         except urllib.error.URLError as error:
-            raise SystemExit(f'no explore session answers on {self.base} ({error}); start tools/web/explore.mjs first')
+            raise SystemExit(f'no session answers on {self.base} ({error}); start tools/web/explore.mjs, or tools/web/nettest.mjs --serve, first')
 
     def call(self, method, target, body=None, timeout=120):
         """The JSON of a control API call; stops with the emulator's message on an error."""
@@ -304,6 +320,8 @@ def cmd_enhance(session, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--control-port', type=int, default=int(os.environ.get('RE_CONTROL_PORT', 8091)))
+    parser.add_argument('--page', default=os.environ.get('RE_PAGE'),
+                        help='a or b: the page of a two-page session of tools/web/nettest.mjs --serve (or $RE_PAGE)')
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('segs').add_argument('--all', action='store_true', help='the ROM\'s too')
     sub.add_parser('threads')
@@ -344,7 +362,7 @@ def main():
     sub.add_parser('pause')
     sub.add_parser('resume')
     args = parser.parse_args()
-    session = Session(args.control_port)
+    session = Session(args.control_port, args.page)
 
     if args.command == 'segs':
         for seg in session.segments(args.all):

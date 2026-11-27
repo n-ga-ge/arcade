@@ -7,6 +7,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import dbg  # noqa: E402
 import e32  # noqa: E402
+import hostprof  # noqa: E402
+import hot  # noqa: E402
 import render  # noqa: E402
 import sig  # noqa: E402
 
@@ -137,12 +139,91 @@ def main():
     ok &= check('subtract darkens and does not go below black', rgba[0:3] == bytes((0x40, 0, 0x80)))
     ok &= check_sig()
 
+    # hot.py: routines found in ARM and Thumb code, shares, the table (it stops at the first that fails).
+    try:
+        hot.self_test(quiet=True)
+        ok &= check('hot: routines, shares and the table of a made-up profile', True)
+    except AssertionError as error:
+        ok &= check(f'hot: routines, shares and the table of a made-up profile ({error})', False)
+
+    # hostprof.py: the threads of a made-up browser profile, their roles, own and inclusive time.
+    try:
+        hostprof.self_test(quiet=True)
+        ok &= check('hostprof: threads, shares and trees of a made-up browser profile', True)
+    except AssertionError as error:
+        ok &= check(f'hostprof: threads, shares and trees of a made-up browser profile ({error})', False)
+
     # A profile written by a script is what the script writes now (edit the script, not the JSON).
     import exient_profile
     ok &= check('catalog/enhance/exient.json is what tools/re/exient_profile.py writes',
                 (exient_profile.ROOT / 'catalog' / 'enhance' / 'exient.json').read_text() == exient_profile.text())
+    import subprocess
+    import tempfile
+    for engine in ('airplay', 'stormvm'):
+        with tempfile.TemporaryDirectory() as scratch:
+            written = Path(scratch) / f'{engine}.json'
+            subprocess.run([sys.executable, '-I', str(HERE / f'{engine}_profile.py'), str(written)],
+                           check=True, stdout=subprocess.DEVNULL)
+            ok &= check(f'catalog/enhance/{engine}.json is what tools/re/{engine}_profile.py writes',
+                        (HERE.parent.parent / 'catalog' / 'enhance' / f'{engine}.json').read_text() == written.read_text())
+
+    ok &= check_expressions()
 
     sys.exit(0 if ok else 1)
+
+
+def profile_expressions(root):
+    """Every expression of every profile in catalog/enhance/, as text."""
+    import json
+    plain = {'note', 'about', 'name', 'hash', 'game', 'engine', 'do', 'mode', 'blend', 'depth', 'format', 'paletteFormat', 'at'}
+    found = set()
+
+    def walk(value):
+        if isinstance(value, dict):
+            for key, inner in value.items():
+                if key not in plain:
+                    walk(inner)
+        elif isinstance(value, list):
+            for inner in value:
+                walk(inner)
+        elif isinstance(value, (str, int, float)) and not isinstance(value, bool):
+            found.add(str(value))
+
+    for path in sorted((root / 'catalog' / 'enhance').glob('*.json')):
+        walk(json.loads(path.read_text()))
+    return sorted(found)
+
+
+def check_expressions():
+    """The emulator's program for an expression against its walk (exprcheck.cpp), where that can be built."""
+    import shutil
+    import subprocess
+    import tempfile
+    root = HERE.parent.parent
+    source = root / 'eka2l1' / 'src' / 'emu' / 'enhance'
+    compiler = shutil.which('g++') or shutil.which('clang++')
+    header = source / 'include' / 'enhance' / 'expr.h'
+    if not (source / 'src' / 'expr.cpp').exists() or not compiler:
+        print('skip the expressions as a program against their walk: needs the fork checked out (eka2l1/) and g++ or clang++')
+        return True
+    if 'eval_tree' not in header.read_text():
+        print('skip the expressions as a program against their walk: this checkout of the fork walks every expression (no program yet)')
+        return True
+    with tempfile.TemporaryDirectory() as scratch:
+        binary = Path(scratch) / 'exprcheck'
+        built = subprocess.run([compiler, '-O1', '-std=c++20', '-I', str(source / 'include'), str(HERE / 'exprcheck.cpp'),
+                                str(source / 'src' / 'expr.cpp'), '-o', str(binary)], capture_output=True, text=True)
+        if built.returncode:
+            print(built.stderr[-2000:])
+            return check('exprcheck.cpp builds', False)
+        listed = Path(scratch) / 'expressions.txt'
+        listed.write_text('\n'.join(profile_expressions(root)) + '\n')
+        ran = subprocess.run([str(binary), str(listed)], capture_output=True, text=True)
+        said = ran.stdout.strip().splitlines()
+        if ran.returncode:
+            print('\n'.join(said[-12:]))
+        return check(f'every expression of the profiles gives the same as a program as when walked ({said[-1] if said else "no answer"})',
+                     ran.returncode == 0)
 
 
 class FakeImage:

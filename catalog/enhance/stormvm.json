@@ -1227,6 +1227,16 @@
           "note": "Replacing: the rasteriser returns at once, so the guest draws none of the polygon.",
           "vars": {},
           "skip": true
+        },
+        {
+          "at": "0x11a1c",
+          "do": "resolve",
+          "note": "Image_PasteAlpha: the program reads its picture back. Where the 3D was replaced, what the screen shows goes into the picture first."
+        },
+        {
+          "at": "0x1031c",
+          "do": "resolve",
+          "note": "Image_Capture: the program reads its picture back. Where the 3D was replaced, what the screen shows goes into the picture first."
         }
       ]
     },
@@ -1635,6 +1645,16 @@
           "note": "Replacing: the rasteriser returns at once, so the guest draws none of the polygon.",
           "vars": {},
           "skip": true
+        },
+        {
+          "at": "0x11a1c",
+          "do": "resolve",
+          "note": "Image_PasteAlpha: the program reads its picture back. Where the 3D was replaced, what the screen shows goes into the picture first."
+        },
+        {
+          "at": "0x1031c",
+          "do": "resolve",
+          "note": "Image_Capture: the program reads its picture back. Where the 3D was replaced, what the screen shows goes into the picture first."
         }
       ]
     }

@@ -159,6 +159,19 @@ function ciSection(game) {
   section.append(el('p', { text: `The latest run reached "${levelLabel(ci.reached)}"`
     + (ci.expect ? ` and expects "${levelLabel(ci.expect)}"` : '') + (took ? `, in ${took}.` : '.') }));
   if (ci.error) section.append(el('p', { class: 'ci-error' }, el('code', { text: String(ci.error) })));
+  // The other browsers: a few words when they agree, their own result when not.
+  for (const run of game.ciBrowsers) {
+    if (run.same) {
+      section.append(el('p', { text: `The same in ${run.label}.` }));
+      continue;
+    }
+    const time = seconds(run.seconds);
+    section.append(el('p', { text: run.reached === null ? `In ${run.label} the test did not run.`
+      : `In ${run.label} it reached "${levelLabel(run.reached)}"${time ? `, in ${time}` : ''}${run.pass ? '.' : ', which fails the test.'}` }));
+    if (run.error) section.append(el('p', { class: 'ci-error' }, el('code', { text: run.error })));
+    // The status keeps a failed run's last screen.
+    if (run.shotUrl) section.append(el('p', null, el('a', { href: run.shotUrl, text: `The game's last screen in ${run.label}` })));
+  }
   return section;
 }
 
