@@ -8,7 +8,7 @@
   "variantOf": null,
   "dump": "Rayman 3",
   "status": "ingame",
-  "statusNote": "Intro, title, main menu, help and the story screens work; a new game in the first save slot starts the first level, where Rayman runs, jumps and punches and the pause menu opens.",
+  "statusNote": "Intro, title, main menu, help and the story screens work; a new game in the first save slot starts the first level, where Rayman runs, jumps and punches and the pause menu opens. The player's Restart leaves it on its loading picture: load the page again instead.",
   "notes": [
     "Single Player has three save slots; pick an empty one to start. The story pages before the first level can be skipped with the left soft key.",
     "Multiplayer (Host Game, Join Game) works between two players in one room of the site (Menu > Multiplayer): one chooses Host Game, the other Join Game and then the host it finds; the host starts the match. A Capture the Flag match between two players was played this way."

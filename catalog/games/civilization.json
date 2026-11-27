@@ -7,7 +7,7 @@
   "variantOf": null,
   "dump": "Civilization",
   "status": "ingame",
-  "statusNote": "Logos, main menu, a quick-start game on Chieftain: the world map loads, the settler moves, founds Rome and the city screen opens. Turns end and the game menu, minimap and tactical map work.",
+  "statusNote": "Logos, main menu, a quick-start game on Chieftain: the world map loads, the settler moves, founds Rome and the city screen opens. Turns end and the game menu, minimap and tactical map work. The player's Restart closes the game: load the page again instead.",
   "notes": [
     "A new game opens with an introduction and the game's own controls list; close both with the right soft key.",
     "When a city is founded its name appears in a plain text box on a black screen. The left soft key accepts the suggested name.",

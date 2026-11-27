@@ -175,7 +175,10 @@ export async function loadCatalog(signal) {
   const multiplayer = games.some((game) => game.multiplayer?.bluetooth);
   // A platform filter only means something with games of more than one.
   const platforms = new Set(games.map((game) => game.platform)).size > 1;
-  return { games, bySlug, commit, generated: parseDate(index.generated), multiplayer, platforms };
+  // The commit's copy on GitHub, which a visitor can open; the forge's own ID
+  // (commit) does not exist there, because the mirror rewrites every commit.
+  const sourceCommit = typeof index.sourceCommit === 'string' && /^[0-9a-f]{40}$/i.test(index.sourceCommit) ? index.sourceCommit : null;
+  return { games, bySlug, commit, sourceCommit, generated: parseDate(index.generated), multiplayer, platforms };
 }
 
 function parseDate(value) {

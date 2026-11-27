@@ -10,6 +10,8 @@ pick a game on the front page and it starts in the page.
 - [Legal](legal.md): licences, and who the games belong to.
 - [Made with AI](ai.md): the AI models that wrote the code, and the tokens it
   took.
+- [Changes](changelog.md): what changed on the site, newest first, with dates
+  and times.
 
 ## How it works
 

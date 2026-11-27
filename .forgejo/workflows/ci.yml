@@ -36,8 +36,8 @@
 #     CLOUDFLARE_API_TOKEN_PAGES    Cloudflare token that uploads the site
 #     CLOUDFLARE_ACCOUNT_ID         the Cloudflare account the site lives in
 #     CLOUDFLARE_API_TOKEN_WORKERS  optional: a separate token that deploys the
-#                                   assets Worker and the relay Worker
-#                                   (multiplayer), when the Pages one may not
+#                                   assets, share and relay (multiplayer)
+#                                   Workers, when the Pages one may not
 #     CLOUDFLARE_ZONE_ID            optional: the zone of the Workers' routes,
 #                                   which then name it by ID instead of by name
 #     FORGE_TOKEN                   an access token of this forge with repository
@@ -417,10 +417,26 @@ jobs:
           FORGE_URL: ${{ forge.server_url }}
         run: tools/ci/fetch-demo.sh
 
+      # The front page links the commit its results are for. The mirror
+      # rewrites every commit, so the link must name the GitHub copy, which the
+      # Mirror workflow pushes beside this run; this finds it, waiting a few
+      # minutes for it on main. Anywhere else there is none, and the page then
+      # names no commit. A failure here only costs the link.
+      - name: Find the commit on GitHub
+        id: github
+        if: forge.ref == 'refs/heads/main'
+        run: |
+          if sha=$(python3 -I tools/mirror/github-commit.py HEAD --wait 300); then
+            echo "commit=$sha" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build the site
+        env:
+          SOURCE_COMMIT: ${{ steps.github.outputs.commit }}
         run: |
           args=(--bin eka2l1/build/web/bin)
           if [ -f status/status.json ]; then args+=(--status status); fi
+          if [ -n "$SOURCE_COMMIT" ]; then args+=(--source-commit "$SOURCE_COMMIT"); fi
           python3 -I tools/site/build.py "${args[@]}"
 
       # deploy.sh takes the branch and the commit from the job's own

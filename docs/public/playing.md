@@ -147,15 +147,22 @@ you hosts the game and the others join it.
 
 Good to know:
 
-- **Keep the tab in view while you play.** Your game keeps running when you
-  switch to another tab or window, so the other player is not left waiting,
-  but you do not see what happens in it meanwhile.
-- **Play with two for now.** A room takes more people, but games are not
-  expected to connect more than two players yet.
+- **Keep the tab in view while you play.** While someone else is in the
+  room, your game keeps running when you switch to another tab or window, so
+  the other player is not left waiting, but you do not see what happens in
+  it meanwhile. Alone in a room, the game pauses as usual.
+- **More than two players.** A room takes up to eight people, and a game
+  made for more than two takes them as it did on N-Gages. Most games have
+  been tried with two players only.
+- **"Connect to which player?"** Some games ask the phone to find the other
+  N-Gages. With more than one other player in the room, a list of them then
+  comes up over the game: pick the player who hosts the game, or
+  **Cancel**. It works with the keyboard, by touch and with a gamepad. With
+  one other player there is nothing to choose.
 - **N-Gage Arena does not work.** It was Nokia's online service, and it has
   been shut down.
-- **Most games play, a few do not.** Every game with a Bluetooth game has
-  been tried between two players, and each game's page says how far it got.
+- **Every game with a Bluetooth game plays.** Each was tried between two
+  players, and each game's page says what was seen.
 - While you are in a room, what your game sends to the other players passes
   through the site on its way to them, together with the name you set.
 

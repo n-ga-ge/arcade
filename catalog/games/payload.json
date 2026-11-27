@@ -218,5 +218,5 @@
       }
     ]
   },
-  "statusNote": "Logos, profile creation, the main menu, the Story intro and the mission briefing work, and the first Story mission (a pit qualifier on Tenant Salt Flats) plays in 3D: accelerating, steering, the map, race info and the pause menu were tried."
+  "statusNote": "Logos, profile creation, the main menu, the Story intro and the mission briefing work, and the first Story mission (a pit qualifier on Tenant Salt Flats) plays in 3D: accelerating, steering, the map, race info and the pause menu were tried. The player's Restart leaves a blank screen: load the page again instead."
 }
