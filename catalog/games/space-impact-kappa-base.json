@@ -1,0 +1,94 @@
+{
+  "slug": "space-impact-kappa-base",
+  "title": "Space Impact: Kappa Base",
+  "platform": "ngage2",
+  "uid": "0x2000AFBB",
+  "variantOf": null,
+  "dump": "Space Impact - Kappa Base (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "Fires by itself; 8 switches auto-fire off and on.",
+    "Before a mission the question \"Enter game with this load out?\" starts on No: press left, then OK."
+  ],
+  "controls": {
+    "source": "The game's own Instructions screen (main or pause menu), and watched in play: the left soft key also pauses, the right soft key goes back in menus.",
+    "actions": {
+      "up": "Move up",
+      "down": "Move down",
+      "left": "Move left",
+      "right": "Move right",
+      "ok": "Select in menus",
+      "2": "Special weapon; skip story",
+      "5": "Pause",
+      "8": "Auto-fire on or off",
+      "lsk": "Pause menu; accept in menus",
+      "rsk": "Back in menus"
+    }
+  },
+  "publisher": "Nokia",
+  "year": 2008,
+  "genre": "Shoot 'em up",
+  "statusNote": "Title, main menu, a new user, difficulty, pilot, mission and Skyblade choices, the story and briefing, and the first Story Mode mission played, in portrait at about 30 fps on a fast laptop. World Battle asks the phone for a network connection, which is not there.",
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 4000,
+        "repeat": 8
+      },
+      {
+        "key": "left",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000
+      },
+      {
+        "key": "left",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000
+      },
+      {
+        "key": "2",
+        "hold": 200,
+        "wait": 5000,
+        "repeat": 3
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 8000
+      },
+      {
+        "key": "left",
+        "hold": 800,
+        "wait": 1000
+      },
+      {
+        "key": "right",
+        "hold": 800,
+        "wait": 2000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
