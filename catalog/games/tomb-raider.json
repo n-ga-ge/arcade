@@ -1,0 +1,78 @@
+{
+  "slug": "tomb-raider",
+  "title": "Tomb Raider Starring Lara Croft",
+  "publisher": "Eidos",
+  "year": 2003,
+  "genre": "Action-adventure",
+  "uid": "0x101FBF9D",
+  "variantOf": null,
+  "dump": "Tomb Raider Starring Lara Croft (USA Europe) (EnFrDeEsIt) (v1.0)",
+  "pack": {
+    "exclude": [
+      "system/apps/tr/*"
+    ]
+  },
+  "status": "ingame",
+  "statusNote": "Plays: the logos, the menus, New Game, the level list and Lara's Home in 3D, Lara walks and turns; about 60 frames a second presented on a fast laptop. A stub app folder of the dump is left out of the zip: the emulator installs a card with one game folder only.",
+  "notes": [
+    "Start Game > New Game lists the levels, from Lara's Home (training) and Caves on.",
+    "The right soft key pauses (continue, main menu, sound, controls, save game); the controls can be changed there.",
+    "N-Gage Arena on the main menu is Nokia's online service, which no longer exists."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's own pause menu > Controls (the defaults). Walking and turning, and the soft keys and OK in menus, were seen by pressing them.",
+    "actions": {
+      "up": "Forward; up in menus",
+      "down": "Backward; down in menus",
+      "left": "Turn left",
+      "right": "Turn right",
+      "4": "Action",
+      "5": "Jump",
+      "6": "Roll",
+      "8": "Draw guns",
+      "1": "Step left",
+      "3": "Step right",
+      "9": "Look",
+      "7": "Walk",
+      "2": "Inventory",
+      "hash": "Record / restart (as the Controls screen names it)",
+      "ok": "Select in menus; go on from the level's opening text",
+      "lsk": "Select in menus",
+      "rsk": "Pause menu; back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 4000,
+        "repeat": 3
+      },
+      {
+        "wait": 12000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000,
+        "repeat": 6
+      },
+      {
+        "key": "up",
+        "hold": 1500,
+        "wait": 1000
+      }
+    ]
+  }
+}
