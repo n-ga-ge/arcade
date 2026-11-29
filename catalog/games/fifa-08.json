@@ -1,0 +1,74 @@
+{
+  "slug": "fifa-08",
+  "title": "FIFA 08",
+  "platform": "ngage2",
+  "publisher": "Electronic Arts",
+  "year": 2008,
+  "genre": "Sports",
+  "uid": "0x2000AFDA",
+  "variantOf": null,
+  "dump": "FIFA 08 (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game, not an original N-Gage card. Plays: the language and sound screens, the FIFA and EA Sports logos, the main menu, and a Quick Match (AJ Auxerre against Paris Saint-Germain) with its tips, the pause menu and Quit Match, in landscape with correct 3D, 25 to 28 fps on a fast laptop (Chromium and Firefox).",
+  "notes": [
+    "Menus select with 5 and go back with 6; 6 in the main menu is Exit.",
+    "The game asks about sound once, with Off marked: press left or right to switch it on before Next.",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "multiplayer": null,
+  "controls": {
+    "source": "The game's Help > Game Controls page in the pause menu, and watched in a Quick Match during the bring-up.",
+    "actions": {
+      "up": "Move the player",
+      "down": "Move the player",
+      "left": "Move the player",
+      "right": "Move the player",
+      "ok": "Pass; switch player when defending",
+      "0": "Shoot; sliding tackle when defending",
+      "1": "Through ball; goalkeeper charge when defending",
+      "5": "Sprint; select in menus",
+      "4": "Skill move",
+      "7": "Long pass",
+      "6": "Back in menus",
+      "lsk": "Pause menu"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "5",
+        "hold": 200,
+        "wait": 3000,
+        "repeat": 14
+      },
+      {
+        "wait": 4000
+      },
+      {
+        "key": "right",
+        "hold": 1500,
+        "wait": 500
+      },
+      {
+        "key": "up",
+        "hold": 1000,
+        "wait": 500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "5",
+        "hold": 200,
+        "wait": 2500
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
