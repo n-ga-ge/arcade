@@ -1,0 +1,45 @@
+{
+  "slug": "mlb-slam",
+  "title": "MLB Slam!",
+  "publisher": "THQ Wireless",
+  "year": 2003,
+  "genre": "Sports (baseball)",
+  "uid": "0x101FBF2B",
+  "variantOf": null,
+  "dump": "Nokia_N-Gage_MLB_Slam_v1.0.10_Files",
+  "status": "broken",
+  "statusNote": "Shows the N-Gage logo and its title, then quits by itself on a first start. It copies teams.dat and players.dat from the card to drive C, then opens them as Players.dat and Teams.dat, which the emulator does not find: its cache of folder listings for case-insensitive names is kept by the folder's time, to the second, and was made before the copies. With the files put on drive C beforehand the game reaches its menus and a game plays (pitching, batting, fielding).",
+  "notes": [
+    "The menus miss quick taps: hold a key a moment if nothing happens."
+  ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth"
+    ],
+    "menu": "New Game > 2 player Game > Host Game / Join Game",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's Help menu (menus, at bat, pitching, fielding, base select). Its menus, a pitch and a hit were seen in a game started with the files put on drive C by hand; the other keys were not checked.",
+    "actions": {
+      "up": "Scroll menus; aim the swing or pitch; second base",
+      "down": "Scroll menus; aim the swing or pitch; home plate",
+      "left": "Scroll menus; aim the swing or pitch; third base",
+      "right": "Scroll menus; aim the swing or pitch; first base",
+      "lsk": "Next, confirm, accept (menus); pause menu (in a game)",
+      "rsk": "Back (menus); pause menu (in a game)",
+      "5": "Select (menus); swing; pick and release a pitch; throw to the base chosen with the D-pad",
+      "7": "Back (menus); bunt; cancel the pitch choice",
+      "4": "With the D-pad: send a runner to steal (batting) or throw to a base (pitching)",
+      "8": "Switch between power and normal hitting"
+    }
+  },
+  "test": {
+    "expect": "broken",
+    "script": [
+      {
+        "wait": 30000
+      }
+    ]
+  }
+}
