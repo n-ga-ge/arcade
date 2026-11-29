@@ -8,15 +8,48 @@
   "uid": "0x2000AFDB",
   "variantOf": null,
   "dump": "Tetris (N-Gage 2.0)",
-  "status": "broken",
-  "statusNote": "The N-Gage 2.0 game. Installs and starts, then crashes within seconds on a black screen, before its first picture: an access violation in its own code (reading 0x70 at pc 0x7004D02C, a pointer its app object has not set yet), the same with the recompiler and the interpreter.",
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game. Plays: the main menu, Marathon's loading screen and first tutorial page, and Marathon in portrait, about 30 fps on a fast laptop; the pieces fall, move and turn, and the left soft key pauses. Left at the menu it shows a demo the computer plays. It crashed while starting until the player began starting N-Gage 2.0 games beside the N-Gage application, as a phone does (8 of 8 cold starts since).",
   "notes": [],
   "controls": null,
   "test": {
-    "expect": "broken",
+    "expect": "ingame",
     "script": [
       {
-        "wait": 20000
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 30000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "left",
+        "hold": 100,
+        "wait": 600,
+        "repeat": 3
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 800
+      },
+      {
+        "key": "right",
+        "hold": 100,
+        "wait": 600,
+        "repeat": 2
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1500,
+        "repeat": 2
       }
     ],
     "timeoutMs": 150000
