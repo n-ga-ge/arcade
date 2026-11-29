@@ -1,0 +1,134 @@
+{
+  "slug": "asphalt-urban-gt",
+  "title": "Asphalt: Urban GT",
+  "publisher": "Nokia",
+  "year": 2004,
+  "genre": "Racing",
+  "uid": "0x101FD3FC",
+  "variantOf": null,
+  "dump": "Asphalt Urban GT (USA Europe) (EnFrDeEsIt) (v1.3.4)",
+  "status": "ingame",
+  "statusNote": "Intro video, main menu, options and the key configuration screen work; Arcade > Instant Play starts a race (a cop chase or a time attack) that drives in 3D with the speedometer, timer and pause menu, at the game's 60 fps in Chrome and Firefox. Left alone on the main menu the game plays an attract race; any key returns to the menu.",
+  "notes": [
+    "Left alone on the main menu for about 20 seconds the game shows an attract race; press OK or the right soft key to return to the menu.",
+    "Arcade > Instant Play starts a race straight away; Evolution is the career mode. Options > Key Configuration lets you change the keys."
+  ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth"
+    ],
+    "menu": "Multiplayer > Host Game / Join Game",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The defaults on the game's Options > Key Configuration screen (steer left and right, accelerate 5, brake 7, turbo 1, change view 2, rear-view mirror down, headlights 9, horn 6). Accelerating, steering, the pause menu on the right soft key and OK selecting in menus were seen in play; the other keys were not checked.",
+    "actions": {
+      "up": "Move up in menus",
+      "down": "Rear-view mirror; move down in menus",
+      "left": "Steer left",
+      "right": "Steer right",
+      "ok": "Select in menus",
+      "rsk": "Back in menus; pause menu in a race (Resume, Restart Race, Leave Race)",
+      "5": "Accelerate",
+      "7": "Brake",
+      "1": "Turbo (nitro)",
+      "2": "Change view",
+      "9": "Headlights",
+      "6": "Horn"
+    },
+    "keyboard": {
+      "5": [
+        "KeyX",
+        "Digit5",
+        "Numpad5"
+      ],
+      "7": [
+        "KeyZ",
+        "Digit7",
+        "Numpad7"
+      ],
+      "1": [
+        "KeyA",
+        "Digit1",
+        "Numpad1"
+      ],
+      "2": [
+        "KeyC",
+        "Digit2",
+        "Numpad2"
+      ],
+      "rsk": [
+        "Escape",
+        "KeyW"
+      ]
+    },
+    "gamepad": {
+      "5": [
+        "b2",
+        "b7"
+      ],
+      "7": [
+        "b3",
+        "b6"
+      ],
+      "1": [
+        "b1",
+        "b5"
+      ],
+      "2": [
+        "b11"
+      ],
+      "rsk": [
+        "b9",
+        "b8"
+      ]
+    },
+    "notes": [
+      "Racing layout: arrows steer, X accelerates (5), Z brakes (7), A fires the turbo (1), C changes the view (2), Escape pauses; Enter or Space selects in menus. On a gamepad the right trigger or X accelerates, the left trigger or Y brakes, B or the right shoulder fires the turbo, Start pauses."
+    ]
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 25000
+      },
+      {
+        "key": "rsk",
+        "hold": 150,
+        "wait": 3000,
+        "repeat": 15
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 15000
+      },
+      {
+        "key": "5",
+        "hold": 5000,
+        "wait": 200
+      },
+      {
+        "key": "right",
+        "hold": 400,
+        "wait": 100
+      },
+      {
+        "key": "5",
+        "hold": 4000,
+        "wait": 1000
+      }
+    ]
+  }
+}
