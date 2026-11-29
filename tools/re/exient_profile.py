@@ -66,9 +66,6 @@ IMAGES = [
         'clip': True,               # the view is smaller than the screen: clip at its top
     },
 ]
-# The Polish release: the same code, other text, so another hash.
-IMAGES.append(dict(IMAGES[0], hash='0x299798D8', game='ssx-out-of-bounds-pl'))
-
 IMAGES.append({
     'name': '6RAA.APP', 'hash': '0x1CAE5616', 'game': 'wwe-aftershock',
     'begin': 0x6cfbc,
