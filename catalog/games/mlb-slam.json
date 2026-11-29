@@ -7,8 +7,8 @@
   "uid": "0x101FBF2B",
   "variantOf": null,
   "dump": "Nokia_N-Gage_MLB_Slam_v1.0.10_Files",
-  "status": "broken",
-  "statusNote": "Shows the N-Gage logo and its title, then quits by itself on a first start. It copies teams.dat and players.dat from the card to drive C, then opens them as Players.dat and Teams.dat, which the emulator does not find: its cache of folder listings for case-insensitive names is kept by the folder's time, to the second, and was made before the copies. With the files put on drive C beforehand the game reaches its menus and a game plays (pitching, batting, fielding).",
+  "status": "ingame",
+  "statusNote": "Plays: the N-Gage logo, the title, the menus and a Spring Training game (pitch choice, pitching, batting, fielding) at 60 fps. On a first start it copies its data files to drive C and opens them under other capitals; the emulator's case-insensitive lookup missed them until its listing cache learnt to forget a folder a file is created in.",
   "notes": [
     "The menus miss quick taps: hold a key a moment if nothing happens."
   ],
@@ -35,11 +35,48 @@
     }
   },
   "test": {
-    "expect": "broken",
+    "expect": "ingame",
     "script": [
       {
-        "wait": 30000
+        "wait": 40000
+      },
+      {
+        "key": "5",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "down",
+        "hold": 300,
+        "wait": 1500
+      },
+      {
+        "key": "5",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 3000,
+        "repeat": 3
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 15000
+      },
+      {
+        "key": "5",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "5",
+        "hold": 300,
+        "wait": 5000
       }
-    ]
+    ],
+    "timeoutMs": 150000
   }
 }
