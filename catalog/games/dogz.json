@@ -1,0 +1,201 @@
+{
+  "slug": "dogz",
+  "title": "Dogz",
+  "platform": "ngage2",
+  "publisher": "Gameloft",
+  "year": 2008,
+  "genre": "Pet simulation",
+  "uid": "0x2000B4B1",
+  "variantOf": null,
+  "dump": "Dogz (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the N-Gage and Gameloft logos, the sound question, the title, the main menu, the kennel (a breed, a colour and a name chosen) and the home, where the puppy is fed and played with through the hand cursor, in landscape with correct 3D, about 9 fps in Chromium and Firefox with the processor mostly idle (the pace looks like the game's own).",
+  "notes": [
+    "In the game's Yes/No questions the lower choice is marked first: press up before OK to take the upper one (Choose This Dog, Yes, It's Perfect).",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's Help pages and its Keys list in the pause menu (Set 2 keys as shown there), and watched in play during the bring-up: the kennel and the home.",
+    "actions": {
+      "up": "Move the hand up; up in menus",
+      "down": "Move the hand down; down in menus",
+      "left": "Move the hand left",
+      "right": "Move the hand right",
+      "8": "Move the hand left",
+      "ok": "Select, confirm, pull, dive",
+      "9": "Turn the camera left",
+      "3": "Turn the camera right",
+      "star": "Open the item bar at the bottom of the screen",
+      "0": "Quit a mini-game",
+      "lsk": "Pause menu; confirm",
+      "rsk": "Cancel; resume"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 4000,
+        "repeat": 4
+      },
+      {
+        "wait": 6000
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "up",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "wait": 3000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
