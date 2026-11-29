@@ -1,0 +1,84 @@
+{
+  "slug": "hooked-on-creatures-of-the-deep",
+  "title": "Hooked On: Creatures of the Deep",
+  "platform": "ngage2",
+  "publisher": "Nokia",
+  "year": 2008,
+  "genre": "Fishing",
+  "uid": "0x2000AFBC",
+  "variantOf": null,
+  "dump": "Hooked On - Creatures of the Deep (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the Infinite Dreams logo, the title, the language, a save slot and a name, the main menu, Instant Play's map of Costa Rica, and fishing from the boat (cast meter, cast, the line out, the game's tips) with the pause menu, in landscape with correct 3D, 26 to 30 fps on a fast laptop (Chromium and Firefox).",
+  "notes": [
+    "The game's help names Gaming Key A, which the phone does not have: OK does its work here (drop anchor, cast, reel).",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "multiplayer": null,
+  "controls": {
+    "source": "The game's Help page in its pause menu (drop anchor, cast and reel on Gaming Key A), and watched during the bring-up: the menus, the map and fishing.",
+    "actions": {
+      "up": "Steer the boat on the map; up in menus",
+      "down": "Steer the boat on the map; down in menus",
+      "left": "Steer the boat on the map",
+      "right": "Steer the boat on the map",
+      "ok": "Drop anchor and fish; start the cast meter, then cast; reel; select in menus",
+      "lsk": "Pause menu; select",
+      "rsk": "Back"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 5000
+      },
+      {
+        "key": "up",
+        "hold": 300,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 12000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 15000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 15000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 2000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 6000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
