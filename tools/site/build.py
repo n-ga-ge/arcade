@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble the deployable site into dist/.
 
-  python3 -I tools/site/build.py [--out dist] [--bin DIR] [--shell DIR] [--status DIR]
+  python3 -I tools/site/build.py [--out dist] [--bin DIR] [--shell DIR] [--status DIR] [--source-commit ID]
 
   /                    site/ (the front page); its style sheet and scripts go
                        into /s/<id>/, named after a hash of them like the
@@ -25,6 +25,10 @@
   --shell   page sources to lay over the player (eka2l1/src/emu/web/shell of a
             checkout whose wasm was not rebuilt)
   --status  folder with status.json and shots/ as tools/ci/status.py writes them
+  --source-commit  the GitHub copy of the commit the results are for
+            (tools/mirror/github-commit.py). The front page links that one:
+            the forge's own ID does not exist on GitHub. Without it the page
+            names no commit
 
 Game files and the firmware are not part of the site: they are served from
 /assets/ by the assets Worker in production and by the dev server locally.
@@ -155,7 +159,7 @@ def write_json(path, value):
         fh.write("\n")
 
 
-def build_catalog(out, status_dir):
+def build_catalog(out, status_dir, source_commit=None):
     status = {}
     if status_dir:
         with open(os.path.join(status_dir, "status.json")) as fh:
@@ -183,6 +187,8 @@ def build_catalog(out, status_dir):
         summaries.append(summary)
     summaries.sort(key=lambda game: game["title"].lower())
     index = {"generated": status.get("generated"), "commit": status.get("commit"), "games": summaries}
+    if source_commit:
+        index["sourceCommit"] = source_commit
     write_json(os.path.join(out, "catalog", "index.json"), index)
     return len(summaries)
 
@@ -193,6 +199,7 @@ def main():
     parser.add_argument("--bin", default=default_bin())
     parser.add_argument("--shell")
     parser.add_argument("--status")
+    parser.add_argument("--source-commit")
     args = parser.parse_args()
     out = os.path.abspath(args.out)
 
@@ -219,7 +226,9 @@ def main():
     write_json(config_path, {**PLAYER_CONFIG, **config})
     build = version_player(play)
 
-    games = build_catalog(out, args.status)
+    if args.source_commit and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
+        sys.exit(f"--source-commit is not a full commit ID: {args.source_commit}")
+    games = build_catalog(out, args.status, args.source_commit)
 
     steps = os.path.join(ROOT, "tools", "site", "steps")
     ran = []
