@@ -6,6 +6,10 @@ hour.
 
 ## 29 November 2026
 
+- **22:36** Tetris plays now: an N-Gage 2.0 game is started the way a phone
+  starts it, with the N-Gage application already open behind it. Café
+  Solitaire 12-Pack starts that way on a fast computer, not yet on a slow
+  one.
 - **20:51** 35 more games. Seven N-Gage cards that were missing: Asphalt:
   Urban GT and Urban GT 2, MotoGP, MLB Slam!, Pandemonium!, Puzzle Bobble
   VS and Tomb Raider. And 28 N-Gage 2.0 games, among them Metal Gear Solid
