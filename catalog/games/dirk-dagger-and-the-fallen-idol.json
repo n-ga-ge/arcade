@@ -1,0 +1,64 @@
+{
+  "slug": "dirk-dagger-and-the-fallen-idol",
+  "title": "Dirk Dagger and the Fallen Idol",
+  "platform": "ngage2",
+  "publisher": "Nokia",
+  "year": 2008,
+  "genre": "Adventure",
+  "uid": "0x2000AFC3",
+  "variantOf": null,
+  "dump": "Dirk Dagger and the Fallen Idol (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the N-Gage and Jadestone logos, the title, a note about camera control, the comic-strip intro and Chapter 1, Dagger & Cannon: the office is panned with the arrows and the backscratcher taken with OK (\"Got it!\"). Portrait, 240×320, 25 to 27 fps on a fast laptop (Chromium and Firefox).",
+  "notes": [
+    "The game starts its story at once; the left soft key opens its main menu (Resume, Settings, Extra, N-Gage, Rankings, Quit).",
+    "Settings can switch on playing with the phone's camera, which the emulator does not have: leave it off."
+  ],
+  "multiplayer": null,
+  "controls": {
+    "source": "Watched in play during the bring-up: the intro, the office of Chapter 1 and the game's menus. The game shows no list of its keys.",
+    "actions": {
+      "up": "Look up; up in menus",
+      "down": "Look down; down in menus",
+      "left": "Look left",
+      "right": "Look right",
+      "ok": "Examine or take what is marked; next panel in the story; select in menus",
+      "lsk": "Main menu",
+      "rsk": "Back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2000,
+        "repeat": 35
+      },
+      {
+        "wait": 5000
+      },
+      {
+        "key": "left",
+        "hold": 300,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "right",
+        "hold": 1200,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
