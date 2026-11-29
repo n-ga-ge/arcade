@@ -1,0 +1,24 @@
+{
+  "slug": "tomb-raider-underworld",
+  "title": "Tomb Raider: Underworld",
+  "platform": "ngage2",
+  "publisher": "Eidos",
+  "year": 2009,
+  "genre": "Action-adventure",
+  "uid": "0x2001AD90",
+  "variantOf": null,
+  "dump": "Tomb Raider Underworld (N-Gage 2.0)",
+  "status": "boots",
+  "statusNote": "The N-Gage 2.0 game. Runs, but every picture is garbled: the whole frame squeezed into the left half of the screen in wrong colours, the right half black, as if 16-bit pixels were written into the 32-bit screen. Under that the language menu, the main menu, the loading text of Baldr's Tomb and the first dialogue respond to OK.",
+  "notes": [],
+  "controls": null,
+  "test": {
+    "expect": "boots",
+    "script": [
+      {
+        "wait": 40000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
