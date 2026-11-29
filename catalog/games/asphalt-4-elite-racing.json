@@ -1,0 +1,79 @@
+{
+  "slug": "asphalt-4-elite-racing",
+  "title": "Asphalt 4: Elite Racing",
+  "platform": "ngage2",
+  "publisher": "Gameloft",
+  "year": 2009,
+  "genre": "Racing",
+  "uid": "0x20017535",
+  "variantOf": null,
+  "dump": "Asphalt-4-Elite-Racing_Symbian_EN_Symbian-9_1-9_2-9_3",
+  "status": "ingame",
+  "statusNote": "Gameloft's own S60 3rd Edition release (a .sisx for Feature Pack 1 phones such as the N95), not the N-Gage 2.0 file. It links to bteng.dll, a Bluetooth library the Nokia 5320 lacks; the player puts a stand-in there that does nothing. Plays: language, the gestures and sound questions, the main menu, and an Instant Play race in Los Angeles with correct 3D, about 29 fps on a fast laptop.",
+  "multiplayer": null,
+  "notes": [
+    "Its Bluetooth multiplayer cannot work: the library it uses is only a stand-in here.",
+    "The tips speak of turning the phone and of the camera (its gestures): answer No to the gestures question; the keys steer."
+  ],
+  "controls": {
+    "source": "Watched in play during the bring-up: the first screens, the main menu and an Instant Play race (the car accelerates by itself).",
+    "actions": {
+      "left": "Steer left",
+      "right": "Steer right",
+      "up": "Up in menus",
+      "down": "Down in menus",
+      "ok": "Select in menus",
+      "5": "Close a tip (any key does)"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 8000
+      },
+      {
+        "key": "down",
+        "hold": 200,
+        "wait": 2000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 8000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 10000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 8000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 20000
+      },
+      {
+        "key": "5",
+        "hold": 200,
+        "wait": 4000,
+        "repeat": 8
+      },
+      {
+        "key": "left",
+        "hold": 1500,
+        "wait": 500
+      }
+    ],
+    "timeoutMs": 180000
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "slug": "mlb-slam",
+  "title": "MLB Slam!",
+  "publisher": "THQ Wireless",
+  "year": 2003,
+  "genre": "Sports (baseball)",
+  "uid": "0x101FBF2B",
+  "variantOf": null,
+  "dump": "Nokia_N-Gage_MLB_Slam_v1.0.10_Files",
+  "status": "ingame",
+  "statusNote": "Plays: the N-Gage logo, the title, the menus and a Spring Training game (pitch choice, pitching, batting, fielding) at 60 fps. On a first start it copies its data files to drive C and opens them under other capitals; the emulator's case-insensitive lookup missed them until its listing cache learnt to forget a folder a file is created in.",
+  "notes": [
+    "The menus miss quick taps: hold a key a moment if nothing happens."
+  ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth"
+    ],
+    "menu": "New Game > 2 player Game > Host Game / Join Game",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's Help menu (menus, at bat, pitching, fielding, base select). Its menus, a pitch and a hit were seen in a game started with the files put on drive C by hand; the other keys were not checked.",
+    "actions": {
+      "up": "Scroll menus; aim the swing or pitch; second base",
+      "down": "Scroll menus; aim the swing or pitch; home plate",
+      "left": "Scroll menus; aim the swing or pitch; third base",
+      "right": "Scroll menus; aim the swing or pitch; first base",
+      "lsk": "Next, confirm, accept (menus); pause menu (in a game)",
+      "rsk": "Back (menus); pause menu (in a game)",
+      "5": "Select (menus); swing; pick and release a pitch; throw to the base chosen with the D-pad",
+      "7": "Back (menus); bunt; cancel the pitch choice",
+      "4": "With the D-pad: send a runner to steal (batting) or throw to a base (pitching)",
+      "8": "Switch between power and normal hitting"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "5",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "down",
+        "hold": 300,
+        "wait": 1500
+      },
+      {
+        "key": "5",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 3000,
+        "repeat": 3
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 15000
+      },
+      {
+        "key": "5",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "5",
+        "hold": 300,
+        "wait": 5000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

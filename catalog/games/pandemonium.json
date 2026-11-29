@@ -1,0 +1,85 @@
+{
+  "slug": "pandemonium",
+  "title": "Pandemonium!",
+  "publisher": "Eidos",
+  "year": 2003,
+  "genre": "Platformer",
+  "uid": "0x101FBF9C",
+  "variantOf": null,
+  "dump": "Pandemonium (USA Europe) (EnFrDeEsIt) (v1.0)",
+  "pack": {
+    "exclude": [
+      "system/apps/gsbapp/*",
+      "system/apps/pandy/*"
+    ]
+  },
+  "status": "ingame",
+  "statusNote": "The original N-Gage card of 2003, not the N-Gage 2.0 game Pandemonium (2009). Plays: the logos, the menus, New Game, the story (Skip) and the first level in 3D, about 25 fps on a fast laptop. Two stub app folders of the dump are left out of the zip: the emulator installs a card with one game folder only.",
+  "notes": [
+    "The right soft key pauses (continue, main menu, sound, controls); the controls can be changed there.",
+    "Start Game > Multiplayer Game has a Bluetooth game for two: Grab 'n' Run, Just Race and Co-operative.",
+    "N-Gage Arena on the main menu is Nokia's online service, which no longer exists."
+  ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth",
+      "arena"
+    ],
+    "menu": "Start Game > Multiplayer Game > Host Game / Join Game",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's own pause menu > Controls (the defaults). The soft keys and OK in menus were seen by pressing them.",
+    "actions": {
+      "left": "Move left",
+      "right": "Move right",
+      "up": "Up (as the Controls screen names it); up in menus",
+      "down": "Crouch; down in menus",
+      "5": "Jump",
+      "7": "Fire",
+      "9": "Tumble",
+      "1": "Cheat (as the Controls screen names it)",
+      "hash": "Restart race",
+      "ok": "Select in menus; next page of the story",
+      "lsk": "Select in menus; skip the story; pause in play",
+      "rsk": "Pause menu; back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000,
+        "repeat": 4
+      },
+      {
+        "wait": 5000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 15000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 15000
+      },
+      {
+        "key": "right",
+        "hold": 1500,
+        "wait": 1000
+      }
+    ]
+  }
+}

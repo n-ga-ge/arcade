@@ -1,0 +1,22 @@
+{
+  "slug": "asphalt-urban-gt-2",
+  "title": "Asphalt: Urban GT 2",
+  "publisher": "Gameloft",
+  "year": 2005,
+  "genre": "Racing",
+  "uid": "0x101FD42D",
+  "variantOf": null,
+  "dump": "Asphalt Urban GT 2 (USA Europe) (EnFrDeEsIt) (v2.0.194)",
+  "status": "broken",
+  "statusNote": "Shows the N-Gage logo for about two seconds, then crashes with an access violation in its own code (reading 0x16392960 at pc 0xE0139588), the same with the recompiler and the interpreter. Just before, it opens the MmcIf device driver, which the emulator only stubs, and reads its protection files (cwivenc.dat, nc.dat, cwp.dat): apparently a check of the memory card that fails here.",
+  "notes": [],
+  "controls": null,
+  "test": {
+    "expect": "broken",
+    "script": [
+      {
+        "wait": 20000
+      }
+    ]
+  }
+}

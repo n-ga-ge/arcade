@@ -1,0 +1,58 @@
+{
+  "slug": "fifa-09",
+  "title": "FIFA 09",
+  "platform": "ngage2",
+  "publisher": "Electronic Arts",
+  "year": 2008,
+  "genre": "Sports",
+  "uid": "0x2001A5AE",
+  "variantOf": null,
+  "dump": "FIFA 09 (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the language and sound screens, the choice of a favourite club and national team, the FIFA and EA Sports logos, the main menu and a Friendly (Arsenal against Tottenham Hotspur) with its pause menu and Quit Match, in portrait with correct 3D, 28 to 30 fps on a fast laptop (Chromium and Firefox). On a busy machine the first loading screen took over a minute.",
+  "notes": [
+    "Menus select with 5 and go back with 6; 6 in the main menu is Exit.",
+    "The game asks about sound once, with Off marked: switch it on there before Proceed.",
+    "Either soft key pauses the match."
+  ],
+  "multiplayer": null,
+  "controls": {
+    "source": "The game's Options > Control Setup (pass and shoot, which can be changed there) and its Help Menu > Game page, and watched in a Friendly during the bring-up.",
+    "actions": {
+      "up": "Move the player; aim a penalty",
+      "down": "Move the player; aim a penalty",
+      "left": "Move the player; aim a penalty",
+      "right": "Move the player; aim a penalty",
+      "5": "Pass; switch player when defending; select in menus",
+      "0": "Shoot (hold for power); sliding tackle when defending",
+      "6": "Back in menus",
+      "lsk": "Pause menu",
+      "rsk": "Pause menu"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "5",
+        "hold": 400,
+        "wait": 3500,
+        "repeat": 30
+      },
+      {
+        "key": "up",
+        "hold": 1500,
+        "wait": 500
+      },
+      {
+        "key": "right",
+        "hold": 1000,
+        "wait": 2000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

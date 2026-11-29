@@ -1,0 +1,78 @@
+{
+  "slug": "pro-series-golf",
+  "title": "Pro Series Golf",
+  "platform": "ngage2",
+  "publisher": "Nokia",
+  "year": 2008,
+  "uid": "0x2000AFBA",
+  "variantOf": null,
+  "dump": "Pro Series Golf (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "Sometimes crashes while loading the first hole of a round: start it again.",
+    "The game's own help names its keys A and B: A is the centre key (OK) here.",
+    "The swing takes three presses of OK: start the meter, set the power at the top, strike as it comes back.",
+    "The Game setting of the main menu has 1 to 4 players taking turns on one device; its N-Gage Arena mode needed Nokia's servers, which are gone."
+  ],
+  "controls": {
+    "source": "The game's own Controls page (pause menu: Action A, Cancel B, shot type 1) and its \"Press A to Continue\" prompts, and watched in play: OK swings and continues, the left soft key opens the pause menu.",
+    "actions": {
+      "ok": "Action: start the swing meter, set power, strike; continue; select in menus",
+      "1": "Select the shot type",
+      "left": "Aim left; change a setting in menus",
+      "right": "Aim right; change a setting in menus",
+      "up": "Up in menus",
+      "down": "Down in menus",
+      "lsk": "Pause menu (scorecard, controls); select and confirm in menus",
+      "rsk": "Back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 4000,
+        "repeat": 6
+      },
+      {
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 450
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 400
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 10000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000
+      }
+    ],
+    "timeoutMs": 150000,
+    "attempts": 3
+  },
+  "genre": "Golf",
+  "statusNote": "Plays: the logos, the main menu, Career Mode (golfer, name and event) and 1 Player rounds on Isola in 3D, with the swing meter and shots, at about 25 fps on a fast laptop. In about two starts of a round in five it crashes while loading the first hole: an access violation in Open C's wcsncpy, as the game copies the name of a sky from a list of sky_file entries that came back empty. Starting it again works, and its CI test starts it up to three times.",
+  "multiplayer": {
+    "modes": [
+      "hotseat",
+      "arena"
+    ],
+    "status": "untested"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "tetris",
+  "title": "Tetris",
+  "platform": "ngage2",
+  "publisher": "Electronic Arts",
+  "year": 2008,
+  "genre": "Puzzle",
+  "uid": "0x2000AFDB",
+  "variantOf": null,
+  "dump": "Tetris (N-Gage 2.0)",
+  "status": "broken",
+  "statusNote": "The N-Gage 2.0 game. Installs and starts, then crashes within seconds on a black screen, before its first picture: an access violation in its own code (reading 0x70 at pc 0x7004D02C, a pointer its app object has not set yet), the same with the recompiler and the interpreter.",
+  "notes": [],
+  "controls": null,
+  "test": {
+    "expect": "broken",
+    "script": [
+      {
+        "wait": 20000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

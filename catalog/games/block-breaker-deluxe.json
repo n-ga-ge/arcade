@@ -1,0 +1,72 @@
+{
+  "slug": "block-breaker-deluxe",
+  "title": "Block Breaker Deluxe",
+  "platform": "ngage2",
+  "publisher": "Gameloft",
+  "year": 2008,
+  "genre": "Arcade",
+  "uid": "0x2000AFE5",
+  "variantOf": null,
+  "dump": "Block Breaker Deluxe (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the sound question, the title, the main menu, the story screens, the city map and the first level of the Neon Rose bar in landscape, about 20 fps on a fast laptop. The pad, the ball, the timer and the pause menu work. Now and then it ends by itself in its first minute, cleanly, just after it starts the N-Gage application's PlayServer (1 start in 3 in Firefox); its CI test starts it up to three times.",
+  "notes": [
+    "The game's key settings name the phone's centre key \"A\": it is OK here.",
+    "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (2 left, 8 right)."
+  ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth"
+    ],
+    "menu": "Multiplayer > Quick Match / Versus / Time > Create / Join",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's own Key Settings screen (pause menu) and help pages, then watched in play: the arrows and 2/8 move the pad, OK launches the ball, the left soft key pauses.",
+    "actions": {
+      "left": "Move the pad left; left in menus",
+      "right": "Move the pad right; right in menus",
+      "up": "Up in menus",
+      "down": "Down in menus",
+      "ok": "Launch the ball; select in menus",
+      "2": "Move the pad left",
+      "8": "Move the pad right",
+      "6": "Up",
+      "4": "Down",
+      "5": "Fire the laser, call back the yo-yo ball, detonate the explosive ball",
+      "lsk": "Pause menu (hold: switch to N-Gage)",
+      "rsk": "Back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500,
+        "repeat": 16
+      },
+      {
+        "key": "left",
+        "hold": 800,
+        "wait": 500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "right",
+        "hold": 1000,
+        "wait": 1000
+      }
+    ],
+    "timeoutMs": 150000,
+    "attempts": 3
+  }
+}

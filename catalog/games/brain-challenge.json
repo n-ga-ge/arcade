@@ -1,0 +1,62 @@
+{
+  "slug": "brain-challenge",
+  "title": "Brain Challenge",
+  "platform": "ngage2",
+  "publisher": "Gameloft",
+  "year": 2008,
+  "genre": "Puzzle",
+  "uid": "0x2000B4B3",
+  "variantOf": null,
+  "dump": "Brain Challenge (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the sound question, the title, the main menu and the Daily Brain Test's first exercise (Balanced) in landscape, about 16 fps on a fast laptop. It is slow to start: its first screen comes about a minute after launch, with a black screen until then. N-Gage Arena asks to connect, which cannot work here.",
+  "notes": [
+    "Slow to start: the screen stays black for about a minute.",
+    "N-Gage Arena (online) cannot connect: Nokia's servers are gone.",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's own Control Settings screen (pause menu) and the instructions before each exercise, then watched in the Balanced exercise.",
+    "actions": {
+      "left": "Previous answer; menus",
+      "right": "Next answer; menus",
+      "up": "Menus",
+      "down": "Menus",
+      "ok": "Submit the answer; select in menus",
+      "5": "Same as OK",
+      "lsk": "Pause menu; select",
+      "rsk": "Back"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 60000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000,
+        "repeat": 12
+      },
+      {
+        "key": "left",
+        "hold": 150,
+        "wait": 800
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

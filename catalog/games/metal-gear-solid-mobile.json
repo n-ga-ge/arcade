@@ -1,0 +1,83 @@
+{
+  "slug": "metal-gear-solid-mobile",
+  "title": "Metal Gear Solid Mobile",
+  "platform": "ngage2",
+  "publisher": "Konami",
+  "year": 2008,
+  "uid": "0x20010925",
+  "variantOf": null,
+  "dump": "Metal Gear Solid Mobile (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "The camera test at the start says the phone does not support camera-based gameplay: press the left soft key (Continue) twice. The game's camera features are off.",
+    "The keypad is turned for landscape: 8 moves left, 2 right, 4 up, 6 down, as well as the arrows.",
+    "The Codec calls are long: OK shows the next line, the right soft key (Skip) ends the call.",
+    "The main menu's N-Gage Arena (rankings and point pickups) needed Nokia's servers, which are gone."
+  ],
+  "controls": {
+    "source": "The game's own Game Controls pages (main menu), and watched in play: the arrows and 2, 4, 6, 8 move, the left soft key calls the Codec, the right soft key opens the equipment. The game's B key (first-person view) was not found on the phone's keys.",
+    "actions": {
+      "up": "Move up; up in menus",
+      "down": "Move down; down in menus",
+      "left": "Move left",
+      "right": "Move right",
+      "ok": "Action: use or fire weapon, punch, crawl, climb, grab; next Codec line; select in menus",
+      "lsk": "Codec; select in menus",
+      "rsk": "Equipment (items and weapons); skip a Codec call; back in menus",
+      "8": "Move left",
+      "2": "Move right",
+      "4": "Move up",
+      "6": "Move down",
+      "star": "Camera"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000,
+        "repeat": 5
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 15000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 50000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 1500,
+        "repeat": 45
+      },
+      {
+        "key": "left",
+        "hold": 1000,
+        "wait": 500
+      },
+      {
+        "key": "down",
+        "hold": 1000,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  },
+  "genre": "Stealth action",
+  "statusNote": "Plays: the N-Gage and Kojima Productions logos, the title, the camera test (the game reports that the phone has no camera support and disables that feature), the main menu, New Game with its 3D intro scene and Codec call, and the Utility Room in play, moving and opening the equipment screen, at about 30 fps on a fast laptop.",
+  "multiplayer": null
+}

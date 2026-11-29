@@ -6,6 +6,15 @@ hour.
 
 ## 29 November 2026
 
+- **20:51** 35 more games. Seven N-Gage cards that were missing: Asphalt:
+  Urban GT and Urban GT 2, MotoGP, MLB Slam!, Pandemonium!, Puzzle Bobble
+  VS and Tomb Raider. And 28 N-Gage 2.0 games, among them Metal Gear Solid
+  Mobile, Resident Evil: Degeneration, Star Wars: The Force Unleashed, Tomb
+  Raider: Underworld, FIFA 08 and 09, Brothers in Arms, Crash Bandicoot
+  Nitro Kart 3D, Snakes Subsonic, Space Impact: Kappa Base and Asphalt 4.
+  32 of them play; Asphalt: Urban GT 2, Tetris and Café Solitaire 12-Pack
+  do not work yet. The Polish versions of Rayman 3 and SSX
+  Out of Bounds are no longer listed.
 - **18:43** Text that was missing is drawn again: the story under the
   pictures of Shadowkey's introduction, and the "Accept" key and the version
   in Call of Duty's main menu. "Largest whole multiple" now shows every game

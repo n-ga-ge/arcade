@@ -1,0 +1,255 @@
+{
+  "slug": "star-wars-the-force-unleashed",
+  "title": "Star Wars: The Force Unleashed",
+  "platform": "ngage2",
+  "uid": "0x2000B4B5",
+  "variantOf": null,
+  "dump": "Star Wars - The Force Unleashed (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "Powers are woven as patterns on a 3×3 grid of the number keys, then cast with the right soft key. On first start the game asks for the topmost number key: answer 4 (the phone is turned to landscape).",
+    "Story is locked until the tutorial (Play > Tutorial) is completed.",
+    "The game's help names a Gaming Key B, which the phone does not have: the right soft key does the same."
+  ],
+  "controls": {
+    "source": "The game's own Help > Controls screen, and watched in the tutorial and Story's first scene with 4 chosen as the topmost key: patterns were woven on 8, 4, 6 and 2. The corner keys follow from that turn and were not tried; the arrows were tried in the tutorial only.",
+    "actions": {
+      "1": "Weave: top-right cell",
+      "2": "Weave: right cell",
+      "3": "Weave: bottom-right cell",
+      "4": "Weave: top cell",
+      "5": "Weave: centre cell",
+      "6": "Weave: bottom cell",
+      "7": "Weave: top-left cell",
+      "8": "Weave: left cell",
+      "9": "Weave: bottom-left cell",
+      "up": "Weave: top cell; menus",
+      "down": "Weave: bottom cell; menus",
+      "left": "Weave: left cell; menus",
+      "right": "Weave: right cell; menus",
+      "ok": "Weave: centre cell; select in menus",
+      "rsk": "Unleash the woven power; hold while weaving a corner to defend; fast-forward dialogue; back",
+      "lsk": "Pause; select, OK and more in menus"
+    }
+  },
+  "publisher": "THQ Wireless",
+  "year": 2008,
+  "genre": "Action",
+  "statusNote": "Logos, the sound question, the opening crawl, the keypad-orientation screen, the main menu, the CellWeaver tutorial, and Story's first scene in landscape with correct 3D, about 30 fps on a fast laptop: its cutscene, then Force Grip and a throw woven on the number keys. Story stays locked until the tutorial is done.",
+  "multiplayer": null,
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 8000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 12000
+      },
+      {
+        "key": "4",
+        "hold": 200,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "left",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "up",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "down",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "up",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "left",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 800
+      },
+      {
+        "key": "right",
+        "hold": 200,
+        "wait": 800
+      },
+      {
+        "key": "up",
+        "hold": 200,
+        "wait": 800
+      },
+      {
+        "key": "left",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "up",
+        "hold": 200,
+        "wait": 800
+      },
+      {
+        "key": "down",
+        "hold": 200,
+        "wait": 800
+      },
+      {
+        "key": "right",
+        "hold": 200,
+        "wait": 800
+      },
+      {
+        "key": "left",
+        "hold": 200,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 4000
+      },
+      {
+        "key": "right",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 6000
+      },
+      {
+        "key": "rsk",
+        "hold": 200,
+        "wait": 1800,
+        "repeat": 65
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 2000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "rsk",
+        "hold": 200,
+        "wait": 2500
+      },
+      {
+        "key": "8",
+        "hold": 100,
+        "wait": 150
+      },
+      {
+        "key": "4",
+        "hold": 100,
+        "wait": 150
+      },
+      {
+        "key": "6",
+        "hold": 100,
+        "wait": 150
+      },
+      {
+        "key": "rsk",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "2",
+        "hold": 150,
+        "wait": 100
+      },
+      {
+        "key": "8",
+        "hold": 150,
+        "wait": 100
+      },
+      {
+        "key": "6",
+        "hold": 150,
+        "wait": 100
+      },
+      {
+        "key": "rsk",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 3000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

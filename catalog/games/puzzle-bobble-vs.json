@@ -1,0 +1,85 @@
+{
+  "slug": "puzzle-bobble-vs",
+  "title": "Puzzle Bobble VS",
+  "publisher": "Nokia",
+  "year": 2003,
+  "genre": "Puzzle",
+  "uid": "0x101FBACB",
+  "variantOf": null,
+  "dump": "Puzzle Bobble VS (USA Europe) (EnFrDeEsIt) (v1.0.29)",
+  "status": "ingame",
+  "statusNote": "Logos, title, menus and the instructions work; Story Mode shows the map and the opponent's 3D introduction, then a match against the computer plays: aiming, firing, bubbles bursting and the pause and game menus, at the game's own 21 fps.",
+  "notes": [
+    "At the title press the left soft key (Menu) and choose Main Menu, then Start Game > New Game > Story Mode. OK selects in the menus.",
+    "In a match the left soft key opens the game menu and the right soft key pauses."
+  ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth"
+    ],
+    "players": 4,
+    "menu": "Start Game > New Game > VS Mode (Host / Client)",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's Start Game > Instructions (Key Controls): 4 or left and 6 or right turn the launcher, 2 or up centres it, 5 or OK fires, 7 uses the bubble gauge, the left soft key starts. Aiming, firing with 5 and OK, and the soft-key menus were seen in a match; 7 was not tried.",
+    "actions": {
+      "left": "Turn the launcher left; move in menus",
+      "right": "Turn the launcher right",
+      "up": "Centre the launcher; move up in menus",
+      "down": "Move down in menus",
+      "4": "Turn the launcher left",
+      "6": "Turn the launcher right",
+      "2": "Centre the launcher",
+      "5": "Fire a bubble",
+      "ok": "Fire a bubble; select in menus",
+      "7": "Use the bubble gauge's special bubble",
+      "lsk": "Menu at the title; select in menus; game menu in a match",
+      "rsk": "Back in menus; pause in a match"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000,
+        "repeat": 12
+      },
+      {
+        "key": "left",
+        "hold": 400,
+        "wait": 300
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2000
+      },
+      {
+        "key": "right",
+        "hold": 700,
+        "wait": 300
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2000
+      }
+    ]
+  }
+}
