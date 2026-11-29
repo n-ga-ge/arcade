@@ -1,0 +1,14 @@
+{
+  "slug": "asphalt-4-elite-racing",
+  "title": "Asphalt 4: Elite Racing",
+  "platform": "ngage2",
+  "publisher": "Gameloft",
+  "year": 2009,
+  "genre": "Racing",
+  "uid": "0x20017535",
+  "variantOf": null,
+  "dump": "Asphalt-4-Elite-Racing_Symbian_EN_Symbian-9_1-9_2-9_3",
+  "status": "broken",
+  "statusNote": "Gameloft's own S60 3rd Edition release (a .sisx for the N95, N81, N73 and their kind), not the N-Gage 2.0 file. It installs on the Nokia 5320 and its app is listed, but it does not start: its executable links to bteng.dll, the Bluetooth engine of Feature Pack 1 phones, which the 5320 (Feature Pack 2) does not have.",
+  "multiplayer": null
+}

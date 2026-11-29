@@ -26,6 +26,9 @@ card: the dump folder holds exactly one, or "pack.file" names it, and a path
 there may go into a .zip of the dump ("Games/x.zip/game.n-gage"). Its zip has
 that one file, stored uncompressed (a .n-gage is compressed already) as
 <slug>.n-gage, so the player can take it out without inflating anything.
+A game sold as an ordinary S60 3rd Edition installer (Asphalt 4) is packed the
+same way from its one .sisx file, as <slug>.sisx, when the dump holds no
+.n-gage file.
 
 The zips are reproducible (sorted entries, fixed timestamps), so the same dump
 always gives the same hash and an upload can skip what has not changed.
@@ -44,6 +47,8 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 JUNK = ("thumbs.db", "*.nfo", "*.diz", ".ds_store", "desktop.ini")
 # Loose installers and release-group files next to System/ are not part of the card.
+# The first word of an S60 3rd Edition (Symbian 9) installer, little-endian.
+SIS9_UID1 = (0x10201A7A).to_bytes(4, "little")
 JUNK_TOP = ("*.sis", "*.sisx", "*.txt.url", "*.url")
 
 
@@ -144,24 +149,33 @@ def read_file(dump, relative):
 
 
 def pack_ngage2(game, dump, out_dir):
-    """An N-Gage 2.0 game: its one .n-gage file, stored as <slug>.n-gage."""
+    """An N-Gage 2.0 game: its one .n-gage file, stored as <slug>.n-gage, or,
+    for a game sold as an ordinary S60 3rd Edition installer, its one .sisx
+    (or .sis) file, stored as <slug>.sisx."""
     options = game.get("pack") or {}
     if options.get("file"):
         content = read_file(dump, options["file"])
         if content is None:
             raise ValueError(f"pack.file not found: {options['file']}")
     else:
-        found = sorted(os.path.join(folder, name) for folder, _, names in os.walk(dump) for name in names if name.lower().endswith(".n-gage"))
+        files = sorted(os.path.join(folder, name) for folder, _, names in os.walk(dump) for name in names)
+        found = [name for name in files if name.lower().endswith(".n-gage")]
+        if not found:
+            found = [name for name in files if name.lower().endswith((".sisx", ".sis"))]
         if len(found) != 1:
-            raise ValueError(f"{len(found)} .n-gage files in the dump: name the one in pack.file" if found else "no .n-gage file in the dump")
+            raise ValueError(f"{len(found)} .n-gage (or .sisx) files in the dump: name the one in pack.file" if found else "no .n-gage or .sisx file in the dump")
         with open(found[0], "rb") as fh:
             content = fh.read()
-    if not content.startswith(b"Content-Type: multipart/"):
-        raise ValueError("the .n-gage file does not start like one (Content-Type: multipart/...)")
+    if content.startswith(b"Content-Type: multipart/"):
+        extension = ".n-gage"
+    elif content[:4] == SIS9_UID1:
+        extension = ".sisx"
+    else:
+        raise ValueError("the file is neither a .n-gage file (Content-Type: multipart/...) nor an S60 3rd Edition installer (UID1 0x10201A7A)")
     target = os.path.join(out_dir, game["slug"] + ".zip")
     partial = target + ".part"
     with zipfile.ZipFile(partial, "w", zipfile.ZIP_STORED) as archive:
-        info = zipfile.ZipInfo(game["slug"] + ".n-gage", date_time=(1980, 1, 1, 0, 0, 0))
+        info = zipfile.ZipInfo(game["slug"] + extension, date_time=(1980, 1, 1, 0, 0, 0))
         info.compress_type = zipfile.ZIP_STORED
         info.external_attr = 0o644 << 16
         archive.writestr(info, content)
