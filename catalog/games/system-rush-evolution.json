@@ -1,0 +1,88 @@
+{
+  "slug": "system-rush-evolution",
+  "title": "System Rush: Evolution",
+  "platform": "ngage2",
+  "uid": "0x2000AFB9",
+  "variantOf": null,
+  "dump": "System Rush - Evolution (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "On the title screen the right soft key exits the game; the left soft key starts.",
+    "Left alone, the title screen runs a demo race: any key goes back to the title.",
+    "The game's Controls screen offers A and B for dive and climb, keys the phone does not have.",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "controls": {
+    "source": "The game's own Options > Controls screen (it lists only the extra keys), and watched in play: steering, the pause menu, and OK using the collected item.",
+    "actions": {
+      "left": "Steer left",
+      "right": "Steer right",
+      "up": "Dive; up in menus",
+      "down": "Climb; down in menus",
+      "ok": "Use the collected item; select in menus",
+      "lsk": "Pause menu; select in menus",
+      "rsk": "Back in menus; exit on the title screen"
+    }
+  },
+  "publisher": "Nokia",
+  "year": 2008,
+  "genre": "Racing",
+  "statusNote": "The N-Gage 2.0 game of 2008, not the original N-Gage card System Rush. Logos, title, main menu, the vehicle setup, the story screens and the first subnet's race against the clock in landscape with correct 3D, about 25 fps on a fast laptop. Its N-Gage Arena item was not opened.",
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "lsk",
+        "hold": 200,
+        "wait": 5000,
+        "repeat": 7
+      },
+      {
+        "key": "down",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3500,
+        "repeat": 8
+      },
+      {
+        "key": "left",
+        "hold": 800,
+        "wait": 1000
+      },
+      {
+        "key": "right",
+        "hold": 800,
+        "wait": 1000
+      },
+      {
+        "key": "up",
+        "hold": 1000,
+        "wait": 2000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
