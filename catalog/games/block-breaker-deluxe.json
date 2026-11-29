@@ -9,7 +9,7 @@
   "variantOf": null,
   "dump": "Block Breaker Deluxe (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Plays: the sound question, the title, the main menu, the story screens, the city map and the first level of the Neon Rose bar in landscape, about 20 fps on a fast laptop. The pad, the ball, the timer and the pause menu work. It used to end by itself now and then in its first minute, after starting the N-Gage application's PlayServer; not seen since the player starts the application first. Its CI test still starts it up to three times.",
+  "statusNote": "Plays: the sound question, the title, the main menu, the story screens, the city map and the first level of the Neon Rose bar in landscape, about 20 fps on a fast laptop. The pad, the ball, the timer and the pause menu work. Now and then it ends by itself, cleanly, in its first minute (in CI: Firefox in one run, all three Chromium attempts in another; never in eleven runs here, three of them with the processor loaded). Its CI test starts it up to three times.",
   "notes": [
     "The game's key settings name the phone's centre key \"A\": it is OK here.",
     "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (2 left, 8 right)."
