@@ -1,0 +1,59 @@
+{
+  "slug": "midnight-pool",
+  "title": "Midnight Pool",
+  "platform": "ngage2",
+  "publisher": "Gameloft",
+  "year": 2008,
+  "uid": "0x2000B4B2",
+  "variantOf": null,
+  "dump": "Midnight Pool (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "The keypad is turned for landscape as well as the arrows: 4 zooms in, 6 zooms out while aiming.",
+    "The main menu's N-Gage Arena (rankings and point pickups) needed Nokia's servers, which are gone.",
+    "Arcade Mode asks for 1 or 2 players: two players take turns on one device."
+  ],
+  "controls": {
+    "source": "The game's own hint before a match (zoom on 4 and 6, camera reset on *), and watched in play: left and right aim, OK starts the power bar and shoots, the left soft key opens the pause menu.",
+    "actions": {
+      "left": "Aim left; move the cue ball in hand",
+      "right": "Aim right; move the cue ball in hand",
+      "up": "Zoom in to the cue ball; up in menus",
+      "down": "Zoom out; down in menus",
+      "ok": "Start the power bar, then shoot; drop the cue ball; select in menus (Press 5)",
+      "lsk": "Pause menu; next message",
+      "rsk": "Cancel the shot; back in menus",
+      "4": "Zoom in",
+      "6": "Zoom out",
+      "star": "Reset the camera"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 25000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 4000,
+        "repeat": 14
+      },
+      {
+        "key": "right",
+        "hold": 600,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  },
+  "genre": "Pool",
+  "statusNote": "Plays: the N-Gage logo, the sound question, the title, the main menu, Instant Play and Arcade Mode with the opponent's introduction, the lag, the break and shots of 8-ball against the computer in 3D, at about 12 fps, which is the game's own pace.",
+  "multiplayer": {
+    "modes": [
+      "hotseat"
+    ],
+    "status": "untested"
+  }
+}

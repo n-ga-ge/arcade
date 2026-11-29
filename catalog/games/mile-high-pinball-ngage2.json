@@ -1,0 +1,145 @@
+{
+  "slug": "mile-high-pinball-ngage2",
+  "title": "Mile High Pinball",
+  "platform": "ngage2",
+  "publisher": "Nokia",
+  "year": 2008,
+  "uid": "0x2000AFBE",
+  "variantOf": null,
+  "dump": "Mile High Pinball (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "The phone stays upright: the game is drawn in portrait, 240×320.",
+    "Play Duel and Ranked Game use N-Gage Arena, which needed Nokia's servers; they are gone. Practice Game plays offline."
+  ],
+  "controls": {
+    "source": "The game's own Options > Key Configuration (flippers on 1 and 3, power-ups on 5) and power-up message, and watched in play: the right flipper launches the ball, the left soft key opens the pause menu.",
+    "actions": {
+      "1": "Left flipper",
+      "3": "Right flipper; launch the ball",
+      "5": "Use a power-up (then pick one with the arrows and press 5 again)",
+      "up": "Up in menus; pick a power-up",
+      "down": "Down in menus; pick a power-up",
+      "left": "Change a setting; pick a power-up",
+      "right": "Change a setting; pick a power-up",
+      "ok": "Select in menus; close a board message",
+      "lsk": "Pause menu (hint, options); select in menus",
+      "rsk": "Back in menus; resume from the pause menu"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3500,
+        "repeat": 7
+      },
+      {
+        "key": "down",
+        "hold": 150,
+        "wait": 900,
+        "repeat": 3
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 6000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000,
+        "repeat": 2
+      },
+      {
+        "key": "3",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "1",
+        "hold": 150,
+        "wait": 300
+      },
+      {
+        "key": "3",
+        "hold": 150,
+        "wait": 700
+      },
+      {
+        "key": "1",
+        "hold": 150,
+        "wait": 300
+      },
+      {
+        "key": "3",
+        "hold": 150,
+        "wait": 700
+      },
+      {
+        "key": "1",
+        "hold": 150,
+        "wait": 300
+      },
+      {
+        "key": "3",
+        "hold": 150,
+        "wait": 700
+      },
+      {
+        "key": "1",
+        "hold": 150,
+        "wait": 300
+      },
+      {
+        "key": "3",
+        "hold": 150,
+        "wait": 700
+      },
+      {
+        "key": "1",
+        "hold": 150,
+        "wait": 300
+      },
+      {
+        "key": "3",
+        "hold": 150,
+        "wait": 700
+      },
+      {
+        "key": "1",
+        "hold": 150,
+        "wait": 300
+      },
+      {
+        "key": "3",
+        "hold": 150,
+        "wait": 700
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2000
+      },
+      {
+        "key": "3",
+        "hold": 200,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  },
+  "genre": "Pinball",
+  "statusNote": "The N-Gage 2.0 game of 2008, a different program from the original N-Gage card Mile High Pinball (2005). Plays in portrait: the N-Gage logo, the title, the menus, a Practice Game with the ball skin choice, and the Castle Ruins boards with the ball launched, flipped and scoring, at about 26 fps on a fast laptop.",
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  }
+}

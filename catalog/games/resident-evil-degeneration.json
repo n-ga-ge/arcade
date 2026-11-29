@@ -1,0 +1,93 @@
+{
+  "slug": "resident-evil-degeneration",
+  "title": "Resident Evil: Degeneration",
+  "platform": "ngage2",
+  "publisher": "Capcom",
+  "year": 2008,
+  "uid": "0x2001AD82",
+  "variantOf": null,
+  "dump": "Resident Evil - Degeneration (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "The game's own controls page names its keys A and B: the centre key (OK) aims and attacks here.",
+    "The right soft key skips the story text, scenes and radio calls.",
+    "The main menu's N-Gage Arena (point pickups and rankings) needed Nokia's servers, which are gone."
+  ],
+  "controls": {
+    "source": "The game's own Options > Controls page (pause menu), its soft key labels, and watched in play: up walks forward, left and right turn, OK aims and fires, the right soft key switches to the knife or leaves aiming.",
+    "actions": {
+      "up": "Walk forward; aim up; up in menus",
+      "down": "Walk back; aim down; down in menus",
+      "left": "Turn left",
+      "right": "Turn right",
+      "ok": "Aim, then attack; act; select in menus",
+      "lsk": "Pause menu (map, items, log, options); select in menus",
+      "rsk": "Knife, or leave aiming; skip a scene; back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 50000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 4000,
+        "repeat": 6
+      },
+      {
+        "wait": 8000
+      },
+      {
+        "key": "rsk",
+        "hold": 200,
+        "wait": 4000,
+        "repeat": 6
+      },
+      {
+        "wait": 3000
+      },
+      {
+        "key": "up",
+        "hold": 1500,
+        "wait": 500
+      },
+      {
+        "key": "left",
+        "hold": 600,
+        "wait": 500
+      },
+      {
+        "key": "rsk",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "up",
+        "hold": 1000,
+        "wait": 500
+      },
+      {
+        "key": "right",
+        "hold": 500,
+        "wait": 4000
+      },
+      {
+        "key": "rsk",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "left",
+        "hold": 500,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  },
+  "genre": "Survival horror",
+  "statusNote": "Plays: the N-Gage and Capcom logos, the content warning, the title and main menu, New Game on Normal with its story text, 3D scene and radio call, and Leon in the airport in play, walking, turning and aiming, at about 30 fps on a fast laptop.",
+  "multiplayer": null
+}
