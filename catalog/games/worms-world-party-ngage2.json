@@ -1,0 +1,73 @@
+{
+  "slug": "worms-world-party-ngage2",
+  "title": "Worms World Party",
+  "platform": "ngage2",
+  "uid": "0x2000B4B4",
+  "variantOf": null,
+  "dump": "Worms World Party (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "The game's help gives fire and jump to Gaming Keys A and B, which the phone does not have: OK fires (hold for power); no key for jumping was found.",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "controls": {
+    "source": "The game's own Customize Options > Game Instructions and Key Layout screens, and watched in a Quick Game: the arrows walk and aim, OK fires, both soft keys open their menus. Jump was tried on 5, 7, 8 and # without result.",
+    "actions": {
+      "left": "Move the worm left",
+      "right": "Move the worm right",
+      "up": "Aim up",
+      "down": "Aim down",
+      "ok": "Fire, hold for power; select in menus",
+      "lsk": "Pause menu (options, quit)",
+      "rsk": "Action menu (weapons, bounce, fuse, camera); back in menus"
+    }
+  },
+  "publisher": "THQ Wireless",
+  "year": 2009,
+  "genre": "Turn-based artillery",
+  "statusNote": "The N-Gage 2.0 game of 2009 by Codeglue, a different program from the original N-Gage card Worms World Party (2005). Logos, title, main menu, and a Quick Game against the computer in landscape at about 22 fps on a fast laptop: walking, aiming, firing with damage, the action menu and the pause menu work. Its N-Gage Arena item was not opened.",
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000,
+        "repeat": 4
+      },
+      {
+        "wait": 8000
+      },
+      {
+        "key": "right",
+        "hold": 800,
+        "wait": 500
+      },
+      {
+        "key": "up",
+        "hold": 400,
+        "wait": 500
+      },
+      {
+        "key": "ok",
+        "hold": 800,
+        "wait": 6000
+      },
+      {
+        "key": "left",
+        "hold": 800,
+        "wait": 1000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
