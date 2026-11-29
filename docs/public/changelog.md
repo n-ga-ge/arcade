@@ -4,6 +4,13 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 29 November 2026
+
+- **18:43** Text that was missing is drawn again: the story under the
+  pictures of Shadowkey's introduction, and the "Accept" key and the version
+  in Call of Duty's main menu. "Largest whole multiple" now shows every game
+  pixel as a sharp square in Chrome at 125% display scaling too.
+
 ## 27 November 2026
 
 - **12:46** The link to the commit at the bottom of the front page
