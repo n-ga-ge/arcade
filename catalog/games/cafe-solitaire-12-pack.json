@@ -1,0 +1,86 @@
+{
+  "slug": "cafe-solitaire-12-pack",
+  "title": "Café Solitaire 12-Pack",
+  "platform": "ngage2",
+  "publisher": "Digital Chocolate",
+  "year": 2008,
+  "genre": "Card game",
+  "uid": "0x2000B4B6",
+  "variantOf": null,
+  "dump": "Cafe Solitaire 12-Pack (N-Gage 2.0)",
+  "status": "broken",
+  "statusNote": "Crashes at startup in most starts (10 of 15 tried, in runs of several in a row), before its first picture: an access violation reading address 0 in its main thread (KERN-EXEC 3). Its display library calls the game's screen handler before the game has made the object that handler uses. When a start gets past that, it plays: the café, the menus, the game chooser and Klondike with its tutorial, in landscape, about 27 fps.",
+  "notes": [
+    "Usually crashes within seconds of starting: start it again, about one start in three gets through.",
+    "The game's Controls screen names the centre key \"A\": it is OK here.",
+    "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (4 up, 6 down, 8 left, 2 right)."
+  ],
+  "multiplayer": null,
+  "controls": {
+    "source": "The game's own Controls screen (pause menu > Controls) and tutorial, then watched in Klondike: the arrows move the hand, OK picks up and puts down cards, the left soft key pauses.",
+    "actions": {
+      "up": "Move up",
+      "down": "Move down",
+      "left": "Move left",
+      "right": "Move right; next tutorial page",
+      "ok": "Pick up or put down cards; select in menus",
+      "1": "Move the lowest card to a foundation",
+      "9": "Undo a move",
+      "3": "Redo a move",
+      "4": "Move up",
+      "6": "Move down",
+      "8": "Move left",
+      "2": "Move right",
+      "lsk": "Pause menu; select",
+      "rsk": "Help; back in menus"
+    }
+  },
+  "test": {
+    "expect": "broken",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 3000,
+        "repeat": 8
+      },
+      {
+        "key": "right",
+        "hold": 150,
+        "wait": 1500,
+        "repeat": 8
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2000,
+        "repeat": 2
+      },
+      {
+        "key": "left",
+        "hold": 150,
+        "wait": 800,
+        "repeat": 2
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 150,
+        "wait": 800
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

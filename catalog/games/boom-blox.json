@@ -1,0 +1,61 @@
+{
+  "slug": "boom-blox",
+  "title": "Boom Blox",
+  "platform": "ngage2",
+  "publisher": "Electronic Arts",
+  "year": 2008,
+  "genre": "Puzzle",
+  "uid": "0x2001A5B8",
+  "variantOf": null,
+  "dump": "Boom Blox (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the EA logo, the main menu and the tutorial level in landscape with correct 3D and physics, about 29 fps on a fast laptop. Aiming and throwing work, and a hard enough throw knocks blocks out. Level Select has only the tutorial at first. N-Gage Arena asks for a network connection, which the phone cannot make here.",
+  "notes": [
+    "Hold the centre key longer for a harder throw: a short press falls short of the target.",
+    "N-Gage Arena (online) cannot connect: Nokia's servers are gone.",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's own help (pause menu > Help: In Game Controls), then watched in the tutorial: the arrows move the reticle, holding OK sets the power and releasing it throws.",
+    "actions": {
+      "up": "Move the reticle up; menus",
+      "down": "Move the reticle down; menus",
+      "left": "Move the reticle left; menus",
+      "right": "Move the reticle right; menus",
+      "ok": "Hold for power, release to throw; select in menus",
+      "lsk": "Pause menu; select",
+      "rsk": "Back"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 35000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 2500,
+        "repeat": 18
+      },
+      {
+        "key": "ok",
+        "hold": 1000,
+        "wait": 2500
+      },
+      {
+        "key": "ok",
+        "hold": 1000,
+        "wait": 800
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
