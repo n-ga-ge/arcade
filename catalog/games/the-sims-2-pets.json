@@ -1,0 +1,208 @@
+{
+  "slug": "the-sims-2-pets",
+  "title": "The Sims 2 Pets",
+  "platform": "ngage2",
+  "publisher": "Electronic Arts",
+  "year": 2008,
+  "genre": "Life simulation",
+  "uid": "0x2000AFDE",
+  "variantOf": null,
+  "dump": "The Sims 2 Pets (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game. Plays in landscape: the language and sound questions, the title, New Game, Create a Sim and Create Your Pet (names typed on the keypad), then the house with the pet and the game's tips; about 17 fps in Chromium, 11 in Firefox.",
+  "notes": [
+    "The left soft key, not OK, answers the questions at the start (language, sound); OK leaves the title screen.",
+    "Names are typed on the keypad as on a phone: press a key again for its next letter.",
+    "The phone is turned to landscape by the game, 320×240: the left soft key's label is at the top left, the right soft key's at the bottom left.",
+    "N-Gage Arena on the main menu is Nokia's online service, which no longer exists."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's own tips and Help > Camera page, and watched in the menus and in the house.",
+    "actions": {
+      "ok": "Call the pet; options for the object the camera is on; select in some menus",
+      "left": "Camera to the previous object",
+      "right": "Camera to the next object",
+      "8": "Camera to the previous object",
+      "2": "Camera to the next object",
+      "up": "Up in menus",
+      "down": "Down in menus",
+      "lsk": "Pause menu in play; Select, Next, Yes and More in menus",
+      "rsk": "Go To menu in play; Back and No in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 20000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "2",
+        "hold": 200,
+        "wait": 2000
+      },
+      {
+        "key": "3",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 8000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 5000
+      },
+      {
+        "key": "2",
+        "hold": 200,
+        "wait": 2000
+      },
+      {
+        "key": "3",
+        "hold": 200,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 5000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 20000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

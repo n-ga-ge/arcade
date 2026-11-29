@@ -1,0 +1,46 @@
+{
+  "slug": "world-series-of-poker-pro-challenge",
+  "title": "World Series of Poker Pro Challenge",
+  "platform": "ngage2",
+  "publisher": "Glu Mobile",
+  "year": 2008,
+  "genre": "Card game (poker)",
+  "uid": "0x2000AFD9",
+  "variantOf": null,
+  "dump": "World Series of Poker - Pro Challenge (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game. Plays in landscape: the welcome, the menus, Career, Table Setup and hands against the game's pros, raising and calling; about 24 fps. It sometimes crashes within seconds of starting, before its first picture (access violation reading 0x1C at pc 0x70000A40: a resource it loads comes back empty): in 2 of 3 explore starts in Chrome, none of 13 test runs.",
+  "notes": [
+    "Sometimes crashes right after it starts, on a black screen: start it again.",
+    "The phone is turned to landscape by the game, 320×240: the left soft key is at the top left (✓), the right soft key at the bottom left (✗)."
+  ],
+  "controls": {
+    "source": "Watched in the menus and at the table.",
+    "actions": {
+      "up": "Choose raise, call or fold; up in menus",
+      "down": "Choose raise, call or fold; down in menus",
+      "ok": "Confirm the action; select in menus; go on from tips",
+      "lsk": "Pause menu at the table",
+      "rsk": "Back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 6000,
+        "repeat": 9
+      },
+      {
+        "wait": 5000
+      }
+    ],
+    "timeoutMs": 150000,
+    "attempts": 3
+  }
+}
