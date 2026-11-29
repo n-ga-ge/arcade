@@ -1,0 +1,102 @@
+{
+  "slug": "crash-bandicoot-nitro-kart-3d",
+  "title": "Crash Bandicoot Nitro Kart 3D",
+  "platform": "ngage2",
+  "publisher": "Vivendi Games Mobile",
+  "year": 2008,
+  "genre": "Racing",
+  "uid": "0x2001085D",
+  "variantOf": null,
+  "dump": "Crash Bandicoot Nitro Kart 3D (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game by Polarbit, not the original N-Gage card Crash Nitro Kart. Plays: the N-Gage, Vivendi Games Mobile and Polarbit logos, the sound question, the main menu, the first-time tutorial race, and after Skip Tutorial a three-lap race against seven karts, in landscape with correct 3D, 16 to 18 fps on a fast laptop (Chromium and Firefox).",
+  "notes": [
+    "Quick Race and Start Game both begin with a tutorial the first time; the pause menu (left soft key) has Skip Tutorial.",
+    "Switch to N-Gage, in the main and pause menus, opens the N-Gage application, which has no way back into the game here.",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's own Tutorial page (Default Controls), shown before the first race, and watched in play. Use Item is on the B game key, which the phone does not have.",
+    "actions": {
+      "up": "Accelerate; up in menus",
+      "4": "Accelerate",
+      "down": "Brake (hold: reverse); down in menus",
+      "6": "Brake (hold: reverse)",
+      "left": "Steer left",
+      "8": "Steer left",
+      "right": "Steer right",
+      "2": "Steer right",
+      "ok": "Jump; select in menus",
+      "7": "Drift left",
+      "1": "Drift right",
+      "lsk": "Pause menu; select and Yes in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 10000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 8000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 15000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 3000,
+        "repeat": 3
+      },
+      {
+        "key": "lsk",
+        "hold": 300,
+        "wait": 3000
+      },
+      {
+        "key": "down",
+        "hold": 150,
+        "wait": 1000,
+        "repeat": 2
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 15000
+      },
+      {
+        "key": "up",
+        "hold": 4000,
+        "wait": 500
+      },
+      {
+        "key": "right",
+        "hold": 500,
+        "wait": 200
+      },
+      {
+        "key": "up",
+        "hold": 3000,
+        "wait": 1000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}
