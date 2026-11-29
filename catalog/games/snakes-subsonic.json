@@ -1,0 +1,61 @@
+{
+  "slug": "snakes-subsonic",
+  "title": "Snakes Subsonic",
+  "platform": "ngage2",
+  "uid": "0x2000AFBD",
+  "variantOf": null,
+  "dump": "Snakes Subsonic (N-Gage 2.0)",
+  "status": "ingame",
+  "notes": [
+    "The game's key list names A and B for looking left and right, keys the phone does not have.",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "controls": {
+    "source": "The game's own key list (pause menu > Preferences > Keys), and watched in play: the left soft key pauses, the right soft key goes back in menus.",
+    "actions": {
+      "left": "Turn left",
+      "right": "Turn right",
+      "up": "Boost; up in menus",
+      "down": "Slow down; down in menus",
+      "ok": "Use item; select in menus",
+      "1": "Change camera",
+      "lsk": "Pause menu; accept in menus",
+      "rsk": "Back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 200,
+        "wait": 5000,
+        "repeat": 5
+      },
+      {
+        "key": "left",
+        "hold": 300,
+        "wait": 1500
+      },
+      {
+        "key": "up",
+        "hold": 800,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  },
+  "publisher": "Nokia",
+  "year": 2008,
+  "genre": "Arcade",
+  "statusNote": "The N-Gage 2.0 game of 2008, not the original N-Gage card Snakes. Main menu, level select (Demo Zone), the level's intro and play in Fire Sector 10 in landscape with correct 3D, about 20 fps on a fast laptop. Its N-Gage Arena item asks the phone for a network connection, which is not there.",
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  }
+}
