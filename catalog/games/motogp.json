@@ -1,0 +1,125 @@
+{
+  "slug": "motogp",
+  "title": "MotoGP",
+  "year": 2003,
+  "genre": "Racing",
+  "uid": "0x101FB59E",
+  "variantOf": null,
+  "dump": "MotoGP (USA Europe) (EnFrDeEsIt) (v1.0.26)",
+  "status": "ingame",
+  "statusNote": "Logos, intro, title, name entry and menus work; a single race at Suzuka loads and rides in 3D with lap, time, position and the speedometer, the rivals ride, falls and the pause menu work, at 53 to 60 fps.",
+  "notes": [
+    "Press 5 at the title. The game then asks for your name: 5 and the other number keys type letters, OK or the left soft key accepts.",
+    "In the menus the left soft key or OK selects and the right soft key goes back; on the main menu the right soft key is Exit, which quits the game after a question.",
+    "Single race asks for the difficulty, the rider, the track and the weather. The right soft key pauses a race (Resume, Restart, Sound, Music, Help, Quit)."
+  ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth"
+    ],
+    "menu": "multiplayer > create / join",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's help screen (Game options > help): 5 or up accelerate, 7 or down brake, left and right steer, 1 rear view, 3 camera view. Accelerating, steering, the camera key, the pause menu and the menu keys were seen in play; brake and rear view were not checked.",
+    "actions": {
+      "up": "Accelerate; move up in menus",
+      "down": "Brake; move down in menus",
+      "left": "Steer left",
+      "right": "Steer right",
+      "5": "Accelerate; type a letter in the name",
+      "7": "Brake",
+      "1": "Rear view",
+      "3": "Change camera view",
+      "ok": "Select in menus; accept the name",
+      "lsk": "Select in menus",
+      "rsk": "Back in menus; pause menu in a race; Exit on the main menu"
+    },
+    "keyboard": {
+      "5": [
+        "KeyX",
+        "Digit5",
+        "Numpad5"
+      ],
+      "7": [
+        "KeyZ",
+        "Digit7",
+        "Numpad7"
+      ],
+      "1": [
+        "KeyA",
+        "Digit1",
+        "Numpad1"
+      ],
+      "3": [
+        "KeyC",
+        "Digit3",
+        "Numpad3"
+      ]
+    },
+    "gamepad": {
+      "5": [
+        "b2",
+        "b7"
+      ],
+      "7": [
+        "b3",
+        "b6"
+      ],
+      "1": [
+        "b1"
+      ],
+      "3": [
+        "b11"
+      ]
+    },
+    "notes": [
+      "Racing layout: arrows steer (up also accelerates, down also brakes), X accelerates (5), Z brakes (7), A looks back (1), C changes the camera (3); W (the right soft key) pauses. On a gamepad the right trigger or X accelerates and the left trigger or Y brakes."
+    ]
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "5",
+        "hold": 150,
+        "wait": 3000,
+        "repeat": 12
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 3500,
+        "repeat": 5
+      },
+      {
+        "key": "ok",
+        "hold": 300,
+        "wait": 12000
+      },
+      {
+        "key": "5",
+        "hold": 5000,
+        "wait": 200
+      },
+      {
+        "key": "left",
+        "hold": 300,
+        "wait": 100
+      },
+      {
+        "key": "5",
+        "hold": 4000,
+        "wait": 1000
+      }
+    ]
+  }
+}
