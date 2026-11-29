@@ -8,8 +8,8 @@
   "uid": "0x2000B4B6",
   "variantOf": null,
   "dump": "Cafe Solitaire 12-Pack (N-Gage 2.0)",
-  "status": "ingame",
-  "statusNote": "Plays: the café, the menus, the game chooser and Klondike with its tutorial, in landscape, about 28 fps on a fast laptop. It crashed at startup in most starts (10 of 15) until the player began starting N-Gage 2.0 games beside the N-Gage application, as a phone does; 8 of 8 cold starts since.",
+  "status": "broken",
+  "statusNote": "On a fast computer it plays: the café, the menus, the game chooser and Klondike (11 of 11 starts here since the player opens the N-Gage application before it). On a slow one it still stops before its first picture: its screen handler is called before the game has made the object it uses (a read of address 0 in solitaire.exe), seen in every start in CI and with the processor loaded here.",
   "notes": [
     "The game's Controls screen names the centre key \"A\": it is OK here.",
     "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (4 up, 6 down, 8 left, 2 right)."
@@ -35,7 +35,7 @@
     }
   },
   "test": {
-    "expect": "ingame",
+    "expect": "broken",
     "script": [
       {
         "wait": 45000
