@@ -8,10 +8,9 @@
   "uid": "0x2000B4B6",
   "variantOf": null,
   "dump": "Cafe Solitaire 12-Pack (N-Gage 2.0)",
-  "status": "broken",
-  "statusNote": "Crashes at startup in most starts (10 of 15 tried, in runs of several in a row), before its first picture: an access violation reading address 0 in its main thread (KERN-EXEC 3). Its display library calls the game's screen handler before the game has made the object that handler uses. When a start gets past that, it plays: the café, the menus, the game chooser and Klondike with its tutorial, in landscape, about 27 fps.",
+  "status": "ingame",
+  "statusNote": "Plays: the café, the menus, the game chooser and Klondike with its tutorial, in landscape, about 28 fps on a fast laptop. It crashed at startup in most starts (10 of 15) until the player began starting N-Gage 2.0 games beside the N-Gage application, as a phone does; 8 of 8 cold starts since.",
   "notes": [
-    "Usually crashes within seconds of starting: start it again, about one start in three gets through.",
     "The game's Controls screen names the centre key \"A\": it is OK here.",
     "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (4 up, 6 down, 8 left, 2 right)."
   ],
@@ -36,7 +35,7 @@
     }
   },
   "test": {
-    "expect": "broken",
+    "expect": "ingame",
     "script": [
       {
         "wait": 45000
