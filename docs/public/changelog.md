@@ -6,7 +6,7 @@ hour.
 
 ## 30 November 2026
 
-- **17:19** Block Breaker Deluxe plays over Bluetooth between two players,
+- **21:01** Block Breaker Deluxe plays over Bluetooth between two players,
   and starts more reliably. Pro Series Golf no longer crashes at the second
   shot of a round, and two to four players can take turns in it. Taking
   turns on one device was also tried in Midnight Pool and the 2009 Worms
