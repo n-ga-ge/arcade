@@ -52,6 +52,7 @@
         "repeat": 2
       }
     ],
-    "timeoutMs": 150000
+    "timeoutMs": 150000,
+    "attempts": 3
   }
 }
