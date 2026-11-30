@@ -81,12 +81,13 @@ export function card(game, onDetails) {
     game.base && el('p', { class: 'card-variant', text: `Variant of ${game.base.title}` }),
     platformLabel(game) && el('p', { class: 'card-platform', text: platformLabel(game) }),
     by && el('p', { class: 'card-by', text: by }),
-    statusBadge(status),
     // The multiplayer label and, while someone is hosting the game, how many
-    // rooms are open (cardRooms() below).
+    // rooms are open (cardRooms() below). Above the status, so the status sits
+    // at the same height on every card in a row.
     el('p', { class: 'card-net', hidden: !game.multiplayer?.bluetooth },
       game.multiplayer?.bluetooth && multiplayerBadge(game.multiplayer),
       el('span', { class: 'card-rooms', hidden: true })),
+    statusBadge(status),
     el('div', { class: 'card-foot' }, ciBadge(game.ciState), more));
   return node;
 }
