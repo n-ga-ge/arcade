@@ -12,7 +12,7 @@
     "Sometimes crashes while loading the first hole of a round: start it again.",
     "The game's own help names its keys A and B: A is the centre key (OK) here.",
     "The swing takes three presses of OK: start the meter, set the power at the top, strike as it comes back.",
-    "The Game setting of the main menu has 1 to 4 players taking turns on one device; its N-Gage Arena mode needed Nokia's servers, which are gone."
+    "The Game setting of the main menu has 1 to 4 players taking turns on one device: set it, then name each player in Player Selection. Its N-Gage Arena mode needed Nokia's servers, which are gone."
   ],
   "controls": {
     "source": "The game's own Controls page (pause menu: Action A, Cancel B, shot type 1) and its \"Press A to Continue\" prompts, and watched in play: OK swings and continues, the left soft key opens the pause menu.",
@@ -67,12 +67,14 @@
     "attempts": 3
   },
   "genre": "Golf",
-  "statusNote": "Plays: the logos, the main menu, Career Mode (golfer, name and event) and 1 Player rounds on Isola in 3D, with the swing meter and shots, at about 25 fps on a fast laptop. In about two starts of a round in five it crashes while loading the first hole: an access violation in Open C's wcsncpy, as the game copies the name of a sky from a list of sky_file entries that came back empty. Starting it again works, and its CI test starts it up to three times.",
+  "statusNote": "Plays: the logos, the main menu, Career Mode (golfer, name and event) and rounds on Isola in 3D, with the swing meter and shots, at about 25 fps on a fast laptop. It crashed at the second shot of every round (it frees the text of ctime() twice); the emulator patches that. Now and then it still crashes while loading the first hole (its sky_file list comes back empty): starting it again works, and its CI test starts it up to three times.",
   "multiplayer": {
     "modes": [
       "hotseat",
       "arena"
     ],
-    "status": "untested"
+    "status": "untested",
+    "menu": "Game: 2 to 4 Players, then Player Selection",
+    "statusNote": "Players take turns on one device: Game set to 2 Players, CPU Players 0, both named in Player Selection (John and Delia). The turn passed between them shot by shot (\"John is now up\", \"Delia is now up\"), twelve shots without a fault. No Bluetooth game."
   }
 }

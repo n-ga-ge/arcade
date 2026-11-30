@@ -8,6 +8,7 @@
   "status": "ingame",
   "notes": [
     "The game's help gives fire and jump to Gaming Keys A and B, which the phone does not have: OK fires (hold for power); no key for jumping was found.",
+    "Custom Game, then two human teams in Select Team (OK on each, left soft key to start): the teams take turns on one device.",
     "The phone is turned to landscape by the game, 320×240."
   ],
   "controls": {
@@ -28,9 +29,12 @@
   "statusNote": "The N-Gage 2.0 game of 2009 by Codeglue, a different program from the original N-Gage card Worms World Party (2005). Logos, title, main menu, and a Quick Game against the computer in landscape at about 22 fps on a fast laptop: walking, aiming, firing with damage, the action menu and the pause menu work. Its N-Gage Arena item was not opened.",
   "multiplayer": {
     "modes": [
-      "arena"
+      "arena",
+      "hotseat"
     ],
-    "status": "untested"
+    "status": "untested",
+    "menu": "Custom Game > Select Team: two or more human teams",
+    "statusNote": "Teams take turns on one device: Custom Game, then in Select Team two teams of the five with a player's face (Dev Boys and Breakfasts here), left soft key to start. Each team walked and fired in its turn and the turn passed both ways (\"Breakfasts : 1 Sec\"). No Bluetooth game; Arena is online play, which is gone."
   },
   "test": {
     "expect": "ingame",
