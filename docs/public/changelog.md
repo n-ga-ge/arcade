@@ -4,6 +4,10 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 30 November 2026
+
+- **06:29** Café Solitaire 12-Pack starts on a slow computer too.
+
 ## 29 November 2026
 
 - **22:36** Tetris plays now: an N-Gage 2.0 game is started the way a phone
