@@ -9,7 +9,7 @@
   "variantOf": null,
   "dump": "FIFA 08 (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "The N-Gage 2.0 game, not an original N-Gage card. Plays: the language and sound screens, the FIFA and EA Sports logos, the main menu, and a Quick Match (AJ Auxerre against Paris Saint-Germain) with its tips, the pause menu and Quit Match, in landscape with correct 3D, 25 to 28 fps on a fast laptop (Chromium and Firefox).",
+  "statusNote": "The N-Gage 2.0 game, not an original N-Gage card. Plays: the language and sound screens, the FIFA and EA Sports logos, the main menu, and a Quick Match (AJ Auxerre against Paris Saint-Germain) with its tips, the pause menu and Quit Match, in landscape with correct 3D, 25 to 28 fps on a fast laptop (Chromium and Firefox). On a very slow machine it can stop at start (USER-EXEC 3, once in CI's Firefox at a tenth of the usual speed); its CI test starts it up to three times.",
   "notes": [
     "Menus select with 5 and go back with 6; 6 in the main menu is Exit.",
     "The game asks about sound once, with Off marked: press left or right to switch it on before Next.",
@@ -69,6 +69,7 @@
         "wait": 2500
       }
     ],
-    "timeoutMs": 150000
+    "timeoutMs": 150000,
+    "attempts": 3
   }
 }
