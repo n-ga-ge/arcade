@@ -10,7 +10,7 @@
   "status": "ingame",
   "notes": [
     "The phone stays upright: the game is drawn in portrait, 240×320.",
-    "Quick Match and Online need a network connection (N-Gage Arena), which needed Nokia's servers; they are gone. Single-Player plays offline."
+    "Quick Match and Online reach N-Gage Arena, which the page answers, but stop there: they need Reset Generation's own game server, which is gone. Single-Player plays offline."
   ],
   "controls": {
     "source": "The game's own tutorial (arrows move the blocks, tap the centre key to rotate, hold it to drop), and watched in the menus and an Arcade Mode match.",
@@ -60,6 +60,9 @@
     "modes": [
       "arena"
     ],
-    "status": "untested"
+    "status": "untested",
+    "online": "broken",
+    "menu": "Online, Quick Match",
+    "statusNote": "Online logs in and enters its lobby (resgen), then looks for the room CasinoSystem, where Reset Generation's own game server matched players and hosted the battles. Nothing answers as that server, so the game goes back to its menu."
   }
 }

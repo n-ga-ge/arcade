@@ -10,7 +10,8 @@
     "On the title screen the right soft key exits the game; the left soft key starts.",
     "Left alone, the title screen runs a demo race: any key goes back to the title.",
     "The game's Controls screen offers A and B for dive and climb, keys the phone does not have.",
-    "The phone is turned to landscape by the game, 320×240."
+    "The phone is turned to landscape by the game, 320×240.",
+    "Online (N-Gage Arena > Play > Filtered Mode): two players in one multiplayer room of the site each registers a name in the N-Gage form that comes up (any name and password); one sets up a room, the other finds it."
   ],
   "controls": {
     "source": "The game's own Options > Controls screen (it lists only the extra keys), and watched in play: steering, the pause menu, and OK using the collected item.",
@@ -32,7 +33,10 @@
     "modes": [
       "arena"
     ],
-    "status": "untested"
+    "status": "untested",
+    "online": "plays",
+    "menu": "N-Gage Arena > Play > Filtered Mode",
+    "statusNote": "Online between two pages of one room (1 December 2026): one set up a room, the other found it, the race began by itself once the room was full, and it ended with \"You lost! You were destroyed\" on one and \"You won! Last man standing\" on the other."
   },
   "test": {
     "expect": "ingame",

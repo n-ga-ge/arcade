@@ -46,11 +46,12 @@
       "required": ["modes", "status"],
       "description": "The game's multiplayer. null: the game's own menus were seen to have none. Left out: not known.",
       "properties": {
-        "modes": { "type": "array", "items": { "enum": ["bluetooth", "arena", "hotseat"] }, "minItems": 1, "uniqueItems": true, "description": "bluetooth (hosting and joining over Bluetooth), arena (N-Gage Arena, Nokia's online service, which is gone), hotseat (several players on one device)." },
+        "modes": { "type": "array", "items": { "enum": ["bluetooth", "arena", "hotseat"] }, "minItems": 1, "uniqueItems": true, "description": "bluetooth (hosting and joining over Bluetooth), arena (N-Gage Arena, Nokia's online service: gone for the original N-Gage, answered by the player's page for N-Gage 2.0 games; see online), hotseat (several players on one device)." },
         "players": { "type": "integer", "minimum": 2, "maximum": 8, "description": "Most players over Bluetooth. Only where it is known." },
         "menu": { "type": "string", "maxLength": 120, "description": "Where the game's own menu has it." },
         "status": { "enum": ["untested", "broken", "connects", "plays"], "description": "Bluetooth play on this site: untested, broken, connects (two players reach each other), plays." },
-        "statusNote": { "type": "string", "maxLength": 400, "description": "What was seen. Required when status is broken." }
+        "online": { "enum": ["untested", "broken", "connects", "plays"], "description": "Online play (arena) of an N-Gage 2.0 game between the players of one room of this site, the N-Gage 2.0 service answered by their pages: untested, broken, connects (the players meet in a game room), plays. Only with arena among the modes." },
+        "statusNote": { "type": "string", "maxLength": 400, "description": "What was seen. Required when status or online is broken." }
       }
     },
     "enhance": {
