@@ -6,6 +6,9 @@ hour.
 
 ## 1 December 2026
 
+- **13:50** Pro Series Golf starts again by itself when its copy protection
+  refuses its files, instead of crashing. Reset Generation's online battles
+  can start from a battle any player of the room has played alone.
 - **11:18** Reset Generation plays online between the players of a room
   (Quick Match). Its battles start from one the room's first player has
   played alone with at least as many heroes, so play an Arcade Mode battle
