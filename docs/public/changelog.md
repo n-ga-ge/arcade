@@ -6,7 +6,7 @@ hour.
 
 ## 1 December 2026
 
-- **09:10** Pro Series Golf plays online between the players of a room
+- **09:25** Pro Series Golf plays online between the players of a room
   (Game: N-Gage Arena): each course is a lobby of its own.
 - **06:33** Pro Series Golf crashes much less often while loading the first
   hole of a round.
