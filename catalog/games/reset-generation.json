@@ -10,7 +10,7 @@
   "status": "ingame",
   "notes": [
     "The phone stays upright: the game is drawn in portrait, 240×320.",
-    "Quick Match plays online against the others in your room. Each battle starts from one a player of the room has played alone (Arcade Mode or Story Mode) with at least as many heroes as players: play one battle alone first. Without one in the room, the game says that matchmaking failed. Friends' rooms (Create Room) do not work."
+    "Quick Match plays online against the others in your room. Friends' rooms (Create Room) do not work."
   ],
   "controls": {
     "source": "The game's own tutorial (arrows move the blocks, tap the centre key to rotate, hold it to drop), and watched in the menus and an Arcade Mode match.",
@@ -63,6 +63,6 @@
     "status": "untested",
     "online": "plays",
     "menu": "Online, Quick Match",
-    "statusNote": "Quick Match between two pages: both registered, were listed in Players in Match and matched to one table, and the battle ran in step, turn after turn, to a surrender: Wins and Loses on both, then Battle Stats. It starts from a battle a page of the room played alone."
+    "statusNote": "Quick Match between two pages: both registered, were listed in Players in Match and matched to one table, and the battle ran in step, turn after turn, to a surrender: Wins and Loses on both, then Battle Stats. Also between two fresh pages that never played a battle alone."
   }
 }

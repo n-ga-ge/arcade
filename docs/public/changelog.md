@@ -6,6 +6,8 @@ hour.
 
 ## 1 December 2026
 
+- **16:59** Reset Generation plays online even if nobody in the room has
+  played a battle alone: the game prepares its battles itself.
 - **13:49** "Largest whole multiple" chosen as the default should show the
   game sharp from the start on an iPhone too, also when the site is added to
   the Home Screen.
