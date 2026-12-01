@@ -54,6 +54,8 @@
     "modes": [
       "hotseat"
     ],
-    "status": "untested"
+    "status": "untested",
+    "menu": "Arcade Mode > 2 Players",
+    "statusNote": "Two players take turns on one device: Arcade Mode > 2 Players, each picks a player (John and Alison here). The two took the lag shots in turn, \"Alison did not perform a legal lag\", and \"John has cue ball in hand\" broke; the game's stats list Player 1 and Player 2. Whole frames were not played. No Bluetooth game."
   }
 }

@@ -121,6 +121,15 @@ def main():
             played = multiplayer.get("status")
             if played == "broken" and not multiplayer.get("statusNote"):
                 mine.append(f"{slug}.multiplayer: status broken needs a statusNote saying what happens")
+            online = multiplayer.get("online")
+            if online == "broken" and not multiplayer.get("statusNote"):
+                mine.append(f"{slug}.multiplayer: online broken needs a statusNote saying what happens")
+            if online is not None:
+                # online is the N-Gage 2.0 service answered by the page: arena play of an N-Gage 2.0 game.
+                if "arena" not in (multiplayer.get("modes") or []):
+                    mine.append(f"{slug}.multiplayer: online is about arena play, but modes has no arena")
+                if game.get("platform") != "ngage2":
+                    mine.append(f"{slug}.multiplayer: online is for N-Gage 2.0 games; the original N-Gage's Arena is not answered")
             # status and players are about Bluetooth play, so only a game with that mode has them.
             modes = multiplayer.get("modes")
             if isinstance(modes, list) and "bluetooth" not in modes:

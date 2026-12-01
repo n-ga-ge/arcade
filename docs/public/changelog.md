@@ -4,6 +4,28 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 1 December 2026
+
+- **13:40** Pro Series Golf starts again by itself when its copy protection
+  refuses its files, instead of crashing. Reset Generation's online battles
+  can start from a battle any player of the room has played alone.
+- **11:18** Reset Generation plays online between the players of a room
+  (Quick Match). Its battles start from one the room's first player has
+  played alone with at least as many heroes, so play an Arcade Mode battle
+  first.
+- **09:25** Pro Series Golf plays online between the players of a room
+  (Game: N-Gage Arena): each course is a lobby of its own.
+- **06:33** Pro Series Golf crashes much less often while loading the first
+  hole of a round.
+- **05:12** Online play in N-Gage 2.0 games, between the players of a room:
+  Mile High Pinball's Duel, Worms World Party, Snakes Subsonic and System
+  Rush: Evolution. The N-Gage service they need is answered by the players'
+  own pages, so any name and password works and nothing is kept. Block
+  Breaker Deluxe plays over Bluetooth between two players, and starts more
+  reliably. Pro Series Golf no longer crashes at the second shot of a round,
+  and two to four players can take turns in it. Taking turns on one device
+  was also tried in Midnight Pool and the 2009 Worms World Party.
+
 ## 30 November 2026
 
 - **06:29** Café Solitaire 12-Pack starts on a slow computer too.

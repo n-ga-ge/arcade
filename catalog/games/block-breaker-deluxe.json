@@ -9,7 +9,7 @@
   "variantOf": null,
   "dump": "Block Breaker Deluxe (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Plays: the sound question, the title, the main menu, the story screens, the city map and the first level of the Neon Rose bar in landscape, about 20 fps on a fast laptop. The pad, the ball, the timer and the pause menu work. Now and then it ends by itself, cleanly, in its first minute (in CI: Firefox in one run, all three Chromium attempts in another; never in eleven runs here, three of them with the processor loaded). Its CI test starts it up to three times.",
+  "statusNote": "Plays: the sound question, the title, the main menu, the story screens, the city map and the first level of the Neon Rose bar in landscape, about 20 fps on a fast laptop. The pad, the ball, the timer and the pause menu work. Now and then it ends by itself before its title (-1000007, from the DRM layer that opens its level file); the page starts it alone, not beside the N-Gage application, which makes that rarer, and its CI test starts it up to three times.",
   "notes": [
     "The game's key settings name the phone's centre key \"A\": it is OK here.",
     "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (2 left, 8 right)."
@@ -18,8 +18,10 @@
     "modes": [
       "bluetooth"
     ],
-    "menu": "Multiplayer > Quick Match / Versus / Time > Create / Join",
-    "status": "untested"
+    "menu": "Multiplayer > Quick Match > Create / Join",
+    "status": "plays",
+    "players": 2,
+    "statusNote": "Two pages played a Quick Match: one chose Create (\"Waiting for players to join game...\"), the other Join, which found the host by name under \"Players found\". Both then showed the same board, each player's pad at the bottom of their own screen, and the bricks and scores matched on both (Bo 5, Ann 0). In Chromium on both sides and with Firefox joining."
   },
   "controls": {
     "source": "The game's own Key Settings screen (pause menu) and help pages, then watched in play: the arrows and 2/8 move the pad, OK launches the ball, the left soft key pauses.",

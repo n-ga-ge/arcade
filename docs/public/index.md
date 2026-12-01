@@ -33,8 +33,10 @@ Safari.
 Many of the games could be played together, from one N-Gage to another over
 Bluetooth. The site can connect two players' games over the internet instead:
 see [playing with someone else](playing.md#playing-with-someone-else). This
-is new, and a game is only known to work this way once its page says so. What
-needed an online service does not work: N-Gage Arena was shut down long ago.
+is new, and a game is only known to work this way once its page says so.
+Some N-Gage 2.0 games also play online between the players of a room. What
+needed an online service on the original N-Gage does not work: N-Gage Arena
+was shut down long ago.
 
 ## What the labels on the games mean
 

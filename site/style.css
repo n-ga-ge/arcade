@@ -184,7 +184,8 @@ p { margin: 0; }
 .card-variant, .card-by { font-size: 12.5px; line-height: 1.35; color: var(--dim); overflow-wrap: anywhere; }
 .card-variant { font-style: italic; }
 .card-platform { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
-.card .status { margin-top: auto; padding-top: 5px; }
+.card .status, .card-net { margin-top: auto; padding-top: 5px; }
+.card-net:not([hidden]) + .status { margin-top: 0; padding-top: 0; }
 .card-net { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; }
 /* How many rooms are open for the game: the one lit thing on a card. */
 .card-rooms { margin-left: auto; padding: 1px 6px; border-radius: 2px; background: var(--signal); color: #15171c; font: 700 11px/1.5 var(--mono); letter-spacing: .04em; white-space: nowrap; }

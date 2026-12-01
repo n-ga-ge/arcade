@@ -10,7 +10,7 @@
   "status": "ingame",
   "notes": [
     "The phone stays upright: the game is drawn in portrait, 240×320.",
-    "Play Duel and Ranked Game use N-Gage Arena, which needed Nokia's servers; they are gone. Practice Game plays offline."
+    "Play Duel is online (N-Gage Arena): two players in one multiplayer room of the site each registers a name in the N-Gage form that comes up (any name and password), then one sets up a game and the other finds it. Practice Game plays offline; Ranked Game was not tried."
   ],
   "controls": {
     "source": "The game's own Options > Key Configuration (flippers on 1 and 3, power-ups on 5) and power-up message, and watched in play: the right flipper launches the ball, the left soft key opens the pause menu.",
@@ -140,6 +140,9 @@
     "modes": [
       "arena"
     ],
-    "status": "untested"
+    "status": "untested",
+    "menu": "Play > Play Duel",
+    "online": "plays",
+    "statusNote": "Online between two pages of one room (1 December 2026): both registered, one set up a Duel, the other found and joined it, and the same three-minute table ran to YOU WIN on one and YOU LOSE on the other. Each shows the other's score as of that player's last lost ball."
   }
 }

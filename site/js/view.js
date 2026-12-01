@@ -36,11 +36,15 @@ const ciBadge = (ci, tag = 'span') =>
 
 const hidden = (text) => el('span', { class: 'visually-hidden', text });
 
-// "Multiplayer" on a card, for a game two visitors can play over Bluetooth.
-// The mark's colour repeats how far that gets here; a screen reader is told.
+// "Multiplayer" on a card, for a game two visitors can play over Bluetooth
+// or online. The mark's colour repeats how far that gets here; a screen reader
+// is told.
 function multiplayerBadge(multiplayer) {
-  return el('span', { class: `mp mp-${multiplayer.status}` }, glyph('mp-players', 'mp-mark'), el('span', { text: 'Multiplayer' }),
-    hidden(` over ${modeText('bluetooth', multiplayer.players)}, ${multiplayerWords(multiplayer.status)}`));
+  const bluetooth = multiplayer.bluetooth;
+  const status = bluetooth ? multiplayer.status : multiplayer.online;
+  const how = bluetooth ? `over ${modeText('bluetooth', multiplayer.players)}` : 'online';
+  return el('span', { class: `mp mp-${status}` }, glyph('mp-players', 'mp-mark'), el('span', { text: 'Multiplayer' }),
+    hidden(` ${how}, ${multiplayerWords(status)}`));
 }
 
 const byline = (game) => [game.publisher, game.year].filter(Boolean).join(' · ');
@@ -81,12 +85,13 @@ export function card(game, onDetails) {
     game.base && el('p', { class: 'card-variant', text: `Variant of ${game.base.title}` }),
     platformLabel(game) && el('p', { class: 'card-platform', text: platformLabel(game) }),
     by && el('p', { class: 'card-by', text: by }),
-    statusBadge(status),
     // The multiplayer label and, while someone is hosting the game, how many
-    // rooms are open (cardRooms() below).
-    el('p', { class: 'card-net', hidden: !game.multiplayer?.bluetooth },
-      game.multiplayer?.bluetooth && multiplayerBadge(game.multiplayer),
+    // rooms are open (cardRooms() below). Above the status, so the status sits
+    // at the same height on every card in a row.
+    el('p', { class: 'card-net', hidden: !game.multiplayer?.together },
+      game.multiplayer?.together && multiplayerBadge(game.multiplayer),
       el('span', { class: 'card-rooms', hidden: true })),
+    statusBadge(status),
     el('div', { class: 'card-foot' }, ciBadge(game.ciState), more));
   return node;
 }
@@ -125,7 +130,8 @@ export function platformChips(container) {
   }
 }
 
-// The one switch beside them: only games that can be played over Bluetooth.
+// The one switch beside them: only games two visitors can play together here,
+// over Bluetooth or online.
 export function multiplayerChip(container) {
   container.append(el('label', { class: 'chip chip-mp' },
     el('input', { type: 'checkbox', name: 'mp', value: '1' }),
@@ -180,12 +186,13 @@ function fact(list, term, ...definition) {
 }
 
 // The ways to play with others, where the game's own menu has them, and how
-// far Bluetooth play gets on this site.
+// far Bluetooth and online play get on this site.
 function multiplayerFact(multiplayer) {
   return el('div', { class: 'mp-fact' },
-    el('ul', { class: 'plain' }, ...multiplayer.modes.map((mode) => el('li', { text: modeText(mode, multiplayer.players) }))),
+    el('ul', { class: 'plain' }, ...multiplayer.modes.map((mode) => el('li', { text: modeText(mode, multiplayer.players, multiplayer.online) }))),
     multiplayer.menu && el('p', { text: `In the game: ${multiplayer.menu}` }),
     multiplayer.bluetooth && el('p', { text: `Bluetooth play on this site: ${multiplayerWords(multiplayer.status)}.` }),
+    multiplayer.online && el('p', { text: `Online play on this site: ${multiplayerWords(multiplayer.online)}.` }),
     multiplayer.statusNote && el('p', { class: 'note', text: multiplayer.statusNote }));
 }
 
