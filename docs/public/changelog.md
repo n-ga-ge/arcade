@@ -6,7 +6,7 @@ hour.
 
 ## 1 December 2026
 
-- **07:15** Pro Series Golf crashes much less often while loading the first
+- **06:33** Pro Series Golf crashes much less often while loading the first
   hole of a round.
 - **05:12** Online play in N-Gage 2.0 games, between the players of a room:
   Mile High Pinball's Duel, Worms World Party, Snakes Subsonic and System
