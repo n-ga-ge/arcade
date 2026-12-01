@@ -6,6 +6,9 @@ hour.
 
 ## 1 December 2026
 
+- **13:49** "Largest whole multiple" chosen as the default should show the
+  game sharp from the start on an iPhone too, also when the site is added to
+  the Home Screen.
 - **13:40** Pro Series Golf starts again by itself when its copy protection
   refuses its files, instead of crashing. Reset Generation's online battles
   can start from a battle any player of the room has played alone.
