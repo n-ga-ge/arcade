@@ -6,6 +6,10 @@ hour.
 
 ## 1 December 2026
 
+- **11:18** Reset Generation plays online between the players of a room
+  (Quick Match). Its battles start from one the room's first player has
+  played alone with at least as many heroes, so play an Arcade Mode battle
+  first.
 - **09:25** Pro Series Golf plays online between the players of a room
   (Game: N-Gage Arena): each course is a lobby of its own.
 - **06:33** Pro Series Golf crashes much less often while loading the first
