@@ -266,8 +266,8 @@ async function start() {
   if (game) showDetail(game);
   else if (state.game) { state.game = ''; writeAddress(); }
   else if (stale) writeAddress();
-  // Rooms are opened from a game's Bluetooth menu, so a catalogue that knows of
-  // no such game has none to show, and nothing is asked on its behalf.
+  // Rooms are for a game played over Bluetooth or online, so a catalogue that
+  // knows of no such game has none to show, and nothing is asked on its behalf.
   if (catalog.multiplayer) watchRooms(showRooms);
 }
 

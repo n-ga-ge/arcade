@@ -9,7 +9,8 @@
   "notes": [
     "The game's help gives fire and jump to Gaming Keys A and B, which the phone does not have: OK fires (hold for power); no key for jumping was found.",
     "Custom Game, then two human teams in Select Team (OK on each, left soft key to start): the teams take turns on one device.",
-    "The phone is turned to landscape by the game, 320×240."
+    "The phone is turned to landscape by the game, 320×240.",
+    "Online (N-Gage Arena > Play Now): two players in one multiplayer room of the site each registers a name in the N-Gage form that comes up (any name and password) and pick a team; one sets up a game, the other finds it."
   ],
   "controls": {
     "source": "The game's own Customize Options > Game Instructions and Key Layout screens, and watched in a Quick Game: the arrows walk and aim, OK fires, both soft keys open their menus. Jump was tried on 5, 7, 8 and # without result.",
@@ -33,8 +34,9 @@
       "hotseat"
     ],
     "status": "untested",
-    "menu": "Custom Game > Select Team: two or more human teams",
-    "statusNote": "Teams take turns on one device: Custom Game, then in Select Team two teams of the five with a player's face (Dev Boys and Breakfasts here), left soft key to start. Each team walked and fired in its turn and the turn passed both ways (\"Breakfasts : 1 Sec\"). No Bluetooth game; Arena is online play, which is gone."
+    "menu": "Custom Game > Select Team (hot seat); N-Gage Arena > Play Now (online)",
+    "statusNote": "Online between two pages of one room (1 December 2026): one set up a game, the other found it, and the two teams fought on the same field, the turn passing between the pages with the turn clock in step. Hot seat: Custom Game with two human teams in Select Team; the turn passed both ways.",
+    "online": "plays"
   },
   "test": {
     "expect": "ingame",

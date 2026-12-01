@@ -8,7 +8,8 @@
   "status": "ingame",
   "notes": [
     "The game's key list names A and B for looking left and right, keys the phone does not have.",
-    "The phone is turned to landscape by the game, 320×240."
+    "The phone is turned to landscape by the game, 320×240.",
+    "Online (N-Gage Arena > Play Now > Filtered Mode): two players in one multiplayer room of the site each registers a name in the N-Gage form that comes up (any name and password); one sets up a game, the other finds it."
   ],
   "controls": {
     "source": "The game's own key list (pause menu > Preferences > Keys), and watched in play: the left soft key pauses, the right soft key goes back in menus.",
@@ -56,6 +57,9 @@
     "modes": [
       "arena"
     ],
-    "status": "untested"
+    "status": "untested",
+    "online": "plays",
+    "menu": "N-Gage Arena > Play Now > Filtered Mode",
+    "statusNote": "Online between two pages of one room (1 December 2026): one set up a game, the other found and joined it, the host started it, and both raced the same arena for minutes, each screen listing both players."
   }
 }

@@ -159,12 +159,21 @@ Good to know:
   comes up over the game: pick the player who hosts the game, or
   **Cancel**. It works with the keyboard, by touch and with a gamepad. With
   one other player there is nothing to choose.
-- **N-Gage Arena does not work.** It was Nokia's online service, and it has
-  been shut down.
+- **Online play in N-Gage 2.0 games.** Some N-Gage 2.0 games played against
+  other people online, through the N-Gage service. In a room here, they do
+  so between the players of the room: choose the game's online item (N-Gage
+  Arena, Play Duel), and when the N-Gage registration form comes up, register
+  any name and password (nothing is kept, and nothing goes to Nokia). Then one
+  of you sets up a game and the others find it. Each game's page says whether
+  this was tried and what was seen.
+- **N-Gage Arena of the original N-Gage does not work.** It was Nokia's
+  online service, and it has been shut down.
 - **Every game with a Bluetooth game plays.** Each was tried between two
   players, and each game's page says what was seen.
 - While you are in a room, what your game sends to the other players passes
-  through the site on its way to them, together with the name you set.
+  through the site on its way to them, together with the name you set. A
+  game's online play is answered by the page of the room's first player, and
+  passes through the site the same way.
 
 ## Display
 

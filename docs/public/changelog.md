@@ -4,13 +4,19 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 1 December 2026
+
+- **04:11** Online play in N-Gage 2.0 games, between the players of a room:
+  Mile High Pinball's Duel, Worms World Party, Snakes Subsonic and System
+  Rush: Evolution. The N-Gage service they need is answered by the players'
+  own pages, so any name and password works and nothing is kept. Block
+  Breaker Deluxe plays over Bluetooth between two players, and starts more
+  reliably. Pro Series Golf no longer crashes at the second shot of a round,
+  and two to four players can take turns in it. Taking turns on one device
+  was also tried in Midnight Pool and the 2009 Worms World Party.
+
 ## 30 November 2026
 
-- **21:01** Block Breaker Deluxe plays over Bluetooth between two players,
-  and starts more reliably. Pro Series Golf no longer crashes at the second
-  shot of a round, and two to four players can take turns in it. Taking
-  turns on one device was also tried in Midnight Pool and the 2009 Worms
-  World Party.
 - **06:29** Café Solitaire 12-Pack starts on a slow computer too.
 
 ## 29 November 2026

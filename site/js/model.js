@@ -77,9 +77,11 @@ export const ciPasses = (ci) => Boolean(ci) && (typeof ci.passAll === 'boolean' 
 // How a game can be played with others, in the order the page lists the ways.
 // Only Bluetooth is something this site can carry between two visitors.
 const MODES = ['bluetooth', 'arena', 'hotseat'];
-export const modeText = (mode, players) => ({
+// `online` is set for an N-Gage 2.0 game, whose N-Gage Arena the player's
+// page answers; the original N-Gage's Arena is gone.
+export const modeText = (mode, players, online = null) => ({
   bluetooth: players ? `Bluetooth, up to ${players} players` : 'Bluetooth',
-  arena: 'N-Gage Arena: not available, its servers are gone',
+  arena: online ? 'N-Gage Arena, online: between the players of a room on this site' : 'N-Gage Arena: not available, its servers are gone',
   hotseat: 'Several players on one device',
 }[mode]);
 
@@ -99,14 +101,18 @@ function multiplayerOf(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.modes)) return null;
   const modes = MODES.filter((mode) => raw.modes.includes(mode));
   if (!modes.length) return null;
-  return {
+  const out = {
     modes,
     bluetooth: modes.includes('bluetooth'),
     players: Number.isInteger(raw.players) && raw.players >= 2 && raw.players <= 8 ? raw.players : null,
     menu: typeof raw.menu === 'string' ? raw.menu : '',
     status: Object.hasOwn(MULTIPLAYER, raw.status) ? raw.status : 'untested',
+    online: modes.includes('arena') && Object.hasOwn(MULTIPLAYER, raw.online) ? raw.online : null,
     statusNote: typeof raw.statusNote === 'string' ? raw.statusNote : '',
   };
+  // Two visitors can play it together here: over Bluetooth, or online.
+  out.together = out.bluetooth || Boolean(out.online);
+  return out;
 }
 
 // Case and accents do not matter when searching ("pokemon" finds "Pokémon").
@@ -172,7 +178,7 @@ export async function loadCatalog(signal) {
   }
   // Whether the catalogue knows of any game two visitors could play together:
   // without one the page has no multiplayer filter and asks for no rooms.
-  const multiplayer = games.some((game) => game.multiplayer?.bluetooth);
+  const multiplayer = games.some((game) => game.multiplayer?.together);
   // A platform filter only means something with games of more than one.
   const platforms = new Set(games.map((game) => game.platform)).size > 1;
   // The commit's copy on GitHub, which a visitor can open; the forge's own ID
@@ -208,13 +214,13 @@ export function select(games, { q, status, sort, mp, platform = '' }) {
   const words = fold(q).split(/\s+/).filter(Boolean);
   const searched = games.filter((game) => words.every((word) => game.haystack.includes(word)));
   const onPlatform = platform ? searched.filter((game) => game.platform === platform) : searched;
-  const found = mp ? onPlatform.filter((game) => game.multiplayer?.bluetooth) : onPlatform;
+  const found = mp ? onPlatform.filter((game) => game.multiplayer?.together) : onPlatform;
   const counts = Object.fromEntries(STATUSES.map((entry) => [entry.id, 0]));
   for (const game of found) counts[game.status] += 1;
-  const multiplayer = onPlatform.filter((game) => game.multiplayer?.bluetooth && (!status || game.status === status)).length;
+  const multiplayer = onPlatform.filter((game) => game.multiplayer?.together && (!status || game.status === status)).length;
   const platforms = Object.fromEntries(PLATFORMS.map((entry) => [`p-${entry.id}`, 0]));
   for (const game of searched) {
-    if ((!mp || game.multiplayer?.bluetooth) && (!status || game.status === status)) platforms[`p-${game.platform}`] += 1;
+    if ((!mp || game.multiplayer?.together) && (!status || game.status === status)) platforms[`p-${game.platform}`] += 1;
   }
   const shown = (status ? found.filter((game) => game.status === status) : found).sort(ORDERS[isOrder(sort) ? sort : '']);
   return { shown, counts, found: found.length, multiplayer, platforms };
