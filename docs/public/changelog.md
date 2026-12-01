@@ -6,7 +6,7 @@ hour.
 
 ## 1 December 2026
 
-- **11:45** Reset Generation plays online between the players of a room
+- **11:18** Reset Generation plays online between the players of a room
   (Quick Match). Its battles start from one the room's first player has
   played alone with at least as many heroes, so play an Arcade Mode battle
   first.
