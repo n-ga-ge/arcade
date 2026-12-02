@@ -4,11 +4,71 @@
   "platform": "ngage2",
   "publisher": "ZeniMax Europe",
   "year": 2009,
+  "genre": "Racing",
   "uid": "0x2000B4BA",
   "variantOf": null,
   "dump": "Ducati Moto (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "Plays: the logos (N-Gage, Vir2L Studios), the title, the main menu, Freeplay with its choice of rider, bike, location, mode and track, and a Quick Race at Loch Lomond in 3D: the track's introduction, the start lights, three other riders, position, lap, clock and speedometer, falls, and the pause menu; Championship up to its map. The picture is right, in landscape and (Options > Display Mode) in portrait, at 25 to 28 fps on a fast laptop, 15 in Firefox. Opening the N-Gage Arena leader boards crashes the game (see the notes).",
+  "notes": [
+    "The bike accelerates by itself (Amateur mode). Braking switches that off, with a warning sign above the bike, until Up is pressed. Options > Controls has Professional mode, where Up or A accelerates, and the key lists.",
+    "Steering is quick: tap the keys. A held key lays the bike down.",
+    "Do not choose N-Gage (main menu and pause menu): it leaves the game for the N-Gage application's home screen, and nothing there leads back. The player's Restart starts the game again.",
+    "High Scores > N-Gage Arena asks to connect and to register: any name and password will do, and nothing leaves your browser. Its Leader Boards crash the game here. Lap Records, the game's own list, works. The game has no race between players.",
+    "Left alone on its title for a quarter of a minute the game shows a flight over a track; a key ends it and opens the main menu.",
+    "Options > Display Mode turns the game to portrait (240×320) and back. The game's key list for portrait has 4 and 6 to steer, 5 to accelerate and 0 to brake."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "menu": "High Scores > N-Gage Arena > Sign In, then Leader Boards",
+    "status": "untested",
+    "statusNote": "No game between players: N-Gage Arena is only leader boards of lap times. Sign In works. Leader Boards then crashes the game: it submits its lap times, asks for the first row of a board (topn, limit 1), gets the page's empty board and reads a row that is not there (access violation in libc, KERN-EXEC 3)."
+  },
+  "controls": {
+    "source": "The game's own key list for this layout (Options > Controls > Landscape 270: Steer Key 8 and Key 2, Accelerate Gaming Key A, Brake Gaming Key B, Wheelie Key 3) and its Help > Instructions (Up and Down), then watched in a Quick Race: steering on the arrows and on 8 and 2, the brake on B, Up switching the automatic acceleration back on, and the left soft key's pause menu. A, Down and the wheelie were not seen to act.",
+    "actions": {
+      "left": "Steer left; previous choice in menus",
+      "right": "Steer right; next choice in menus",
+      "8": "Steer left",
+      "2": "Steer right",
+      "a": "Accelerate (Professional mode)",
+      "b": "Brake",
+      "up": "Automatic acceleration on; accelerate (Professional mode); up in menus",
+      "down": "Brake, automatic acceleration off; down in menus",
+      "3": "Wheelie (Stunt Mode)",
+      "ok": "Select in menus; start the race",
+      "lsk": "Pause menu (volume, display mode, controls, quit); select in menus",
+      "rsk": "Back in menus; resume from the pause menu; exit on the title and main menu"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 4000,
+        "repeat": 20
+      },
+      {
+        "wait": 8000
+      },
+      {
+        "key": "right",
+        "hold": 150,
+        "wait": 1500
+      },
+      {
+        "key": "left",
+        "hold": 150,
+        "wait": 3000
+      }
+    ],
+    "timeoutMs": 150000
+  }
 }
