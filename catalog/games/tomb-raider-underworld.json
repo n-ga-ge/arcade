@@ -8,18 +8,33 @@
   "uid": "0x2001AD90",
   "variantOf": null,
   "dump": "Tomb Raider Underworld (N-Gage 2.0)",
+  "pack": {
+    "file": "Tomb Raider - Underworld 0.02(9) .n-gage"
+  },
   "status": "ingame",
-  "statusNote": "The N-Gage 2.0 game. Plays: the language and sound menus, the main menu, Play > Adventure, the opening dialogue at Baldr's Tomb and the first room in landscape, Lara running, about 25 fps. The pause menu's N-Gage item opens the N-Gage application and Exit there returns to the game.",
-  "notes": [],
+  "statusNote": "The N-Gage 2.0 game, version 0.2.9 by its About screen. Plays: the language and sound menus, the main menu, Play > Adventure, the opening dialogue at Baldr's Tomb, the first room and the corridor behind it in landscape, Lara running and jumping a gap, 20 to 25 fps. The pause menu's N-Gage item opens the N-Gage application and Exit there returns to the game. N-Gage Arena > Highscores shows its table.",
+  "notes": [
+    "The phone is turned to landscape by the game, 320×240.",
+    "N-Gage Arena on the main menu is score tables only (Login, Highscores, Logout), no game between players. Login takes any name and password. Highscores then lists the scores of the players of your room of this site, your own among them; they are kept only while the pages are open.",
+    "Rotate Left in the pause menu's Device Rotation changed nothing here."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested",
+    "statusNote": "No game between players: Play has Adventure, Puzzle and Time Trial. N-Gage Arena is Login, Highscores and Logout. After a login the game submits its score and asks for the top of the board; Highscores showed the player's own row (2 December 2026). While the page answered every board with an empty table, the game divided by zero there (panic USER-EXEC 3)."
+  },
   "controls": {
-    "source": "The game's Controls pages (pause menu > Controls), and watched in play: OK through the menus, the right soft key skips a dialogue, up runs, the left soft key pauses.",
+    "source": "The game's Controls pages (Help > Controls on the main menu, also in the pause menu), and watched in play: OK through the menus, the right soft key skips a dialogue, up runs, game key A jumps a gap, the left soft key pauses.",
     "actions": {
       "up": "Run forward; up in menus",
       "down": "Step back (double tap: turn around); down in menus",
       "left": "Left: aim, move along a ledge (double tap: somersault)",
       "right": "Right: aim, move along a ledge (double tap: somersault)",
       "ok": "Jump, pick up, fire; select in menus",
-      "lsk": "Pause menu (inventory, options, controls)",
+      "a": "Jump, pick up, fire (as the centre key)",
+      "lsk": "Pause menu (inventory, options, controls); next in a dialogue",
       "rsk": "Skip a dialogue; back in menus",
       "4": "Run forward",
       "6": "Step back",

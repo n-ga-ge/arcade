@@ -1,0 +1,78 @@
+{
+  "slug": "guitar-hero-world-tour",
+  "title": "Guitar Hero World Tour Mobile",
+  "platform": "ngage2",
+  "publisher": "Connect2Media",
+  "year": 2009,
+  "genre": "Music",
+  "uid": "0x200220A4",
+  "variantOf": null,
+  "dump": "Guitar Hero World Tour (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays, with its music. The language choice, the logos, the main menu, Career (avatar, guitar, difficulty, song list) and a song in portrait (240×320), 29 fps: the notes come down three lanes, and a song played to its end (two minutes, by a script that read the screen) gave four stars, a score and an entry in the song list. The song is an MP3 file played by the web build's audio player: it ran at the clock's pace for its two minutes, and the notes reached their rings on the music's onsets, within 20 ms from first to last. Nobody listened: the mixer and the decoded samples were read.",
+  "notes": [
+    "The songs play: each is an MP3 file, played by the web build's audio player. The game reads the song's position for its first two seconds only and then times the notes by its own clock; over a whole song the notes stayed on the music, within 20 ms (the times a script read off the screen, set against the onsets in the song's samples). With the emulator slowed four times they were within 40 ms for the 14 s that script kept the song alive.",
+    "A note is hit as it reaches the ring at the bottom of its lane: 1, 4 or 7 for green, 2, 5 or 8 for red, 3, 6 or 9 for yellow; hold the key for a long note. With no key pressed a song ends after about twelve seconds with \"Failed!\" (ten missed notes).",
+    "N-Gage Arena is rankings only (Login, Rankings, Logout): no play between players. Login takes any new account. Rankings then shows, for the song, difficulty and instrument chosen there (Update Scoreboard), the scores of the players of your room of this site, your own among them; they are kept only while the pages are open.",
+    "\"N-Gage\" on the main menu and in the pause menu is the N-Gage application's home screen, by the game's help; it was not tried.",
+    "The game stays in portrait, 240×320."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested",
+    "statusNote": "No play between players: N-Gage Arena has Login, Rankings and Logout. Rankings (2 December 2026, one page) showed the player's own row for a song, difficulty and instrument, and again after another song and difficulty were chosen. While the page answered with an empty board the game panicked there (USER-EXEC 3). A score after a played song was not looked at again."
+  },
+  "controls": {
+    "source": "The game's own help (Help > Career Basics, Menu Options), then watched: 1, 2 and 3 hit the notes of the green, red and yellow lanes (a script played a whole song with them), OK and the left soft key accept in menus, the right soft key goes back, the left soft key pauses a song. The other note keys, the drums and star power are as the help says, not tried.",
+    "actions": {
+      "1": "Green note",
+      "4": "Green note",
+      "7": "Green note on guitar; kick pedal on drums",
+      "2": "Red note",
+      "5": "Red note",
+      "8": "Red note on guitar; kick pedal on drums",
+      "3": "Yellow note",
+      "6": "Yellow note",
+      "9": "Yellow note on guitar; kick pedal on drums",
+      "0": "Kick pedal on drums",
+      "star": "Release star power",
+      "ok": "Release star power; select in menus",
+      "up": "Up in menus",
+      "down": "Down in menus",
+      "lsk": "Pause menu in a song; OK, Done and Yes in menus",
+      "rsk": "Back and No in menus; Exit on the main menu"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 30000
+      },
+      {
+        "key": "up",
+        "hold": 120,
+        "wait": 2000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 5000,
+        "repeat": 4
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 8000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

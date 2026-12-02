@@ -29,15 +29,15 @@ No other AI models or services were used.
 
 ## Tokens and cost
 
-From 2026-11-16 to 2026-12-02, in 145 conversations with the agents:
+From 2026-11-16 to 2026-12-02, in 155 conversations with the agents:
 
 | Model | Requests | Input tokens | Cache writes | Cache reads | Output tokens | At API prices |
 |---|---:|---:|---:|---:|---:|---:|
-| Claude Fable 5.2 | 16,712 | 34,232 | 55,865,651 | 4,684,843,573 | 17,868,717 | $2,482 |
-| Claude Opus 5.5 | 18,155 | 37,192 | 47,214,690 | 5,419,373,371 | 10,665,472 | $1,633 |
+| Claude Fable 5.2 | 19,054 | 38,978 | 60,714,202 | 5,350,008,917 | 19,319,452 | $2,750 |
+| Claude Opus 5.5 | 18,199 | 37,290 | 47,266,365 | 5,427,029,150 | 10,684,352 | $1,635 |
 | Claude Sonnet 5.5 | 6 | 18 | 32,793 | 303,181 | 4,532 | $0 |
 | Claude Haiku 5.5 | 9 | 18 | 138,663 | 101,187 | 16,589 | $0 |
-| **Total** | 34,882 | 71,460 | 103,251,797 | 10,104,621,312 | 28,555,310 | $4,115 |
+| **Total** | 37,268 | 76,304 | 108,152,023 | 10,777,442,435 | 30,024,925 | $4,386 |
 
 A request is one reply from the model, and an agent makes hundreds of
 them in a task. Each request sends the conversation so far. Most of it

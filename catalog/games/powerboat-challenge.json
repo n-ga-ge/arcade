@@ -1,0 +1,68 @@
+{
+  "slug": "powerboat-challenge",
+  "title": "Powerboat Challenge",
+  "platform": "ngage2",
+  "publisher": "Fishlabs",
+  "year": 2009,
+  "genre": "Racing",
+  "uid": "0x20022096",
+  "variantOf": null,
+  "dump": "Powerboat Challenge (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the sound question, the main menu over its 3D backdrop, Play Game > Progress > Select Character > Select Island (Richmore) > Barrendale, the briefing and a two-lap race against three boats in landscape with correct 3D, about 30 fps (24 to 28 in software rendering and in Firefox); the tutorial too, with sound on. Choosing N-Gage Arena a second time in one session crashes the game after the character is chosen (it reads address 0).",
+  "notes": [
+    "The phone is turned to landscape by the game, 320×240.",
+    "N-Gage Arena on the main menu is highscores for each track and Shadow Racing, a race against another player's uploaded run; it is not a live race. It asks for an N-Gage account (any name and password work) and then shows a track's tables (Top 3, Select Opponent, You). They are empty here: \"You need to upload a highscore in order to play 'Shadow Racing'\". Uploaded runs are not kept by this site, so Shadow Racing has no opponent.",
+    "Choosing N-Gage Arena a second time after going back to the main menu crashes the game once the character is chosen: Menu > Restart game starts it again.",
+    "Switch to N-Gage opens the N-Gage application; Exit there (right soft key) returns to the game."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested",
+    "statusNote": "No game between players. N-Gage Arena shows a track's times (Top 3, Select Opponent, You) for Shadow Racing against an uploaded run. The tables are empty here and the game says a highscore must be uploaded first. With times put in by hand it listed them, lowest first, and Select Opponent said \"Unable to download shadow data\": uploads are not kept. A second visit to the Arena crashes the game."
+  },
+  "controls": {
+    "source": "The game's Help > Controls and Options > Controls screens (Left, Right, Down, Boost: A, Reset boat: B, Switch cam: Right sel.), then watched in a race and in the tutorial: steering, braking, the reset, the camera and the pause menu. The boost was not seen: with three of four bars on the meter A changed nothing.",
+    "actions": {
+      "left": "Steer left",
+      "right": "Steer right",
+      "down": "Brake; down in menus",
+      "up": "Up in menus",
+      "ok": "Select in menus; continue",
+      "a": "Boost",
+      "b": "Reset the boat (puts it back on the course)",
+      "lsk": "Pause menu; select in menus",
+      "rsk": "Switch camera; back in menus"
+    },
+    "notes": [
+      "The boat accelerates by itself. Passing a buoy closely on the side its arrow shows fills the boost meter."
+    ]
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 60000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3500,
+        "repeat": 34
+      },
+      {
+        "key": "left",
+        "hold": 1200,
+        "wait": 1500
+      },
+      {
+        "key": "right",
+        "hold": 1200,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

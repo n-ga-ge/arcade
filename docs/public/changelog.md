@@ -6,6 +6,18 @@ hour.
 
 ## 2 December 2026
 
+- **23:07** Seventeen more N-Gage 2.0 games: Age of Empires III, AMF Bowling
+  Pinbusters!, Café Hold'Em Poker, Café Sudoku, Dance Fabulous, Ducati Moto,
+  Guitar Hero World Tour Mobile, Mega Monsters, Million Dollar Poker,
+  Monopoly Here & Now, Need for Speed Undercover, Powerboat Challenge,
+  Prince of Persia, Real Football 2009, Spore Origins, The Sims 3 and Tiger
+  Woods PGA Tour. Asphalt 4, Pandemonium (2009) and Tomb Raider: Underworld
+  are newer versions, and Asphalt 4 can be raced by two players over
+  Bluetooth. Age of Empires III and AMF Bowling Pinbusters! play online
+  between the players of a room. The score rankings of N-Gage 2.0 games
+  work: they hold the scores of a room's players while their pages are
+  open. Games whose songs are MP3 files have their music, so Dance Fabulous
+  can be danced.
 - **22:35** Every game has a page of its own, with how far it gets, its
   notes and its keys, which search engines can read; "All games, A to Z" at
   the foot of the front page lists them, and a game's Details has a "Game

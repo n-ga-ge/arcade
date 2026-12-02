@@ -1,0 +1,71 @@
+{
+  "slug": "cafe-holdem-poker",
+  "title": "Café Hold'Em Poker",
+  "platform": "ngage2",
+  "publisher": "Digital Chocolate",
+  "year": 2009,
+  "genre": "Card game",
+  "uid": "0x2000B4B8",
+  "variantOf": null,
+  "dump": "Cafe Hold'Em Poker (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the sound question, the title, the main menu and an Instant Play table of six (no limit) in landscape, about 29 fps on a fast laptop. Hands were played with Call, Check and Bet through flop, turn and river; the poker advisor (7), the opponent info (1), the Help Menu and the pause menu open. A Hot Seat Game of two went to its showdown. The table takes about 15 seconds to load behind a \"Loading...\" bar. Career Mode's menu opens (not played). The Café works; its online part cannot connect.",
+  "notes": [
+    "At the table OK makes the chosen action (Bet or Raise, Call or Check, Fold). The phone's game keys work too, as the game's Controls screen has them: A (Z, or the A touch key) makes the action, B (X, or the B touch key) is Move right, which hurries the other players' turns.",
+    "A table takes about 15 seconds to load, behind a \"Loading...\" bar.",
+    "Hot seat: Play Hold 'Em Poker > Hot Seat Game, Add Player and Create New Player for each player (the name is typed on the keypad, the right soft key erases), then Start with 2 players. \"Get ready\" and a name come before each player's turn: hand the keyboard over then, and press OK.",
+    "Go to Café works offline. Its online part (the Counter: inviting friends and visiting their Cafés) asks Digital Chocolate's own server, which is gone: \"Network Error\", and the game goes on without it.",
+    "N-Gage Arena Rankings (main menu) is the player's own card, not a game between players: after the sign-in (any name and password) it shows the Arena nickname, Games played and Total score, both 0 for a new player. What a finished game adds was not tried; nothing is kept after the page is closed.",
+    "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (4 up, 6 down, 8 left)."
+  ],
+  "multiplayer": {
+    "modes": [
+      "hotseat",
+      "arena"
+    ],
+    "status": "untested",
+    "menu": "Play Hold 'Em Poker > Hot Seat Game > Add Player (twice), then Start with 2 players",
+    "statusNote": "Hot seat plays: two players made with Add Player > Create New Player, then Start with 2 players. \"Get ready\" and a name came before each one's turn, each saw their own two cards, and the hand went to its showdown and End Game's list. No Bluetooth game. N-Gage Arena Rankings is the player's own card (Games played, Total score), shown with 0 for a new account."
+  },
+  "controls": {
+    "source": "The game's own Instructions > Game Controls and its Controls screen (pause menu > Controls), then watched at an Instant Play table: OK and game key A chose Call, Check and Bet, 4 moved up to Bet, Up raised the bet, 2 cleared it, # made it All-In, 7 opened the poker advisor, 1 the opponent info, and Right and game key B hurried the others' turns.",
+    "actions": {
+      "up": "Previous action; raise the bet; up in menus",
+      "down": "Next action; lower the bet; down in menus",
+      "right": "Fast forward to the next opponent",
+      "ok": "Make the chosen action; confirm the bet; select in menus; close a message",
+      "a": "Make the chosen action",
+      "b": "Move right: fast forward to the next opponent",
+      "7": "Poker advisor: your chance to win",
+      "1": "Information about your opponents",
+      "hash": "Go all-in when betting",
+      "2": "Clear the raise amount when betting",
+      "4": "Move up",
+      "6": "Move down",
+      "8": "Move left",
+      "lsk": "Pause menu; select; OK, Yes",
+      "rsk": "Help Menu at the table; back, cancel, No; erase a letter"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "ok",
+        "hold": 150,
+        "wait": 4000,
+        "repeat": 24
+      },
+      {
+        "key": "right",
+        "hold": 120,
+        "wait": 3000,
+        "repeat": 4
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "slug": "spore-origins",
+  "title": "Spore Origins",
+  "platform": "ngage2",
+  "publisher": "Electronic Arts",
+  "year": 2009,
+  "genre": "Action",
+  "uid": "0x2001A5AC",
+  "variantOf": null,
+  "dump": "Spore Origins (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game. Plays in landscape, 320×240: the sound question, the EA logo, the main menu, Play > Evolution (the spore's name, Primordial Ooze level 1 with its tutorial texts), where the spore swims and eats and the DNA bar fills, and an Arena Quick Battle. The picture is right, 29 fps in Chromium and Firefox.",
+  "notes": [
+    "The first screen asks for sound: the speaker or the crossed-out speaker, then OK.",
+    "Names and codes are picked letter by letter with left, right and OK; hold OK to go on (\"Hold Centre Button to continue\").",
+    "Do not hold the left soft key in play: a long press is the game's Switch to N-Gage, which opens the N-Gage application, and there is no way back into the game here. The menus have the same item.",
+    "Play > Arena > Quick Battle is a fight between two spores that the game plays by itself; OK changes whose spore the camera follows.",
+    "Arena > My Spores shared spores through EA's own website (Register, Infect), which is gone; Import takes a spore's DNA code.",
+    "Rankings > N-Gage Arena brings up the N-Gage form (any name and password); the rankings are empty here. The game has no online play."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's Help > Controls, and watched in the menus and in Evolution's first level (the arrows, 2, 4 and 6; 8 was not tried).",
+    "actions": {
+      "up": "Move the spore up; up in menus",
+      "down": "Move the spore down; down in menus",
+      "left": "Move the spore left",
+      "right": "Move the spore right",
+      "ok": "Eat the targeted food, special action; select in menus; hold to continue",
+      "a": "The same as OK in play (the game's \"Gaming Key A\")",
+      "5": "The same as OK in play",
+      "4": "Move up",
+      "6": "Move down",
+      "8": "Move left",
+      "2": "Move right",
+      "lsk": "Pause menu in play (a short press); confirm in menus",
+      "rsk": "Back or cancel in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000,
+        "repeat": 6
+      },
+      {
+        "key": "ok",
+        "hold": 1500,
+        "wait": 6000,
+        "repeat": 2
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000,
+        "repeat": 4
+      },
+      {
+        "key": "ok",
+        "hold": 1500,
+        "wait": 6000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000,
+        "repeat": 3
+      },
+      {
+        "key": "right",
+        "hold": 1200,
+        "wait": 500
+      },
+      {
+        "key": "down",
+        "hold": 1200,
+        "wait": 500
+      },
+      {
+        "key": "left",
+        "hold": 1200,
+        "wait": 500
+      },
+      {
+        "key": "up",
+        "hold": 1200,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

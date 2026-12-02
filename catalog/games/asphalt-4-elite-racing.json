@@ -5,73 +5,76 @@
   "publisher": "Gameloft",
   "year": 2009,
   "genre": "Racing",
-  "uid": "0x20017535",
+  "uid": "0x2001092B",
   "variantOf": null,
-  "dump": "Asphalt-4-Elite-Racing_Symbian_EN_Symbian-9_1-9_2-9_3",
+  "dump": "Asphalt 4 - Elite Racing (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Gameloft's own S60 3rd Edition release (a .sisx for Feature Pack 1 phones such as the N95), not the N-Gage 2.0 file. It links to bteng.dll, a Bluetooth library the Nokia 5320 lacks; the player puts a stand-in there that does nothing. Plays: language, the gestures and sound questions, the main menu, and an Instant Play race in Los Angeles with correct 3D, about 29 fps on a fast laptop.",
-  "multiplayer": null,
+  "statusNote": "The N-Gage 2.0 game (2008 on its title screen). Plays: the sound question, the title, the main menu, Career's garage, and an Instant Play race in Los Angeles in landscape with correct 3D, the other cars, the map, nitro, the pause menu and Restart Race, about 30 fps on a fast laptop.",
   "notes": [
-    "Its Bluetooth multiplayer cannot work: the library it uses is only a stand-in here.",
-    "The tips speak of turning the phone and of the camera (its gestures): answer No to the gestures question; the keys steer."
+    "The car stands at the start (and after a full stop) until Up or a nitro key is pressed; from then on it accelerates by itself.",
+    "Bluetooth race: both choose Multiplayer > Quick Race; one chooses Join Game (\"Looking for game...\"), the other Host Game, who confirms the player and starts the race with OK.",
+    "N-Gage Arena has only score rankings (My Score, Top Scores, Submit Score), no online races. After the sign-in (any name and password) they list the scores submitted by the players of your room of this site, kept only while the pages are open. On two pages of a room, one's submitted score showed in the other's Top Scores (2 December 2026).",
+    "Main menu > N-Gage Application was not tried: in other games this item leaves the game for the N-Gage application, with no way back."
   ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth",
+      "arena"
+    ],
+    "menu": "Multiplayer > Quick Race > Host Game / Join Game",
+    "status": "plays",
+    "statusNote": "Two pages raced: one chose Join Game (\"Looking for game...\"), the other Host Game, which found it, asked \"Confirm connection from: ANN\" and started. Both loaded the same Los Angeles race for two; each saw the other's car with its place marker and on the map, and the places (1/2, 2/2) swapped on both screens when one overtook. In Chromium and with Firefox joining. Custom Race was not tried."
+  },
   "controls": {
-    "source": "Watched in play during the bring-up: the first screens, the main menu and an Instant Play race (the car accelerates by itself).",
+    "source": "The game's own help and Options > Controls (Landscape 270, the layout it starts in), then watched in an Instant Play race: the arrows, OK, 2, 8, 6, A, B, # and the left soft key.",
     "actions": {
+      "up": "Accelerate (the car then keeps going); up in menus",
+      "down": "Brake; down in menus",
       "left": "Steer left",
       "right": "Steer right",
-      "up": "Up in menus",
-      "down": "Down in menus",
-      "ok": "Select in menus",
-      "5": "Close a tip (any key does)"
+      "ok": "Nitro boost; select in menus",
+      "a": "Nitro boost",
+      "b": "Drift (hold while turning)",
+      "8": "Steer left",
+      "2": "Steer right",
+      "6": "Brake",
+      "5": "Nitro boost",
+      "7": "Drift left",
+      "9": "Drift left",
+      "1": "Drift right",
+      "3": "Drift right",
+      "hash": "Next camera",
+      "star": "Previous camera",
+      "lsk": "Pause menu; select in menus",
+      "rsk": "Back in menus"
     }
   },
   "test": {
     "expect": "ingame",
     "script": [
       {
-        "wait": 45000
+        "wait": 40000
       },
       {
         "key": "ok",
-        "hold": 200,
-        "wait": 8000
+        "hold": 120,
+        "wait": 5000,
+        "repeat": 12
       },
       {
-        "key": "down",
-        "hold": 200,
-        "wait": 2000
+        "key": "up",
+        "hold": 3000,
+        "wait": 500
       },
       {
-        "key": "ok",
-        "hold": 200,
-        "wait": 8000
-      },
-      {
-        "key": "ok",
-        "hold": 200,
-        "wait": 10000
-      },
-      {
-        "key": "ok",
-        "hold": 200,
-        "wait": 8000
-      },
-      {
-        "key": "ok",
-        "hold": 200,
-        "wait": 20000
-      },
-      {
-        "key": "5",
-        "hold": 200,
-        "wait": 4000,
-        "repeat": 8
+        "key": "right",
+        "hold": 500,
+        "wait": 500
       },
       {
         "key": "left",
-        "hold": 1500,
-        "wait": 500
+        "hold": 500,
+        "wait": 1500
       }
     ],
     "timeoutMs": 180000

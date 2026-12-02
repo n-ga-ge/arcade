@@ -9,14 +9,15 @@
   "variantOf": null,
   "dump": "Pandemonium (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "The N-Gage 2.0 game of 2009, not the original N-Gage card Pandemonium! (2003). Plays: the N-Gage and Eidos logos, the trial note (Try Game), the title, New Game, and World I's first level in landscape with correct 3D, about 21 fps. Its movies are skipped (no video decoder in the web build).",
+  "statusNote": "The N-Gage 2.0 game of 2009 (version 2.8.2 by its About screen), not the original N-Gage card Pandemonium! (2003). Plays: the N-Gage, Eidos and Ideaworks3D logos, the title and the main menu by themselves, New Game, the difficulty list, and World I's first level (Skull Fortress) in landscape with correct 3D, about 23 fps. Its movies are skipped (no video decoder in the web build).",
   "notes": [
-    "The game's help lists A to jump and B to fire: game key A (Z) jumps, as does the centre key (OK); a first try of B (X) fired nothing.",
-    "The keypad is turned for landscape: 8 moves left, 2 right, 4 up, 6 down, as well as the arrows."
+    "The game's help lists A to jump and B to fire: game key A (Z) jumps, as does the centre key (OK); B (X) fired nothing in the first level.",
+    "The keypad is turned for landscape: 8 moves left, 2 right, 4 up, 6 down, as well as the arrows.",
+    "On the main menu the right soft key is labelled Quit."
   ],
   "multiplayer": null,
   "controls": {
-    "source": "The game's own help screen, and watched in play (OK jumps, left and right move, the left soft key pauses).",
+    "source": "The game's Help screen (Keys) and the hints of the first level, then watched in play: left and right move, OK and A jump, 9 is Fargus's tumble attack, # zooms, * changes between Nikki and Fargus, the left soft key pauses.",
     "actions": {
       "left": "Move left",
       "right": "Move right",
@@ -25,13 +26,14 @@
       "ok": "Jump (twice: double jump); select in menus",
       "a": "Jump",
       "lsk": "Pause menu",
+      "rsk": "Back in menus",
       "8": "Move left",
       "2": "Move right",
       "4": "Move up",
       "6": "Move down",
-      "9": "Attack",
+      "9": "Attack (Fargus: tumble)",
       "hash": "Zoom",
-      "star": "Change character"
+      "star": "Change character (Nikki or Fargus)"
     }
   },
   "test": {

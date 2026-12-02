@@ -1,0 +1,69 @@
+{
+  "slug": "monopoly-here-and-now",
+  "title": "Monopoly Here & Now: The World Edition",
+  "platform": "ngage2",
+  "publisher": "Electronic Arts",
+  "year": 2009,
+  "genre": "Board game",
+  "uid": "0x2001092D",
+  "variantOf": null,
+  "dump": "Monopoly Here and Now (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game. Plays in landscape, 320×240: the Hasbro logo, the title, the main menu, and a game against the computer: the dice are rolled and the token moves on the 3D board, a property was bought, and the turn passed to the computer and back. The picture is right, 29 to 30 fps in Chromium and Firefox.",
+  "notes": [
+    "Two to four players on one device: in New Game, change a player from AI to Human (left and right on its name). The game says whose turn it is: \"Pass the device to\" and the player's token.",
+    "A game left through Pause > Main Menu is kept: Continue Game is then first on the main menu, and New Game asks before it erases it.",
+    "N-Gage Arena > Connect brings up the N-Gage form (any name and password); after it the game only has Rankings, which are empty here. It has no online play.",
+    "Switch to N-Gage, on the main and pause menus, opens the N-Gage application, which has no way back into the game here.",
+    "Options > Device Rotation turns the picture: Rotate Left gave portrait, 240×320, with the soft keys at the bottom."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena",
+      "hotseat"
+    ],
+    "menu": "New Game: set a second player to Human, then Start Game (hot seat)",
+    "status": "untested",
+    "statusNote": "Hot seat on one page (2 December 2026): a game of two Human players; the car rolled and ended its turn, \"Pass the device to\" named the football, which rolled, bought Monopoly Rail and ended its turn, and the device passed back. Online: Connect registered a name, and the game then had Rankings (empty) and Disconnect only."
+  },
+  "controls": {
+    "source": "The game's Options > Controls (4, 6, 8, 2 and A) and Help > Controls, and watched in the menus and in a game.",
+    "actions": {
+      "up": "Up in menus",
+      "down": "Down in menus",
+      "left": "Left: the main menu's items, a setting's value",
+      "right": "Right: the main menu's items, a setting's value",
+      "ok": "Select: roll the dice, confirm, close a card or a deed",
+      "a": "The same as OK (the game's \"Centre\")",
+      "4": "Up",
+      "6": "Down",
+      "8": "Left",
+      "2": "Right",
+      "lsk": "Pause menu in a game; Select in menus",
+      "rsk": "Back, or Resume; Quit on the title and the main menu"
+    },
+    "notes": [
+      "The number keys enter a bid in an auction (the game's Help)."
+    ]
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 35000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000,
+        "repeat": 12
+      },
+      {
+        "key": "rsk",
+        "hold": 100,
+        "wait": 3000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

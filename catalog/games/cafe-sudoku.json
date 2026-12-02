@@ -1,0 +1,110 @@
+{
+  "slug": "cafe-sudoku",
+  "title": "Café Sudoku",
+  "platform": "ngage2",
+  "publisher": "Digital Chocolate",
+  "year": 2009,
+  "genre": "Puzzle",
+  "uid": "0x2000B4B7",
+  "variantOf": null,
+  "dump": "Cafe Sudoku (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the sound question, the title, the main menu, the Tutorial and a Very Easy puzzle in landscape, about 29 fps on a fast laptop. The cursor moves, numbers go in, a wrong one turns red with \"You have entered a conflicting number!\", and the pause menu and the Hints menu open. The Café (a Café Toon made and named, the room with its Counter and Awards) works too; its online part cannot connect.",
+  "notes": [
+    "A number key writes that number into the cell under the cursor and 0 clears it. The game's Controls screen also has the phone's game keys: B (X, or the B touch key) steps the number picker at the right and A (Z, or the A touch key) writes its number.",
+    "Play Sudoku begins with a Tutorial; the left soft key (Skip) does each of its steps for you, and it ends in a puzzle of its own.",
+    "Go to Café works offline. Its online part (the Counter: inviting friends and visiting their Cafés) asks Digital Chocolate's own server, which is gone: \"No Connection\", and the game goes on without it.",
+    "N-Gage Arena Rankings (main menu) is the player's own card, not a game between players: after the sign-in (any name and password) it shows the Arena nickname, Games played and Total score, both 0 for a new player. What a finished game adds was not tried; nothing is kept after the page is closed.",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "menu": "N-Gage Arena Rankings (main menu; the player's own card)",
+    "status": "untested",
+    "statusNote": "No game between players. N-Gage Arena Rankings asks the service for the player's play count and score and showed \"Games played: 0, Total score: 0\" for a new account (2 December 2026). It said \"Failed!\" while the page's answer had a field more than the phone's parser takes."
+  },
+  "controls": {
+    "source": "The game's own Instructions (Game Controls, Hints) and its Controls screen (pause menu > Controls: \"Use numpad number: A\", \"Next numpad number: B\"), then watched in the Tutorial and a Very Easy puzzle: the arrows moved the cursor, 5 and 9 wrote themselves, 0 cleared a cell, A wrote the picker's number and B stepped it.",
+    "actions": {
+      "up": "Move the cursor up; up in menus",
+      "down": "Move the cursor down; down in menus",
+      "left": "Move the cursor left",
+      "right": "Move the cursor right",
+      "1": "Write 1 into the cell",
+      "2": "Write 2 into the cell",
+      "3": "Write 3 into the cell",
+      "4": "Write 4 into the cell",
+      "5": "Write 5 into the cell",
+      "6": "Write 6 into the cell",
+      "7": "Write 7 into the cell",
+      "8": "Write 8 into the cell",
+      "9": "Write 9 into the cell",
+      "0": "Clear the cell",
+      "a": "Write the number picker's number into the cell",
+      "b": "Next number in the number picker",
+      "ok": "Select in menus; close a message",
+      "lsk": "Pause menu; select; skip a tutorial step",
+      "rsk": "Hints menu; back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "ok",
+        "hold": 150,
+        "wait": 3000,
+        "repeat": 14
+      },
+      {
+        "key": "lsk",
+        "hold": 150,
+        "wait": 2500,
+        "repeat": 12
+      },
+      {
+        "key": "ok",
+        "hold": 150,
+        "wait": 2000,
+        "repeat": 2
+      },
+      {
+        "key": "up",
+        "hold": 120,
+        "wait": 800
+      },
+      {
+        "key": "right",
+        "hold": 120,
+        "wait": 800,
+        "repeat": 3
+      },
+      {
+        "key": "9",
+        "hold": 120,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 120,
+        "wait": 800
+      },
+      {
+        "key": "left",
+        "hold": 120,
+        "wait": 800
+      },
+      {
+        "key": "5",
+        "hold": 120,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

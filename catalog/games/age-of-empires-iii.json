@@ -1,0 +1,91 @@
+{
+  "slug": "age-of-empires-iii",
+  "title": "Age of Empires III",
+  "platform": "ngage2",
+  "publisher": "Glu Mobile",
+  "year": 2009,
+  "genre": "Real-time strategy",
+  "uid": "0x2001085B",
+  "variantOf": null,
+  "dump": "Age of Empires III (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the title, the menus, a new campaign on Recruit and its first mission (the Siege of Malta, with the tutorial) in landscape, about 19 fps on a fast laptop. The cursor moves over the map and the view follows, game key A selects the Settlers and sends them, they cut wood (100 to over 400, the first objective), and the building menu with its placement outline, the minimap and the Game Menu open. A mission takes about 15 seconds to load. Skirmish lists its maps (not played).",
+  "notes": [
+    "Select is on game key A (Z, or the A touch key) and Clear on game key B (X, or the B touch key): the keys the game's Key Configuration calls \"A\" and \"B\". OK, the centre key, opens the building menu; there A takes a building and B closes the menu.",
+    "To gather: put the cursor on a Settler and press A (A again takes all Settlers on screen), then put it on a tree, whose label is the wood left in it, and press A. On clear ground A sends the selected units there.",
+    "The first mission asks for a control scheme, Normal or Diagonal; Normal was used here (the arrows move the cursor up, down, left and right on the screen). Settings > Controls changes it.",
+    "The right soft key in the main menu asks \"Exit\": Yes ends the game.",
+    "N-Gage Application (main menu and Game Menu) shows the N-Gage application's home screen; its Exit, the right soft key, comes back to the game.",
+    "Play > N-Gage Arena is the game's online play for two. With another player in a room of this site (Menu > Multiplayer), both choose Play Now and Filtered Mode; one chooses Set up Game, the other Find Game and the game listed, and the match starts when the second has joined. The Game Menu then has Surrender and Send Texts. Any name and password are taken at the sign-in, and nothing leaves the browsers.",
+    "Rankings (main menu) asks to connect and shows the scores of the players of your room, your own among them; they are kept only while the pages are open. Use either Rankings or Play > N-Gage Arena in one session: the second sign-in ends the game (Menu > Restart game starts it again).",
+    "The phone is turned to landscape by the game, 320×240."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested",
+    "menu": "Play > N-Gage Arena > Play Now > Filtered Mode > Set up Game / Find Game",
+    "online": "plays",
+    "statusNote": "Two pages of one room (2 December 2026): one set up a game in Filtered Mode, the other found and joined it, and the match on St. Paul's Bay started on both, the loading screen naming the two players. A text typed in Send Texts on one showed on both, and Surrender gave Defeat on that page and Victory on the other. In Chromium and with Firefox joining. Freestyle Mode was not tried."
+  },
+  "controls": {
+    "source": "The game's own Instructions > Controls and Settings > Key Configuration (Build: Center, Select: A, Clear: B, Map: #, Pause: *, Event focus: 7), then watched in the first campaign mission: the arrows, A on Settlers, a tree and clear ground, OK and B on the building menu, # and the left soft key. * and 7 were not watched.",
+    "actions": {
+      "up": "Move the cursor up; up in menus",
+      "down": "Move the cursor down; down in menus",
+      "left": "Move the cursor left; previous building",
+      "right": "Move the cursor right; next building",
+      "ok": "Building menu; select in menus; next text",
+      "a": "Select a unit, building or resource (again: all alike on screen); send the selected units; build",
+      "b": "Clear: close the building menu, cancel a placement",
+      "hash": "Minimap",
+      "star": "Pause and command mode",
+      "7": "Go to the last event, or to the next idle Settler",
+      "lsk": "Game Menu (objectives, save, settings); confirm",
+      "rsk": "Back in menus; Exit in the main menu"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 150,
+        "wait": 3500,
+        "repeat": 44
+      },
+      {
+        "key": "b",
+        "hold": 150,
+        "wait": 2000
+      },
+      {
+        "key": "left",
+        "hold": 120,
+        "wait": 1500
+      },
+      {
+        "key": "a",
+        "hold": 120,
+        "wait": 1500,
+        "repeat": 2
+      },
+      {
+        "key": "up",
+        "hold": 120,
+        "wait": 1500,
+        "repeat": 2
+      },
+      {
+        "key": "a",
+        "hold": 120,
+        "wait": 12000
+      }
+    ],
+    "timeoutMs": 180000
+  }
+}

@@ -12,9 +12,17 @@
   "statusNote": "It plays: the café, the menus, the game chooser and Klondike with its tutorial, in landscape. It used to stop before its first picture on a slow computer (a read of address 0 in solitaire.exe: its screen handler ran before the game had made the object it uses); the emulator now holds the window's first visibility report back until the emulated phone has done the work of the game's setup.",
   "notes": [
     "The game's Controls screen names the centre key \"A\": it is OK here.",
-    "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (4 up, 6 down, 8 left, 2 right)."
+    "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (4 up, 6 down, 8 left, 2 right).",
+    "Arena Rankings (main menu) is the player's own card, not a game between players: after the sign-in (any name and password) it shows the Arena nickname, Games played and Total score, both 0 for a new player. What a finished game adds was not tried; nothing is kept after the page is closed."
   ],
-  "multiplayer": null,
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "menu": "Arena Rankings (main menu; the player's own card)",
+    "status": "untested",
+    "statusNote": "No game between players. Arena Rankings (main menu) showed the player's own card, \"Games played: 0, Total score: 0\", for a new account (2 December 2026)."
+  },
   "controls": {
     "source": "The game's own Controls screen (pause menu > Controls) and tutorial, then watched in Klondike: the arrows move the hand, OK picks up and puts down cards, the left soft key pauses.",
     "actions": {

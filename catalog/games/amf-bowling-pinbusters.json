@@ -1,0 +1,62 @@
+{
+  "slug": "amf-bowling-pinbusters",
+  "title": "AMF Bowling Pinbusters!",
+  "platform": "ngage2",
+  "publisher": "Vir2L Studios",
+  "year": 2009,
+  "genre": "Bowling",
+  "uid": "0x2000B4BB",
+  "variantOf": null,
+  "dump": "AMF Bowling Pinbusters! (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays: the logos (N-Gage, Vir2L Studios, Eclipse Interactive), the title, the main menu, Quick Play with its choice of bowler and lane, and a game at Tall Oaks Lanes in 3D: the direction, power and spin phases, pins falling, faults, a strike, spares and the score column, and the pause menu. The picture is right, in landscape and (Options > Rotate) in portrait, at 25 to 27 fps on a fast laptop.",
+  "notes": [
+    "A throw takes three presses of A (Z), 5 or OK: accept the direction, start the swing (the game takes that press about three seconds after the first), and release while the arm swings. Without a release the bowler steps over the line: a fault (F).",
+    "Multiplayer > Hot Seat is for two players on one device: each picks a bowler (not the same one), then they share a lane and take turns frame by frame.",
+    "Multiplayer > N-Gage Arena asks to connect and to register: any name and password will do, and nothing leaves your browser. Worldwide Game is a game for two players of one room of this site (Menu > Multiplayer): both choose Filtered Mode, one Set up Game and the other Find Game and the game listed; each then chooses a bowler, and the two bowl in turn. Ranked Mode ends with \"Error: No Lobby To Join\". High Scores are empty.",
+    "Do not choose Switch to N-Gage (main menu and pause menu): it leaves the game for the N-Gage application's home screen, and nothing there leads back. The player's Restart starts the game again.",
+    "Options > Rotate turns the game to portrait (240×320) and back."
+  ],
+  "multiplayer": {
+    "modes": [
+      "hotseat",
+      "arena"
+    ],
+    "menu": "Multiplayer > Hot Seat / N-Gage Arena > Worldwide Game > Filtered Mode > Set up Game / Find Game",
+    "status": "untested",
+    "online": "plays",
+    "statusNote": "Hot seat plays: two bowlers on one lane, the turn passed frame by frame. Online plays in Filtered Mode between two pages of a room (2 December 2026): one set up a game, the other joined, each chose a bowler, and the frames went by turns, both score columns the same on both screens. In Chromium and with Firefox joining. Ranked Mode ends with \"Error: No Lobby To Join\"."
+  },
+  "controls": {
+    "source": "The game's own Options > Instructions page (\"Press Key 5/Gaming Key A to continue through phases\", left and right to move and to steer the ball), then watched in Quick Play: left and right in the direction phase, whole throws on A, on 5 and on OK, and the left soft key's pause menu. Steering the rolling ball is from the instructions and was not tried.",
+    "actions": {
+      "left": "Move the bowler left; steer the rolling ball; previous bowler or lane",
+      "right": "Move the bowler right; steer the rolling ball; next bowler or lane",
+      "a": "Accept the direction; start the swing; release the ball; next frame",
+      "5": "As A",
+      "ok": "As A; select in menus",
+      "up": "Up in menus",
+      "down": "Down in menus",
+      "lsk": "Pause menu (sound, music, volume, rotate, quit); select in menus",
+      "rsk": "Back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1100,
+        "repeat": 60
+      },
+      {
+        "wait": 2000
+      }
+    ],
+    "timeoutMs": 150000
+  }
+}

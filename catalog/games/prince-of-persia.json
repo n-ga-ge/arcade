@@ -1,0 +1,81 @@
+{
+  "slug": "prince-of-persia",
+  "title": "Prince of Persia",
+  "platform": "ngage2",
+  "publisher": "Gameloft",
+  "year": 2009,
+  "genre": "Platformer",
+  "uid": "0x2001AADA",
+  "variantOf": null,
+  "dump": "Prince of Persia (N-Gage 2.0)",
+  "status": "ingame",
+  "statusNote": "Plays in landscape: the sound question, the title, its demo, the main menu, Help, New Game on Spoiled Prince, Chapter 1's fly-through and dialogue, then the Prince running, jumping and blocking in correct 3D, and the pause menu. About 13 fps, which is the game's own pace (the processor idles two thirds of the time). N-Gage Arena shows its rankings.",
+  "notes": [
+    "Questions (sound, quit, \"Are you sure?\") are answered with the soft keys: left is yes (✓, top left), right is no (✗, bottom left).",
+    "On the main menu the right soft key asks to quit, and the left soft key then quits.",
+    "Main menu > N-Gage Arena has only score rankings, no online play. After the sign-in (any name and password) it lists the scores of the players of your room of this site, kept only while the pages are open; the lines \"Player 0\" are the game's own for places nobody has. Submit Score adds yours, and Back asks to log out.",
+    "Main menu > N-Gage Application was not tried: in other games this item leaves the game for the N-Gage application, with no way back.",
+    "The keypad is turned for landscape: 8 is left, 2 right, 4 up, 6 down."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "menu": "Main menu > N-Gage Arena (score rankings only)",
+    "status": "untested",
+    "statusNote": "N-Gage Arena has only score rankings, no online play. After the sign-in it showed Rankings with the player's own row and Submit Score, and Back asked to log out and returned to the main menu (2 December 2026). While the page answered with an empty board the game stayed on \"Connecting... Please wait...\", and Back there crashed it."
+  },
+  "controls": {
+    "source": "The game's own Help > Controls (14 pages), then watched in Chapter 1: the arrows ran and jumped, B blocked, the left soft key paused. The jumps on 7 and 1, Elika's keys and the flying levels are from the help alone.",
+    "actions": {
+      "left": "Run left; roll when crouching",
+      "right": "Run right; roll when crouching",
+      "up": "Jump; walk on certain walls; catch an enemy; with Elika: fly",
+      "down": "Crouch or climb down",
+      "ok": "Attack; use an object; hold to skip a scene; select in menus",
+      "a": "Attack; use an object",
+      "b": "Block; with Elika: magic aim mode; fireballs in flying levels",
+      "8": "Run left",
+      "2": "Run right",
+      "4": "Jump",
+      "6": "Crouch or climb down",
+      "7": "Jump up near a wall; jump forward",
+      "1": "Jump forward",
+      "5": "Attack; use an object",
+      "0": "Block",
+      "lsk": "Pause menu; yes to a question; skip a dialogue",
+      "rsk": "Back in menus; no to a question"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 20000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 6000,
+        "repeat": 5
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 5000,
+        "repeat": 12
+      },
+      {
+        "key": "right",
+        "hold": 1500,
+        "wait": 800
+      },
+      {
+        "key": "up",
+        "hold": 300,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 180000
+  }
+}
