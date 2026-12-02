@@ -12,8 +12,19 @@
   "statusNote": "The N-Gage 2.0 game (2008 on its title screen). Plays: the sound question, the title, the main menu, Career's garage, and an Instant Play race in Los Angeles in landscape with correct 3D, the other cars, the map, nitro, the pause menu and Restart Race, about 30 fps on a fast laptop.",
   "notes": [
     "The car stands at the start (and after a full stop) until Up or a nitro key is pressed; from then on it accelerates by itself.",
+    "Bluetooth race: both choose Multiplayer > Quick Race; one chooses Join Game (\"Looking for game...\"), the other Host Game, who confirms the player and starts the race with OK.",
+    "N-Gage Arena has only score rankings (My Score, Top Scores, Submit Score), no online races. Do not open Top Scores: the game crashes there.",
     "Main menu > N-Gage Application leaves the game for the N-Gage application: do not choose it."
   ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth",
+      "arena"
+    ],
+    "menu": "Multiplayer > Quick Race > Host Game / Join Game",
+    "status": "plays",
+    "statusNote": "Two pages raced: one chose Join Game (\"Looking for game...\"), the other Host Game, which found it, asked \"Confirm connection from: ANN\" and started. Both loaded the same Los Angeles race for two; each saw the other's car with its place marker and on the map, and the places (1/2, 2/2) swapped on both screens when one overtook. In Chromium and with Firefox joining. Custom Race was not tried."
+  },
   "controls": {
     "source": "The game's own help and Options > Controls (Landscape 270, the layout it starts in), then watched in an Instant Play race: the arrows, OK, 2, 8, 6, A, B, # and the left soft key.",
     "actions": {
