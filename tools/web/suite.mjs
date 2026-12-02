@@ -425,8 +425,10 @@ const TESTS = {
     await waitRunning(page);
 
     // Layout: the picture and both control clusters are on screen, nothing
-    // overlaps the picture, and the page does not scroll.
-    const layout = await page.evaluate(() => {
+    // overlaps the picture, and the page does not scroll. Measured as the
+    // page is (an N-Gage game) and again with the N-Gage 2.0 phone's game
+    // keys A and B shown (body.phone), which add a row on the right.
+    const measureLayout = () => page.evaluate(() => {
       const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
       const vw = window.innerWidth, vh = window.innerHeight;
       const inside = (r) => r.w > 0 && r.h > 0 && r.x >= -1 && r.y >= -1 && r.r <= vw + 1 && r.b <= vh + 1;
@@ -437,7 +439,8 @@ const TESTS = {
       const picture = { w: 176 * scale, h: 208 * scale };
       picture.x = stage.x + (stage.w - picture.w) / 2; picture.y = stage.y + (stage.h - picture.h) / 2;
       picture.r = picture.x + picture.w; picture.b = picture.y + picture.h;
-      const controls = [...document.querySelectorAll('.pad .key, #dpad')].map(box);
+      // Controls the page does not show (the game keys of the other platform) do not count.
+      const controls = [...document.querySelectorAll('.pad .key, #dpad')].filter((el) => getComputedStyle(el).display !== 'none' && el.offsetParent !== null).map(box);
       return {
         viewport: `${vw}x${vh}`,
         picture: `${Math.round(picture.w)}x${Math.round(picture.h)}`,
@@ -449,7 +452,12 @@ const TESTS = {
         touchClass: document.body.classList.contains('touch'),
       };
     });
+    const layout = await measureLayout();
     await page.screenshot({ path: path.join(outDir, `${name}-${device}-layout.png`) });
+    const wasPhone = await page.evaluate(() => { const was = document.body.classList.contains('phone'); document.body.classList.add('phone'); return was; });
+    const phoneLayout = await measureLayout();
+    await page.screenshot({ path: path.join(outDir, `${name}-${device}-layout-phone.png`) });
+    await page.evaluate((was) => document.body.classList.toggle('phone', was), wasPhone);
 
     // Drive the game with the on-screen controls through pointer events, the
     // same events a finger produces.
@@ -488,8 +496,10 @@ const TESTS = {
     await page.screenshot({ path: path.join(outDir, `${name}-${device}-gameplay.png`) });
     await context.close();
 
-    const layoutOk = layout.controlsVisible && layout.controlsClearOfPicture && !layout.scrolls && layout.touchClass && layout.smallestControl >= 40 && layout.scale >= 1;
-    return { pass: layoutOk && perf.fps >= 15 && realTap !== 'lost', ...layout, realTap, fpsTurning: perf.fps, heapMB: perf.heapMB, errors: log.length };
+    const fits = (l) => l.controlsVisible && l.controlsClearOfPicture && !l.scrolls && l.touchClass && l.smallestControl >= 40 && l.scale >= 1;
+    const phone = { controlsVisible: phoneLayout.controlsVisible, controlsClearOfPicture: phoneLayout.controlsClearOfPicture,
+      smallestControl: phoneLayout.smallestControl, scrolls: phoneLayout.scrolls, scale: phoneLayout.scale };
+    return { pass: fits(layout) && fits(phoneLayout) && perf.fps >= 15 && realTap !== 'lost', ...layout, phone, realTap, fpsTurning: perf.fps, heapMB: perf.heapMB, errors: log.length };
   },
 
   async controls(browser, name) {
