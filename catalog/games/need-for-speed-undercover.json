@@ -4,11 +4,87 @@
   "platform": "ngage2",
   "publisher": "Electronic Arts",
   "year": 2009,
+  "genre": "Racing",
   "uid": "0x2001A5AA",
   "variantOf": null,
   "dump": "Need for Speed Undercover (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game. Plays in landscape, 320×240: the language and sound questions, the title, the tutorial race and a Quick Race (Downtown Sprint) in 3D with traffic, the speedometer and the map; steering, boost, brake, drift and the pause menu work. The picture is right, 28 to 29 fps in Chromium, 24 in Firefox.",
+  "notes": [
+    "The car accelerates by itself: steer, brake, boost and drift.",
+    "At the start the game asks for the language, for sound and whether to play the tutorial: OK or the left soft key says yes, the right soft key no.",
+    "The right soft key on the main menu asks \"Are you sure you want to exit?\"; OK or the left soft key there ends the game, the right soft key goes back.",
+    "The game's Help gives the keypad of an upright phone (4 and 6 steer, 2 boosts); in landscape, as here, it is 8 and 2, 4 and 6 (Options > Game Controls, and the tutorial's own text).",
+    "Rankings on the main menu bring up the N-Gage form (any name and password); the rankings are empty here. After the form the game asks whether to exit: the right soft key says no. It has no online play.",
+    "Switch to N-Gage, on the main and pause menus, opens the N-Gage application, which has no way back into the game here."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's Options > Game Controls and its tutorial, and watched in the tutorial and a Quick Race (steering, boost, brake, drift, pause).",
+    "actions": {
+      "left": "Steer left",
+      "right": "Steer right",
+      "up": "Boost (nitro); up in menus",
+      "down": "Brake; down in menus",
+      "ok": "Speedbreaker on a straight, drift in a bend; select in menus",
+      "a": "Speedbreaker on a straight, drift in a bend",
+      "8": "Steer left",
+      "2": "Steer right",
+      "4": "Boost (nitro)",
+      "6": "Brake",
+      "lsk": "Pause menu in a race; confirm (the tick) in menus",
+      "rsk": "Back, or No (the cross); on the main menu: exit, after a question"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000,
+        "repeat": 10
+      },
+      {
+        "key": "down",
+        "hold": 2500,
+        "wait": 2000
+      },
+      {
+        "key": "left",
+        "hold": 800,
+        "wait": 600
+      },
+      {
+        "key": "right",
+        "hold": 800,
+        "wait": 2000
+      },
+      {
+        "key": "left",
+        "hold": 800,
+        "wait": 600
+      },
+      {
+        "key": "right",
+        "hold": 800,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 3000,
+        "repeat": 4
+      }
+    ],
+    "timeoutMs": 150000
+  }
 }
