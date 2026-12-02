@@ -9,7 +9,7 @@
   "variantOf": null,
   "dump": "Powerboat Challenge (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Plays: the sound question, the main menu over its 3D backdrop, Play Game > Progress > Select Character > Select Island (Richmore) > Barrendale, the briefing and a two-lap race against three boats in landscape with correct 3D, 29 to 31 fps (24 to 26 in software rendering and in Firefox); the tutorial too, with sound on. Choosing N-Gage Arena a second time in one session crashes the game after the character is chosen (it reads address 0).",
+  "statusNote": "Plays: the sound question, the main menu over its 3D backdrop, Play Game > Progress > Select Character > Select Island (Richmore) > Barrendale, the briefing and a two-lap race against three boats in landscape with correct 3D, about 30 fps (24 to 28 in software rendering and in Firefox); the tutorial too, with sound on. Choosing N-Gage Arena a second time in one session crashes the game after the character is chosen (it reads address 0).",
   "notes": [
     "The phone is turned to landscape by the game, 320×240.",
     "N-Gage Arena on the main menu is highscores for each track and Shadow Racing, a race against another player's uploaded run; it is not a live race. It asks for an N-Gage account (any name and password work) and then shows empty tables: no scores are kept here, so Shadow Racing has no opponent.",
@@ -50,7 +50,7 @@
         "key": "ok",
         "hold": 120,
         "wait": 3500,
-        "repeat": 26
+        "repeat": 34
       },
       {
         "key": "left",
