@@ -12,7 +12,7 @@
   "statusNote": "Plays in landscape: the N-Gage and Gameloft logos, the title (2007 on it), the main menu, How to Play, Options, and Exhibition and Heads-up tables: the announcer's introductions, the deal, the tutorial, calling, betting, the flop and the pause menu, about 30 fps on a fast laptop. Heads-up is a table against one computer player.",
   "notes": [
     "The players' introductions before a table take minutes: the right soft key (Skip) ends them, and skips the other players' turns.",
-    "N-Gage Arena > Online Game does not work here yet: after the sign-in it ends with \"A network error has occured\". View Rankings and Submit Your Score were not tried.",
+    "N-Gage Arena > Online Game does not work here: two players of a room of this site can set a table up and join it, but after Start Game both stay on \"Waiting...\" until the game says \"Connection lost\". The table needs the game's own dealer server, which nothing provides. View Rankings and Submit Your Score were not tried.",
     "Main menu > Switch to N-Gage (also in the pause menu) leaves the game for the N-Gage application, with no way back: do not choose it.",
     "The phone is turned to landscape by the game, 320×240: the left soft key is at the top left (✓), the right soft key at the bottom left."
   ],
@@ -23,7 +23,7 @@
     "menu": "Main menu > N-Gage Arena > Online Game",
     "status": "untested",
     "online": "broken",
-    "statusNote": "Online Game: after the N-Gage sign-in and \"Choose your character\" the game stops at \"Logging in to game service\" with \"A network error has occured\". Its log-in datagram goes to snap.mdp.arena.n-gage.com (UDP 9090), a game server the page's service does not answer. Heads-up is a table against the computer, not a second player."
+    "statusNote": "Online Game (2 December 2026, two pages of a room): both log in, one sets up \"My Game\", the other joins, and Start Game takes both to \"Waiting...\", then \"Connection lost\". The game sends its table messages to a game server of its own behind the room (SNAP operation 17); nothing answers them, and passing them to the other player changed nothing. Heads-up is a table against the computer."
   },
   "controls": {
     "source": "The game's own Options > Control Settings and the tutorial at the first hand, then watched at an Exhibition table: Left called, Right and OK bet, A showed the cards, B the stacks, the soft keys.",
