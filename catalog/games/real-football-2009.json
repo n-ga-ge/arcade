@@ -20,7 +20,8 @@
       "arena"
     ],
     "menu": "Main menu > N-Gage Arena (score rankings only)",
-    "status": "untested"
+    "status": "untested",
+    "statusNote": "N-Gage Arena has only score rankings, no online play. After the sign-in the game asks the ranking service twice (getMatchID, the top of \"highscores\") and panics (USER-EXEC 3) a moment after the page's answer, an empty board."
   },
   "controls": {
     "source": "The game's own Help, then watched in an Exhibition match: the arrows moved the player, OK kicked off and passed, the left soft key skipped the introduction and paused. A and B are from the help; what they did in play was not told apart.",

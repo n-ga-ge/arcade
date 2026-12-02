@@ -22,7 +22,8 @@
       "arena"
     ],
     "menu": "Main menu > N-Gage Arena (score rankings only)",
-    "status": "untested"
+    "status": "untested",
+    "statusNote": "N-Gage Arena has only score rankings, no online play. After the sign-in the game asks the ranking service twice (getMatchID, the top of \"highscores\"), then stays on \"Connecting... Please wait...\"; Back there crashes it (a read of address 0x24)."
   },
   "controls": {
     "source": "The game's own Help > Controls (14 pages), then watched in Chapter 1: the arrows ran and jumped, B blocked, the left soft key paused. The jumps on 7 and 1, Elika's keys and the flying levels are from the help alone.",
