@@ -194,6 +194,15 @@ def main():
             errors.append(f"{slug}: multiplayer differs from that of {base}, the game it is a variant of")
         if isinstance(other, dict) and game.get("platform", "ngage") != other.get("platform", "ngage"):
             errors.append(f"{slug}: platform differs from that of {base}, the game it is a variant of")
+    # Each game has a page on the site, named by its title and, for N-Gage 2.0,
+    # its platform (tools/site/steps/50-games.py). Two pages with one title
+    # are one page to a search engine, and the site build stops on them.
+    titled = {}
+    for slug, game in sorted(games.items()):
+        key = (str(game.get("title", "")).casefold(), game.get("platform", "ngage"))
+        if key in titled:
+            errors.append(f"{slug}: has the title of {titled[key]}, on the same platform: their pages on the site would have one title")
+        titled.setdefault(key, slug)
     # Enhancement profiles: each against its schema, and each entry's engine must have one.
     profiles_folder = os.path.join(ROOT, "catalog", "enhance")
     profile_names = sorted(name[:-5] for name in os.listdir(profiles_folder) if name.endswith(".json")) if os.path.isdir(profiles_folder) else []

@@ -314,6 +314,7 @@ export function detail(body, game, onOpen, rooms) {
       facts,
       el('div', { class: 'detail-actions' },
         el('a', { class: 'button primary', href: game.playUrl, text: status.id === 'broken' ? 'Try it anyway' : 'Play' }),
+        el('a', { class: 'button', href: game.pageUrl, text: 'Game page' }),
         el('form', { method: 'dialog' }, el('button', { class: 'button', text: 'Close' })))));
   detailRooms(body, game, rooms);
 }

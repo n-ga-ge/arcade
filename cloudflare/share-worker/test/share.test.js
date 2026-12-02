@@ -21,6 +21,7 @@ const CATALOG = {
     { slug: 'ashen', title: 'Ashen & Co "2"', publisher: 'Nokia', year: 2004, genre: 'First-person shooter', status: 'ingame',
       statusNote: 'Chapter 1 plays.', ci: { pass: true, shot: 'shots/ashen.png' } },
     { slug: 'quiet', title: 'Quiet', status: 'menu', statusNote: 'x '.repeat(200) },
+    { slug: 'untried', title: 'Untried', status: 'untested' },
   ],
 };
 
@@ -63,7 +64,8 @@ describe('a link to one game', () => {
       'N-Gage · 2004 · First-person shooter · Nokia. Playable in the browser: Chapter 1 plays.');
     expect(contentOf(html, 'name="description"')).toBe(contentOf(html, 'property="og:description"'));
     expect(contentOf(html, 'property="og:url"')).toBe('https://n-ga.ge/play/?g=ashen');
-    expect(tag(html, 'rel="canonical"')).toContain('href="https://n-ga.ge/play/?g=ashen"');
+    // A search engine is sent to the game's own page.
+    expect(tag(html, 'rel="canonical"')).toContain('href="https://n-ga.ge/games/ashen/"');
     expect(contentOf(html, 'property="og:image"')).toBe('https://n-ga.ge/catalog/shots/ashen.png');
     expect(contentOf(html, 'property="og:image:width"')).toBe('176');
     expect(contentOf(html, 'property="og:image:height"')).toBe('208');
@@ -86,7 +88,19 @@ describe('a link to one game', () => {
     const html = await (await handle(new Request('https://dev.n-ga.ge/play/?g=ashen&x=1'), origin)).text();
     expect(contentOf(html, 'property="og:url"')).toBe('https://dev.n-ga.ge/play/?g=ashen');
     expect(contentOf(html, 'property="og:image"')).toBe('https://dev.n-ga.ge/catalog/shots/ashen.png');
-    expect(tag(html, 'rel="canonical"')).toContain('href="https://n-ga.ge/play/?g=ashen"');
+    expect(tag(html, 'rel="canonical"')).toContain('href="https://n-ga.ge/games/ashen/"');
+  });
+
+  it('keeps the player link as the address of a game that has no page of its own', async () => {
+    const { origin } = site();
+    const html = await (await handle(new Request('https://n-ga.ge/play/?g=untried'), origin)).text();
+    expect(contentOf(html, 'property="og:title"')).toBe('Untried · n-ga.ge');
+    expect(tag(html, 'rel="canonical"')).toContain('href="https://n-ga.ge/play/?g=untried"');
+  });
+
+  it('names the platform of an N-Gage 2.0 game', () => {
+    expect(describeGame({ slug: 'one-2', title: 'ONE', platform: 'ngage2', year: 2008, status: 'ingame' }, 'https://n-ga.ge').description)
+      .toBe('N-Gage 2.0 · 2008. Playable in the browser.');
   });
 
   it('keeps the site picture for a game without a screenshot, and cuts a long note', async () => {

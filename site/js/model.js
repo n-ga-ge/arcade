@@ -150,6 +150,8 @@ function normalise(raw, version) {
     game.shot = CATALOG_URL + ci.shot.replace(/^\/+/, '') + (version ? `?v=${encodeURIComponent(version)}` : '');
   }
   game.playUrl = `/play/?g=${encodeURIComponent(game.slug)}`;
+  // The game's own page, which tools/site/steps/50-games.py writes: notes, keys, multiplayer.
+  game.pageUrl = `/games/${encodeURIComponent(game.slug)}/`;
   game.haystack = fold([game.title, game.publisher, game.genre, game.year || '', game.slug.replace(/-/g, ' '), game.platform === 'ngage2' ? 'N-Gage 2.0' : ''].join(' '));
   return game;
 }

@@ -6,7 +6,10 @@
 // link to a game). It passes every request to the Pages site, and only for
 // /play/?g=<known slug> rewrites, in the page Pages answered, the share tags that
 // tools/site/steps/70-head.py put there: title, description, address and
-// picture (the game's CI screenshot). README.md has the rest.
+// picture (the game's CI screenshot). It also names the game's own page,
+// /games/<slug>/, as the canonical address: that page is the one a search
+// engine should list for the game, and the player says nothing about it.
+// README.md has the rest.
 //
 // Nothing else changes: the response keeps every header Pages gave it (the
 // cross-origin isolation, the Content-Security-Policy, the caching), the page
@@ -30,6 +33,9 @@ const SITE_NAME = 'n-ga.ge';
 // The screenshots CI takes are the N-Gage's screen, 176x208.
 const SHOT = { width: 176, height: 208 };
 const DESCRIPTION_LIMIT = 220;
+// The games' own pages (tools/site/steps/50-games.py). A game nobody has
+// tried has none.
+const GAME_PAGES = '/games/';
 
 function clip(text, limit) {
   const flat = String(text).replace(/\s+/g, ' ').trim();
@@ -41,14 +47,18 @@ function clip(text, limit) {
 export function describe(game, origin) {
   const facts = [game.year, game.genre, game.publisher].filter(Boolean).join(' · ');
   const status = STATUS[game.status] || STATUS.untested;
-  const lead = `${facts ? `N-Gage · ${facts}` : 'N-Gage game'}. ${status}`;
+  const platform = game.platform === 'ngage2' ? 'N-Gage 2.0' : 'N-Gage';
+  const lead = `${facts ? `${platform} · ${facts}` : `${platform} game`}. ${status}`;
   const note = game.statusNote ? `: ${game.statusNote}` : '.';
   const shot = game.ci && typeof game.ci.shot === 'string' && /^shots\/[a-z0-9-]+\.png$/.test(game.ci.shot) ? game.ci.shot : null;
   const url = `${origin}${PAGE}?${PARAMETER}=${game.slug}`;
+  const hasPage = Object.hasOwn(STATUS, game.status) && game.status !== 'untested';
   return {
     title: `${game.title} · ${SITE_NAME}`,
     description: clip(lead + note, DESCRIPTION_LIMIT),
     url,
+    // The address a search engine should keep for this link, as a path of the site.
+    canonical: hasPage ? `${GAME_PAGES}${game.slug}/` : `${PAGE}?${PARAMETER}=${game.slug}`,
     image: shot ? { url: `${origin}/catalog/${shot}`, ...SHOT, alt: `${game.title} running on n-ga.ge` } : null,
   };
 }
@@ -71,10 +81,9 @@ export function rewrite(page, share) {
       element(element) {
         const href = element.getAttribute('href');
         if (!href) return;
+        // The page names the live site whichever host was asked: keep that.
         try {
-          const target = new URL(href);
-          const shared = new URL(share.url);
-          element.setAttribute('href', escapeAmpersands(`${target.origin}${shared.pathname}${shared.search}`));
+          element.setAttribute('href', escapeAmpersands(`${new URL(href).origin}${share.canonical}`));
         } catch { /* leave it */ }
       },
     });
