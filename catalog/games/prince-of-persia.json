@@ -4,11 +4,77 @@
   "platform": "ngage2",
   "publisher": "Gameloft",
   "year": 2009,
+  "genre": "Platformer",
   "uid": "0x2001AADA",
   "variantOf": null,
   "dump": "Prince of Persia (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "Plays in landscape: the sound question, the title, its demo, the main menu, Help, New Game on Spoiled Prince, Chapter 1's fly-through and dialogue, then the Prince running, jumping and blocking in correct 3D, and the pause menu. About 13 fps, which is the game's own pace (the processor idles two thirds of the time). N-Gage Arena (rankings) stays on \"Connecting...\", and Back there crashes the game.",
+  "notes": [
+    "Questions (sound, quit, \"Are you sure?\") are answered with the soft keys: left is yes (✓, top left), right is no (✗, bottom left).",
+    "On the main menu the right soft key asks to quit, and the left soft key then quits.",
+    "Do not open Main menu > N-Gage Arena: it only has score rankings, waits on \"Connecting... Please wait...\" for ever, and Back from there crashes the game.",
+    "Main menu > N-Gage Application leaves the game for the N-Gage application: do not choose it.",
+    "The keypad is turned for landscape: 8 is left, 2 right, 4 up, 6 down."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "menu": "Main menu > N-Gage Arena (score rankings only)",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's own Help > Controls (14 pages), then watched in Chapter 1: the arrows ran and jumped, B blocked, the left soft key paused. The jumps on 7 and 1, Elika's keys and the flying levels are from the help alone.",
+    "actions": {
+      "left": "Run left; roll when crouching",
+      "right": "Run right; roll when crouching",
+      "up": "Jump; walk on certain walls; catch an enemy; with Elika: fly",
+      "down": "Crouch or climb down",
+      "ok": "Attack; use an object; hold to skip a scene; select in menus",
+      "a": "Attack; use an object",
+      "b": "Block; with Elika: magic aim mode; fireballs in flying levels",
+      "8": "Run left",
+      "2": "Run right",
+      "4": "Jump",
+      "6": "Crouch or climb down",
+      "7": "Jump up near a wall; jump forward",
+      "1": "Jump forward",
+      "5": "Attack; use an object",
+      "0": "Block",
+      "lsk": "Pause menu; yes to a question; skip a dialogue",
+      "rsk": "Back in menus; no to a question"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 20000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 6000,
+        "repeat": 5
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 5000,
+        "repeat": 12
+      },
+      {
+        "key": "right",
+        "hold": 1500,
+        "wait": 800
+      },
+      {
+        "key": "up",
+        "hold": 300,
+        "wait": 1500
+      }
+    ],
+    "timeoutMs": 180000
+  }
 }
