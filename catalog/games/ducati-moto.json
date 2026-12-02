@@ -9,7 +9,7 @@
   "variantOf": null,
   "dump": "Ducati Moto (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Plays: the logos (N-Gage, Vir2L Studios), the title, the main menu, Freeplay with its choice of rider, bike, location, mode and track, and a Quick Race at Loch Lomond in 3D: the track's introduction, the start lights, three other riders, position, lap, clock and speedometer, falls, and the pause menu; Championship up to its map. The picture is right, in landscape and (Options > Display Mode) in portrait, at 25 to 28 fps on a fast laptop, 15 in Firefox. Opening the N-Gage Arena leader boards crashes the game (see the notes).",
+  "statusNote": "Plays: the logos (N-Gage, Vir2L Studios), the title, the main menu, Freeplay with its choice of rider, bike, location, mode and track, and a Quick Race at Loch Lomond in 3D: the track's introduction, the start lights, three other riders, position, lap, clock and speedometer, falls, and the pause menu; Championship up to its map. The picture is right, in landscape and (Options > Display Mode) in portrait, at 22 to 28 fps on a fast laptop; the race keeps one processor core busy all the time there. Opening the N-Gage Arena leader boards crashes the game (see the notes).",
   "notes": [
     "The bike accelerates by itself (Amateur mode). Braking switches that off, with a warning sign above the bike, until Up is pressed. Options > Controls has Professional mode, where Up or A accelerates, and the key lists.",
     "Steering is quick: tap the keys. A held key lays the bike down.",
