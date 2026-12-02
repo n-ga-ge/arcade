@@ -4,6 +4,13 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 2 December 2026
+
+- **07:10** N-Gage 2.0 games have the phone's game keys A and B (Z and X, Y
+  and the right stick's press on a gamepad, and two keys on a touch screen):
+  Bounce Boing Voyage jumps and changes form on them, and Brothers in Arms
+  fires on A.
+
 ## 1 December 2026
 
 - **16:59** Reset Generation plays online even if nobody in the room has

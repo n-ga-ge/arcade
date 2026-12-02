@@ -9,24 +9,41 @@
   "variantOf": null,
   "dump": "Bounce Boing Voyage (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Plays: the attract intro, the main menu, the story, the loading screen and the first level on the beanstalk in landscape with correct 3D, 18 to 27 fps on a fast laptop, its cut scenes and hints included. The level takes about half a minute to load. The game's default jump key (\"A\") is none of the phone keys the player sends; bound to 5 in its Keys menu, jumping works.",
+  "statusNote": "Plays: the attract intro, the main menu, the story, the loading screen and the first level on the beanstalk in landscape with correct 3D, 18 to 27 fps on a fast laptop, its cut scenes and hints included. The level takes about half a minute to load. Jump and Change form are on the phone's game keys A and B (Z and X, or the A and B touch keys).",
   "notes": [
-    "Jump starts on a key (\"A\") the player cannot press: bind it to 5 in Pause (left soft key) > Options > Keys, select Jump, press 5, then Save & Exit. Do the same for Change form (\"B\"), for instance with 0.",
+    "Jump is on game key A (Z, Space, or the A touch key) and Change form on game key B (X, or the B touch key): the keys the game's Keys menu calls \"A\" and \"B\".",
     "The phone is turned to landscape by the game, 320×240."
   ],
   "multiplayer": null,
   "controls": {
-    "source": "The game's own Keys screen (Options > Keys) and hints, then watched in play: the arrows roll the ball, OK skips intros and hints, the left soft key pauses. Jump on 5 and Change form on 0 only after rebinding them there.",
+    "source": "The game's own Keys screen (Options > Keys) and hints, then watched in play: the arrows roll the ball, game key A jumps, game key B changes form, OK skips intros and hints, the left soft key pauses.",
     "actions": {
       "up": "Roll forward; up in menus",
       "down": "Roll back; down in menus",
       "left": "Roll left",
       "right": "Roll right",
+      "a": "Jump",
+      "b": "Change form",
       "ok": "Select in menus; skip intros, cut scenes and hints",
-      "5": "Jump, once bound to it in Options > Keys",
-      "0": "Change form, once bound to it in Options > Keys",
       "lsk": "Pause menu; select",
       "rsk": "Back in menus"
+    },
+    "keyboard": {
+      "a": [
+        "KeyZ",
+        "Space"
+      ]
+    },
+    "gamepad": {
+      "a": [
+        "b0"
+      ],
+      "b": [
+        "b2"
+      ],
+      "ok": [
+        "b3"
+      ]
     }
   },
   "test": {

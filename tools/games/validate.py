@@ -164,6 +164,14 @@ def main():
             for i, step in enumerate(test.get("script", [])):
                 if isinstance(step, dict) and "key" not in step and "wait" not in step:
                     mine.append(f"{slug}.test.script[{i}]: a step needs a key or a wait")
+        # The game keys A and B are the N-Gage 2.0 phone's (KEYS in the fork's shell/eka2l1-client.js).
+        if game.get("platform") != "ngage2":
+            used = [f"controls.{table}.{key}" for table in ("actions", "keyboard", "gamepad")
+                    for key in (controls.get(table) or {}) if key in ("a", "b")]
+            used += [f"test.script[{i}]" for i, step in enumerate((test or {}).get("script", []))
+                     if isinstance(step, dict) and step.get("key") in ("a", "b")]
+            for name in used:
+                mine.append(f"{slug}.{name}: the game keys A and B are on the N-Gage 2.0 phone only")
         errors += mine
     all_slugs = {name[:-5] for name in os.listdir(folder) if name.endswith(".json")}
     for slug, game in games.items():

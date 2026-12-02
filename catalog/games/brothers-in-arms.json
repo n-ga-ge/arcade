@@ -9,9 +9,9 @@
   "variantOf": null,
   "dump": "Brothers in Arms (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Plays: the sound question, the title, the menus, the briefing and Normandy's first mission (Tough Welcome) in landscape with correct 3D, 10 to 20 fps on a fast laptop. The mission takes one and a half minutes to load. Fire and Use start on a key (\"A\") the player cannot press, so the parachute's ropes cannot be cut until they are rebound to 5 in the pause menu's Controls; then landing, walking, firing and the dialogue work.",
+  "statusNote": "Plays: the sound question, the title, the menus, the briefing and Normandy's first mission (Tough Welcome) in landscape with correct 3D, 10 to 20 fps on a fast laptop. The mission takes one and a half minutes to load. Fire and Use are on the phone's game key A (Z): it cuts the parachute's ropes, and landing, walking, firing and the dialogue work.",
   "notes": [
-    "Fire and Use start on a key (\"A\") the player cannot press: in the mission, open the pause menu (left soft key) > Controls, bind Fire and Use to 5 and Switch weapon to 0, and give Strafe and Move tank keys too (4, 6, 7, 9), or the game asks before leaving the page.",
+    "Fire and Use are on game key A (Z, or the A touch key), the key the game's Controls screen calls \"A\". Strafe and Move tank have no keys at first: give them some in the pause menu (left soft key) > Controls, for instance 4, 6, 7 and 9.",
     "The mission takes about one and a half minutes to load.",
     "N-Gage Arena (online) cannot connect: Nokia's servers are gone.",
     "The phone is turned to landscape by the game, 320×240."
@@ -23,14 +23,14 @@
     "status": "untested"
   },
   "controls": {
-    "source": "The game's own Help (Instructions) and its Controls screen in the pause menu, where Fire, Use and Switch weapon were rebound to 5 and 0; then watched in the first mission: cutting the ropes, walking, firing, the dialogue.",
+    "source": "The game's own Help (Instructions) and its Controls screen in the pause menu; then watched in the first mission: game key A cuts the ropes and fires, then walking and the dialogue.",
     "actions": {
       "up": "Move forward; up in menus",
       "down": "Move back; down in menus",
       "left": "Turn left",
       "right": "Turn right",
+      "a": "Fire; use",
       "ok": "Hold: throw a grenade; next line of dialogue; select in menus",
-      "5": "Fire and use, once bound to it in Controls",
       "0": "Switch weapon, once bound to it in Controls",
       "4": "Strafe left, once bound to it in Controls",
       "6": "Strafe right, once bound to it in Controls",

@@ -7,7 +7,7 @@
   "required": ["slug", "title", "uid", "dump", "status"],
   "$defs": {
     "level": { "enum": ["broken", "boots", "menu", "ingame"] },
-    "key": { "enum": ["up", "down", "left", "right", "ok", "lsk", "rsk", "1", "2", "3", "4", "5", "6", "7", "8", "9", "star", "0", "hash", "clear"] },
+    "key": { "enum": ["up", "down", "left", "right", "ok", "lsk", "rsk", "1", "2", "3", "4", "5", "6", "7", "8", "9", "star", "0", "hash", "clear", "a", "b"], "description": "An N-Gage key; a and b are the N-Gage 2.0 phone's game keys A and B (scan codes 0xE4 and 0xE5), for \"platform\": \"ngage2\" entries only." },
     "keyMap": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/key" },

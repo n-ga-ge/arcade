@@ -22,7 +22,9 @@ let a page play sound before that.
 
 The N-Gage has a direction pad that also presses in (OK), two soft keys under
 the screen, a phone keypad and a Clear key. Most games use 5 and 7 as their
-main action keys.
+main action keys. N-Gage 2.0 games run on a Nokia 5320 phone, which also has
+the game keys A and B: a game turned to landscape usually acts on them, and
+its own key settings call them "A" and "B".
 
 Many games have a layout of their own, and the player tells you what each key
 does in that game: open **Menu → Guide**. The tables below are the standard
@@ -40,6 +42,8 @@ layout, used when a game has none.
 | ✱ | - (minus), or \* on the numeric keypad |
 | # | =, or / on the numeric keypad |
 | Clear | Backspace |
+| Game key A (N-Gage 2.0) | Z |
+| Game key B (N-Gage 2.0) | X |
 
 ### Gamepad
 
@@ -56,6 +60,8 @@ A gamepad is picked up when you press a button on it.
 | Right soft key | RB or Back |
 | ✱ | LT |
 | # | RT |
+| Game key A (N-Gage 2.0) | Y, instead of 7 |
+| Game key B (N-Gage 2.0) | Right stick press |
 
 Button names are the Xbox ones; on other pads it is the button in the same
 position.
@@ -64,7 +70,8 @@ position.
 
 On a phone or tablet the N-Gage's keys are drawn around the screen: the
 direction pad and the left soft key on the left, the keypad and the right soft
-key on the right.
+key on the right, and for an N-Gage 2.0 game the game keys A and B above the
+keypad.
 
 ### Changing the keys
 
