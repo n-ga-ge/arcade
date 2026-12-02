@@ -289,6 +289,45 @@ p { margin: 0; }
   .detail-shot .noshot { font-size: 12px; }
 }
 
+/* A game's own page (/games/<slug>/) and the list of them (/games/), which
+   tools/site/steps/50-games.py writes. The top of a game's page is the detail
+   view's two columns, on the page instead of in a dialog. */
+.crumbs { margin-bottom: 14px; font: 12px/1.4 var(--mono); letter-spacing: .04em; color: var(--dim); }
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 0; padding: 0; list-style: none; }
+.crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--edge); }
+.crumbs li { overflow-wrap: anywhere; }
+.game-card { display: grid; gap: 16px; padding: 18px 16px; border: 1px solid var(--edge); border-top: 3px solid var(--signal); background: var(--card); }
+.game-intro { max-width: 70ch; }
+.game > .game-intro { margin-top: 8px; }
+.game-part { max-width: 80ch; margin-top: 28px; display: grid; gap: 8px; }
+.game-part h2 { margin: 0; font-size: 17px; line-height: 1.3; }
+.game-part ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.game-count { margin-left: 4px; font: 600 12px var(--mono); color: var(--dim); }
+.game-more { margin-top: 28px; font-size: 14px; }
+.keys-box { overflow-x: auto; }
+.keys { border-collapse: collapse; font-size: 14px; }
+.keys th, .keys td { padding: 5px 18px 5px 0; border-top: 1px solid var(--edge); text-align: left; vertical-align: top; }
+.keys thead th { border-top: 0; font: 600 11px/1.9 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.keys tbody th { font-weight: 600; white-space: nowrap; }
+.keys td:last-child { padding-right: 0; }
+kbd { display: inline-block; min-width: 1.7em; padding: 0 5px; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 3px; background: var(--field); font: 12px/1.6 var(--mono); text-align: center; white-space: nowrap; }
+.game-part .game-list { padding: 0; list-style: none; gap: 0; }
+.game-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--edge); }
+.game-list a { font-weight: 600; }
+.game-by { flex: 1; min-width: 12ch; font-size: 13px; color: var(--dim); }
+.game-list .status { margin-left: auto; font-size: 12px; }
+.keys-standard { font-size: 13px; color: var(--dim); }
+/* The screenshot beside the text at its own size, and at twice that once the
+   page is wide enough to leave the text a readable column. */
+@media (min-width: 712px) {
+  .game-card { grid-template-columns: 176px minmax(0, 1fr); gap: 22px; padding: 22px; }
+}
+@media (min-width: 932px) {
+  .game-card { grid-template-columns: 352px minmax(0, 1fr); }
+  .game-card .screen { max-width: 352px; }
+  .game-card .noshot { font-size: 12px; }
+}
+
 /* Footer */
 .colophon { border-top: 1px solid var(--edge); padding-block: 20px 28px; font-size: 13px; color: var(--dim); }
 .colophon .wrap { display: grid; gap: 6px; }

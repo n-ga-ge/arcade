@@ -102,6 +102,9 @@ jobs:
       - name: Check the catalogue
         run: python3 -I tools/games/validate.py
 
+      - name: Check the games' pages
+        run: python3 -I tools/site/steps/50-games.py --self-test
+
       - name: Plan the later jobs
         id: plan
         env:
@@ -386,11 +389,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # The whole history: the sitemap dates each page by the last commit
+      # that changed what it is made from (tools/site/steps/70-head.py), and
+      # from a shallow checkout it would have no dates.
       - name: Check out
         uses: https://data.forgejo.org/actions/checkout@v7
         with:
           token: ${{ secrets.FORGE_TOKEN || forge.token }}
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Node
         run: tools/ci/setup-toolchain.sh --only node

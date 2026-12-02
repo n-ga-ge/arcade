@@ -29,6 +29,14 @@
 // must keep the player's headers, and on a host with the share Worker
 // (cloudflare/share-worker/) preview that game.
 //
+// What a search engine finds must hold together: /robots.txt names the
+// sitemap, every address in /sitemap.xml is a page of the live site that
+// answers, may be listed, names itself as its canonical address and has a
+// title no other page has, every game the front page lists has its page
+// (/games/<slug>/, tools/site/steps/50-games.py) in the sitemap, the
+// structured data parses, and only the live site may be listed at all (the
+// dev site and the pages.dev addresses answer "noindex").
+//
 // The relay (/net/, docs/deployment.md) is checked without a browser: its
 // health address must answer, and two connections must meet in a room made
 // for the purpose and pass a frame each way. The room is not public, so it
@@ -159,7 +167,8 @@ async function checkShareTags(catalog) {
   const named = new Set();
   // The dev server has no 404 page and does not apply _headers.
   const local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(new URL(base).hostname);
-  for (const address of ['/', '/play/', '/docs/', '/docs/playing/', ...(local ? [] : ['/no-such-page-sitecheck'])]) {
+  const gamePage = catalog.games.find((entry) => entry.status && entry.status !== 'untested');
+  for (const address of ['/', '/play/', '/docs/', '/docs/playing/', '/games/', ...(gamePage ? [`/games/${gamePage.slug}/`] : []), ...(local ? [] : ['/no-such-page-sitecheck'])]) {
     const html = await (await fetch(base + address)).text();
     for (const rel of ['icon', 'apple-touch-icon', 'manifest']) {
       const link = html.match(new RegExp(`<link rel="${rel}" href="([^"]+)"`));
@@ -202,6 +211,89 @@ async function checkShareTags(catalog) {
   } else {
     notes.push(`a link to one game previews as the site ("${title}"): ${new URL(base).hostname} has no share Worker in front of it`);
   }
+}
+
+// --- 1c. what a search engine finds ------------------------------------------------
+
+const LIVE = 'https://n-ga.ge';   // the address every page names as its own (tools/site/steps/70-head.py)
+
+const structuredData = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+
+async function checkSearch(catalog) {
+  const before = problems.length;
+  const host = new URL(base).hostname;
+  const local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(host);
+
+  const robots = await fetch(`${base}/robots.txt`).then((response) => (response.ok ? response.text() : ''));
+  if (!robots.split('\n').includes(`Sitemap: ${LIVE}/sitemap.xml`)) fail('/robots.txt does not name the sitemap');
+  // A search engine draws the front page, so it must be let at what the page loads.
+  const closed = ['/catalog/', '/s/', '/play/', '/games/', '/docs/'].filter((folder) => robots.split('\n').some((line) => /^Disallow:/i.test(line) && line.split(':')[1].trim() && folder.startsWith(line.split(':')[1].trim())));
+  if (closed.length) fail(`/robots.txt keeps search engines out of ${closed.join(', ')}`);
+
+  const response = await fetch(`${base}/sitemap.xml`);
+  const xml = response.ok ? await response.text() : '';
+  if (!response.ok) fail(`/sitemap.xml answers ${response.status}`);
+  else if (!/xml/.test(response.headers.get('content-type') || '')) fail(`/sitemap.xml is served as "${response.headers.get('content-type')}"`);
+  const listed = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)].map((m) => ({ loc: decode(m[1]), lastmod: m[2] || null }));
+  if (listed.length !== (xml.match(/<url>/g) || []).length) fail('/sitemap.xml has entries this check cannot read');
+  const locs = new Set(listed.map((entry) => entry.loc));
+  if (!locs.has(`${LIVE}/`)) fail('/sitemap.xml does not list the front page');
+  const shown = catalog.games.filter((game) => game.status && game.status !== 'untested');
+  const unlisted = shown.filter((game) => !locs.has(`${LIVE}/games/${game.slug}/`)).map((game) => game.slug);
+  if (unlisted.length) fail(`/sitemap.xml lacks the page of ${unlisted.length} games: ${unlisted.slice(0, 5).join(', ')}${unlisted.length > 5 ? ', …' : ''}`);
+  const dated = listed.filter((entry) => entry.lastmod);
+  const wrong = dated.filter((entry) => !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(entry.lastmod) || !(Date.parse(entry.lastmod) <= Date.now() + 60000));
+  if (wrong.length) fail(`/sitemap.xml dates ${wrong.length} pages wrongly, ${wrong[0].loc} with "${wrong[0].lastmod}"`);
+  // The dates come from the repository's history, which the deploy job must have.
+  if (!dated.length && !local) fail('/sitemap.xml has no dates: the site was built from a shallow checkout (tools/site/steps/70-head.py)');
+
+  // Every listed page, as a search engine fetches it.
+  const titles = new Map();
+  const pages = new Map();
+  const queue = listed.filter((entry) => entry.loc.startsWith(`${LIVE}/`) || (fail(`/sitemap.xml lists ${entry.loc}, which is not on ${LIVE}`), false));
+  const next = async () => {
+    for (let entry = queue.shift(); entry; entry = queue.shift()) {
+      const address = entry.loc.slice(LIVE.length);
+      const answer = await fetch(base + address, { redirect: 'manual' });
+      const html = await answer.text();
+      pages.set(address, html);
+      if (answer.status !== 200 || !/text\/html/.test(answer.headers.get('content-type') || '')) { fail(`${address} is in the sitemap and answers ${answer.status} (${answer.headers.get('content-type')})`); continue; }
+      const canonical = decode((html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1] || '');
+      if (canonical !== entry.loc) fail(`${address} is in the sitemap and names ${canonical || 'no address'} as its canonical one`);
+      if (/noindex/.test(metaContent(html, 'name="robots"') || '')) fail(`${address} is in the sitemap and asks not to be listed`);
+      if (!metaContent(html, 'name="description"')) fail(`${address} has no description`);
+      const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+      if (!title) fail(`${address} has no title`);
+      else if (titles.has(title)) fail(`${address} and ${titles.get(title)} have the same title, "${decode(title)}"`);
+      else titles.set(title, address);
+      const tag = answer.headers.get('x-robots-tag') || '';
+      if (host === 'n-ga.ge' && /noindex/.test(tag)) fail(`${address} answers "X-Robots-Tag: ${tag}" on the live site`);
+      if (!local && host !== 'n-ga.ge' && !/noindex/.test(tag)) fail(`${address} may be listed by search engines on ${host}: only the live site should be (cloudflare/pages/_headers)`);
+      try { structuredData(html); } catch (error) { fail(`${address} has structured data that does not parse: ${error.message}`); }
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, next));
+
+  const site = pages.has('/') ? structuredData(pages.get('/')).find((data) => data['@type'] === 'WebSite') : null;
+  if (!site || site.url !== `${LIVE}/`) fail('the front page does not say what the site is called (schema.org WebSite)');
+  if (!/<a [^>]*href="\/games\/"/.test(pages.get('/') || '')) fail('the front page has no plain link to /games/, the list a search engine follows to every game');
+  const game = shown.find((entry) => entry.ci && entry.ci.shot) || shown[0];
+  if (game && pages.has(`/games/${game.slug}/`)) {
+    const html = pages.get(`/games/${game.slug}/`);
+    const about = structuredData(html).flatMap((data) => data['@graph'] || [data]).find((data) => data['@type'] === 'VideoGame');
+    if (!about || about.name !== game.title) fail(`/games/${game.slug}/ does not describe the game in its structured data`);
+    if (!html.includes(`href="/play/?g=${game.slug}"`)) fail(`/games/${game.slug}/ has no link that starts the game`);
+    if (!(pages.get('/games/') || '').includes(`href="/games/${game.slug}/"`)) fail(`/games/ does not link /games/${game.slug}/`);
+    // A link to the player is the same page for every game: the share Worker
+    // tells a search engine to keep the game's own page instead.
+    const player = await (await fetch(`${base}/play/?g=${game.slug}`)).text();
+    const canonical = decode((player.match(/<link rel="canonical" href="([^"]*)"/) || [])[1] || '');
+    if (canonical !== `${LIVE}/games/${game.slug}/`) {
+      if (host === 'n-ga.ge') fail(`/play/?g=${game.slug} names ${canonical} as its canonical address, not the game's page: is the share Worker deployed?`);
+      else notes.push(`a link to one game names ${canonical} as its canonical address: ${host} has no share Worker in front of it`);
+    }
+  }
+  if (problems.length === before) ok(`search engines: ${listed.length} pages in the sitemap (${dated.length} dated), each answers, may be listed and names itself; ${shown.length} games have their page`);
 }
 
 // --- 2. the multiplayer relay -----------------------------------------------------
@@ -471,6 +563,7 @@ console.log(`checking ${base} with ${mode}`);
 const catalog = await (await fetch(`${base}/catalog/index.json`)).json();
 await checkPages(catalog);
 await checkShareTags(catalog);
+await checkSearch(catalog);
 await checkRelay();
 const browser = await launch();
 const listed = await checkFrontPage(browser, catalog);
