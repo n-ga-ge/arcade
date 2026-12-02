@@ -44,6 +44,12 @@ PRICES = {
     "claude-fable-5-1": (10.00, 50.00, 0.25, 12.50, 20.00),
     "claude-opus-5-5": (4.00, 20.00, 0.20, 5.00, 8.00),
     "claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50, 4.00),
+    "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125, 0.20),
+}
+# A model with two rate cards: a request whose prompt (input, cache reads and
+# cache writes) is longer than the limit is priced at the second card.
+LONG_PROMPT = {
+    "claude-haiku-5-5": (100_000, (0.50, 2.50, 0.05, 0.625, 1.00)),
 }
 FAST = 2.0   # fast mode costs twice the standard price
 KINDS = ("input", "output", "cache_read", "cache_write_5m", "cache_write_1h")
@@ -89,10 +95,15 @@ def collect(projects_dir, projects):
                     else:
                         parts["cache_write_5m"] = u.get("cache_creation_input_tokens") or 0
                         parts["cache_write_1h"] = 0
+                    prompt = sum(n for kind, n in parts.items() if kind != "output")
+                    long = model in LONG_PROMPT and prompt > LONG_PROMPT[model][0]
+                    count["long_requests"] += long
                     for kind, n in parts.items():
                         count[kind] += n
                         if fast:
                             count["fast_" + kind] += n
+                        if long:
+                            count["long_" + kind] += n
                     sessions.add(entry.get("sessionId"))
                     if entry.get("timestamp"):
                         stamps.append(entry["timestamp"])
@@ -101,10 +112,12 @@ def collect(projects_dir, projects):
 
 def cost(model, count):
     rates = PRICES[model]
+    long_rates = LONG_PROMPT[model][1] if model in LONG_PROMPT else rates
     total = 0.0
-    for kind, rate in zip(KINDS, rates):
-        standard = count[kind] - count["fast_" + kind]
-        total += (standard + FAST * count["fast_" + kind]) * rate / 1e6
+    for kind, rate, long_rate in zip(KINDS, rates, long_rates):
+        fast, long = count["fast_" + kind], count["long_" + kind]
+        standard = count[kind] - fast - long
+        total += ((standard + FAST * fast) * rate + long * long_rate) / 1e6
     return total
 
 

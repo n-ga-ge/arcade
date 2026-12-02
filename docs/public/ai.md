@@ -16,22 +16,28 @@ AI while you play: the emulator runs the game, and nothing is sent anywhere.
 All the work was done with [Claude Code](https://claude.com/claude-code),
 Anthropic's coding agent, with these models:
 
-- **Claude Fable 5.2** did most of it, including the agents that worked
-  in parallel on separate games and parts of the site.
-- **Claude Opus 5.5** did a smaller share of the later work.
+- **Claude Fable 5.2** did most of the work until 26 November 2026,
+  including the agents that worked in parallel on separate games and parts
+  of the site.
+- **Claude Opus 5.5** worked beside it from the start and has done all of
+  the work since 27 November 2026, among it the online play of N-Gage 2.0
+  games and the games added since.
+- **Claude Sonnet 5.5** and **Claude Haiku 5.5** answered a handful of
+  small requests.
 
 No other AI models or services were used.
 
 ## Tokens and cost
 
-From 2026-11-16 to 2026-11-27, in 128 conversations with the agents:
+From 2026-11-16 to 2026-12-02, in 145 conversations with the agents:
 
 | Model | Requests | Input tokens | Cache writes | Cache reads | Output tokens | At API prices |
 |---|---:|---:|---:|---:|---:|---:|
 | Claude Fable 5.2 | 16,712 | 34,232 | 55,865,651 | 4,684,843,573 | 17,868,717 | $2,482 |
-| Claude Opus 5.5 | 11,252 | 22,960 | 35,298,039 | 2,928,142,761 | 6,811,555 | $965 |
+| Claude Opus 5.5 | 18,155 | 37,192 | 47,214,690 | 5,419,373,371 | 10,665,472 | $1,633 |
 | Claude Sonnet 5.5 | 6 | 18 | 32,793 | 303,181 | 4,532 | $0 |
-| **Total** | 27,970 | 57,210 | 91,196,483 | 7,613,289,515 | 24,684,804 | $3,447 |
+| Claude Haiku 5.5 | 9 | 18 | 138,663 | 101,187 | 16,589 | $0 |
+| **Total** | 34,882 | 71,460 | 103,251,797 | 10,104,621,312 | 28,555,310 | $4,115 |
 
 A request is one reply from the model, and an agent makes hundreds of
 them in a task. Each request sends the conversation so far. Most of it
@@ -48,4 +54,4 @@ work took, not what was paid.
 Counted by [a script](../../tools/ai/usage.py) from the transcripts the
 agents keep of every conversation. It does not see the few small
 requests the tools make without writing them down, such as the titles
-of conversations. Figures as of 2026-11-27.
+of conversations. Figures as of 2026-12-02.

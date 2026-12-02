@@ -6,6 +6,10 @@ hour.
 
 ## 2 December 2026
 
+- **08:53** The game pages of Pandemonium (2009), Crash Bandicoot Nitro Kart
+  3D, Pro Series Golf and Resident Evil: Degeneration say what the game keys
+  A and B do there, and the page about AI lists the models' work up to
+  today.
 - **07:10** N-Gage 2.0 games have the phone's game keys A and B (Z and X, Y
   and the right stick's press on a gamepad, and two keys on a touch screen):
   Bounce Boing Voyage jumps and changes form on them, and Brothers in Arms

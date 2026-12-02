@@ -11,7 +11,7 @@
   "status": "ingame",
   "statusNote": "The N-Gage 2.0 game of 2009, not the original N-Gage card Pandemonium! (2003). Plays: the N-Gage and Eidos logos, the trial note (Try Game), the title, New Game, and World I's first level in landscape with correct 3D, about 21 fps. Its movies are skipped (no video decoder in the web build).",
   "notes": [
-    "The game's help lists A to jump and B to fire, keys the phone does not have: the centre key (OK) jumps, and fire has no key here.",
+    "The game's help lists A to jump and B to fire: game key A (Z) jumps, as does the centre key (OK); a first try of B (X) fired nothing.",
     "The keypad is turned for landscape: 8 moves left, 2 right, 4 up, 6 down, as well as the arrows."
   ],
   "multiplayer": null,
@@ -23,6 +23,7 @@
       "up": "Move up; up in menus",
       "down": "Move down; down in menus",
       "ok": "Jump (twice: double jump); select in menus",
+      "a": "Jump",
       "lsk": "Pause menu",
       "8": "Move left",
       "2": "Move right",
