@@ -25,7 +25,7 @@
     "status": "untested"
   },
   "controls": {
-    "source": "The game's Options > Game Controls and its tutorial, and watched in the tutorial and a Quick Race (steering, boost, brake, drift, pause).",
+    "source": "The game's Options > Game Controls and its tutorial's texts, and watched in the tutorial and a Quick Race: the arrows, OK, A and the left soft key (steering, boost, brake, drift, pause). The keypad's keys are as those texts give them; they were not watched.",
     "actions": {
       "left": "Steer left",
       "right": "Steer right",

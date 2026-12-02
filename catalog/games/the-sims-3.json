@@ -24,7 +24,7 @@
     "status": "untested"
   },
   "controls": {
-    "source": "The game's Options > Game keys and Help > Introduction, and watched in Create A Sim and in the house (the arrows, OK, A, B, the star key and both soft keys; the keypad's directions were not tried).",
+    "source": "The game's Options > Game keys and Help > Introduction, and watched in Create A Sim and in the house: the arrows, OK, B, the star key and both soft keys, and A on the title. The keypad's directions are as the game lists them; they were not tried.",
     "actions": {
       "up": "Move the cursor up; up in menus",
       "down": "Move the cursor down; down in menus",
