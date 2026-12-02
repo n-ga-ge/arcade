@@ -4,11 +4,191 @@
   "platform": "ngage2",
   "publisher": "Gameloft",
   "year": 2009,
+  "genre": "Sports (football)",
   "uid": "0x2001AAD5",
   "variantOf": null,
   "dump": "Real Football 2009 (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "Plays in landscape: the N-Gage and Gameloft logos, the title (2008 on its notice), the main menu, Help, Options, Game Modes, and an Exhibition match Germany against Poland: team, settings and shirts, the stadium and line-ups in 3D, kick-off, passing, running, a goal kick and the pause menu, about 21 fps (the game's own pace). N-Gage Arena (rankings) crashes the game once it is connected.",
+  "notes": [
+    "Do not open Main menu > N-Gage Arena: it only has score rankings, and the game crashes (panic USER-EXEC 3) as soon as it is connected.",
+    "Main menu > Switch to N-Gage was not tried: in other games this item leaves the game for the N-Gage application, with no way back.",
+    "The introduction before a match is skipped with the left soft key (Skip); the match then waits for OK to kick off."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "menu": "Main menu > N-Gage Arena (score rankings only)",
+    "status": "untested",
+    "statusNote": "N-Gage Arena has only score rankings, no online play. After the sign-in the game asks the ranking service twice (getMatchID, the top of \"highscores\") and panics (USER-EXEC 3) a moment after the page's answer, an empty board."
+  },
+  "controls": {
+    "source": "The game's own Help, then watched in an Exhibition match: the arrows moved the player, OK kicked off and passed, the left soft key skipped the introduction and paused. A and B are from the help; what they did in play was not told apart.",
+    "actions": {
+      "up": "Move up; up in menus",
+      "down": "Move down; down in menus",
+      "left": "Move left",
+      "right": "Move right",
+      "ok": "Pass (attack), press (defence); twice: sprint; kick off; select in menus",
+      "a": "Shoot (attack), tackle (defence)",
+      "b": "Flip flap (attack), switch player (defence)",
+      "lsk": "Pause menu; skip the introduction; select in menus",
+      "rsk": "Pass, long pass, press; back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 40000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 120,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "right",
+        "hold": 1500,
+        "wait": 500
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 2000
+      }
+    ],
+    "timeoutMs": 180000
+  }
 }
