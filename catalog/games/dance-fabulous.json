@@ -8,10 +8,12 @@
   "uid": "0x2000AFC7",
   "variantOf": null,
   "dump": "Dance Fabulous (N-Gage 2.0)",
-  "status": "menu",
-  "statusNote": "Menus only: no dance starts. The N-Gage logo, the welcome text, the main menu with its 3D dancer, the dancer editor, the settings and the help are right, in portrait (240×320), 29 fps. Every mode (Dance!, Dance Studio, Dance Duel, Practice) ends at \"Error: Selected song can't be played!\" with each of the five songs: they are MP3 files (E:\\Private\\2000AFC7\\AgainREV.mp3) opened with the phone's audio player, which the web build has for MIDI only (it decodes MP3 as a stream, not as a file).",
+  "status": "ingame",
+  "statusNote": "Plays, with its songs. A dance of \"Again and Again\" ran the whole song (3:44): a move at every second beat got \"good rhythm!\" and \"perfect rhythm!\", star challenges came, and it ended \"you rule\" with 1141 points; a two-minute dance in software rendering ended the same way. Each song is an MP3 file played by the web build's audio player; the game asks for its position over 100 times a second, and that ran with the clock, within 33 ms. Pause and resume keep the place. Portrait (240×320), about 24 fps in a dance, 29 in the menus. Nobody listened: the mixer's level and the position were read.",
   "notes": [
-    "No dance can be started here: the game cannot play its songs (MP3 files, which the web build's audio player does not open), and stops at \"Error: Selected song can't be played!\". The menus, the dancer editor (Your Dancers) and the settings work.",
+    "Dance by pressing a direction about every 0.85 s, which is every second beat of the first song. The game goes by the time between moves: 0.8 to 0.9 s apart got \"good rhythm!\" and \"perfect rhythm!\" at any moment of the beat, 0.5 s apart nothing. Three moves in a row make a combination (the Controls text lists twelve); the same ones over and over get \"too repetitive\".",
+    "Without moves in rhythm a dance ends 29 s into the song with \"you aren't even trying!\" and the result \"bad\". Gold stars (three silver ones make one) start a star challenge: arrows appear, and each wants its direction pressed before the count runs out.",
+    "Two of the five songs were danced (Again and Again, Street Dancing), in the scenery Street with the style Street - Girl; the other sceneries and styles stay locked until the dancer has gained experience. A song's screen offers Full song or Two minutes. Your Music, which takes songs of the phone's own, was not tried.",
     "The game stays in portrait, 240×320. Settings has Display orientation; it was not tried.",
     "N-Gage Arena (by the game's own text: rankings, statistics and other players' dancers, no online play; it wants a dancer made in Your Dancers first) asks to connect, takes a new account and then stops with \"A network error has occured\". Cancel returns to the menu.",
     "Names (a dancer's, the two of a Dance Duel) are typed on the keypad as on a phone; the left soft key accepts the name already there."
@@ -23,31 +25,115 @@
     ],
     "menu": "Dance! > Dance Duel (two dancers on one phone); N-Gage Arena (rankings and dancers, no online play)",
     "status": "untested",
-    "statusNote": "Dance Duel (2 December 2026, one page) asks for two dancers' names and then fails like every dance here, at \"Error: Selected song can't be played!\", so no round between two players was seen. N-Gage Arena ends in \"A network error has occured\": the page's service does not answer this game's server, snap.dancefabulous.arena.n-gage.com."
+    "statusNote": "Hot seat plays: Dance Duel (2 December 2026, one page) takes two names and a length (1 turn), then the two dance in turn on the same keys, a freestyle and a star challenge each, with both scores on screen; the round ended \"dancer 2 wins!\", 1553 against 1651. N-Gage Arena (rankings only) ends in \"A network error has occured\": the page's service does not answer snap.dancefabulous.arena.n-gage.com."
   },
   "controls": {
-    "source": "The game's own Settings > Game keys screen and its help (Help > Controls). Only the menu keys were watched: no dance starts here, so the dance moves are as the game describes them.",
+    "source": "The game's own Controls text (before the first dance and under Help) and Settings > Game keys, then watched in dances: the four directions dance and answer a star challenge's arrows, the left soft key pauses, OK selects in every menu. OK changing the dance style is as the text says: it was pressed in dances and did no harm.",
     "actions": {
-      "up": "Dance move (twice: another combination; hold: special move); up in menus",
-      "down": "Dance move; down in menus",
-      "left": "Dance move; previous item in a row of a menu",
-      "right": "Dance move; next item in a row of a menu",
+      "up": "Dance move (twice: another combination; hold: special move); the up arrow of a star challenge; up in menus",
+      "down": "Dance move; the down arrow of a star challenge; down in menus",
+      "left": "Dance move; the left arrow of a star challenge; previous item in a row of a menu",
+      "right": "Dance move; the right arrow of a star challenge; next item in a row of a menu",
       "ok": "Change the dance style; select in menus",
-      "lsk": "Select, Continue, OK",
+      "lsk": "Pause menu in a dance (Resume, Screenshot, Settings, Back to N-Gage, Back to main menu); Select and Continue in menus",
       "rsk": "Back; Quit on the main menu"
     }
   },
   "test": {
-    "expect": "menu",
+    "expect": "ingame",
     "script": [
       {
         "wait": 60000
       },
       {
-        "key": "lsk",
+        "key": "ok",
         "hold": 120,
         "wait": 5000,
+        "repeat": 6
+      },
+      {
+        "key": "down",
+        "hold": 120,
+        "wait": 1500,
         "repeat": 5
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 4000,
+        "repeat": 5
+      },
+      {
+        "key": "up",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "down",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "left",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "right",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "up",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "down",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "left",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "right",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "up",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "down",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "left",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
+      },
+      {
+        "key": "right",
+        "hold": 120,
+        "wait": 700,
+        "repeat": 3
       }
     ],
     "timeoutMs": 150000
