@@ -12,7 +12,7 @@
   "statusNote": "Plays: the sound question, the main menu over its 3D backdrop, Play Game > Progress > Select Character > Select Island (Richmore) > Barrendale, the briefing and a two-lap race against three boats in landscape with correct 3D, about 30 fps (24 to 28 in software rendering and in Firefox); the tutorial too, with sound on. Choosing N-Gage Arena a second time in one session crashes the game after the character is chosen (it reads address 0).",
   "notes": [
     "The phone is turned to landscape by the game, 320×240.",
-    "N-Gage Arena on the main menu is highscores for each track and Shadow Racing, a race against another player's uploaded run; it is not a live race. It asks for an N-Gage account (any name and password work) and then shows empty tables: no scores are kept here, so Shadow Racing has no opponent.",
+    "N-Gage Arena on the main menu is highscores for each track and Shadow Racing, a race against another player's uploaded run; it is not a live race. It asks for an N-Gage account (any name and password work) and then shows a track's tables (Top 3, Select Opponent, You). They are empty here: \"You need to upload a highscore in order to play 'Shadow Racing'\". Uploaded runs are not kept by this site, so Shadow Racing has no opponent.",
     "Choosing N-Gage Arena a second time after going back to the main menu crashes the game once the character is chosen: Menu > Restart game starts it again.",
     "Switch to N-Gage opens the N-Gage application; Exit there (right soft key) returns to the game."
   ],
@@ -21,7 +21,7 @@
       "arena"
     ],
     "status": "untested",
-    "statusNote": "No game between players: the menus have no Bluetooth or hot-seat item. N-Gage Arena downloads a track's highscores (Top 3, Select Opponent, You) for Shadow Racing against an uploaded run; the page answers with empty tables (\"You need to upload a highscore in order to play 'Shadow Racing'\"). Entering it a second time crashes the game."
+    "statusNote": "No game between players. N-Gage Arena shows a track's times (Top 3, Select Opponent, You) for Shadow Racing against an uploaded run. The tables are empty here and the game says a highscore must be uploaded first. With times put in by hand it listed them, lowest first, and Select Opponent said \"Unable to download shadow data\": uploads are not kept. A second visit to the Arena crashes the game."
   },
   "controls": {
     "source": "The game's Help > Controls and Options > Controls screens (Left, Right, Down, Boost: A, Reset boat: B, Switch cam: Right sel.), then watched in a race and in the tutorial: steering, braking, the reset, the camera and the pause menu. The boost was not seen: with three of four bars on the meter A changed nothing.",

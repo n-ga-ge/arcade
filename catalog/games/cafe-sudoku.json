@@ -14,14 +14,16 @@
     "A number key writes that number into the cell under the cursor and 0 clears it. The game's Controls screen also has the phone's game keys: B (X, or the B touch key) steps the number picker at the right and A (Z, or the A touch key) writes its number.",
     "Play Sudoku begins with a Tutorial; the left soft key (Skip) does each of its steps for you, and it ends in a puzzle of its own.",
     "Go to Café works offline. Its online part (the Counter: inviting friends and visiting their Cafés) asks Digital Chocolate's own server, which is gone: \"No Connection\", and the game goes on without it.",
-    "N-Gage Arena Rankings (main menu) are rankings only, not a game between players. The site's stand-in for the service takes the registration, and the game then says \"Failed!\".",
+    "N-Gage Arena Rankings (main menu) is the player's own card, not a game between players: after the sign-in (any name and password) it shows the Arena nickname, Games played and Total score, both 0 for a new player. What a finished game adds was not tried; nothing is kept after the page is closed.",
     "The phone is turned to landscape by the game, 320×240."
   ],
   "multiplayer": {
     "modes": [
       "arena"
     ],
-    "status": "untested"
+    "menu": "N-Gage Arena Rankings (main menu; the player's own card)",
+    "status": "untested",
+    "statusNote": "No game between players. N-Gage Arena Rankings asks the service for the player's play count and score and showed \"Games played: 0, Total score: 0\" for a new account (2 December 2026). It said \"Failed!\" while the page's answer had a field more than the phone's parser takes."
   },
   "controls": {
     "source": "The game's own Instructions (Game Controls, Hints) and its Controls screen (pause menu > Controls: \"Use numpad number: A\", \"Next numpad number: B\"), then watched in the Tutorial and a Very Easy puzzle: the arrows moved the cursor, 5 and 9 wrote themselves, 0 cleared a cell, A wrote the picker's number and B stepped it.",

@@ -15,7 +15,7 @@
     "A table takes about 15 seconds to load, behind a \"Loading...\" bar.",
     "Hot seat: Play Hold 'Em Poker > Hot Seat Game, Add Player and Create New Player for each player (the name is typed on the keypad, the right soft key erases), then Start with 2 players. \"Get ready\" and a name come before each player's turn: hand the keyboard over then, and press OK.",
     "Go to Café works offline. Its online part (the Counter: inviting friends and visiting their Cafés) asks Digital Chocolate's own server, which is gone: \"Network Error\", and the game goes on without it.",
-    "N-Gage Arena Rankings (main menu) are rankings only, not a game between players. The site's stand-in for the service takes the registration, and the game then says \"Failed!\".",
+    "N-Gage Arena Rankings (main menu) is the player's own card, not a game between players: after the sign-in (any name and password) it shows the Arena nickname, Games played and Total score, both 0 for a new player. What a finished game adds was not tried; nothing is kept after the page is closed.",
     "The phone is turned to landscape by the game, 320×240; the keypad is turned with it (4 up, 6 down, 8 left)."
   ],
   "multiplayer": {
@@ -25,7 +25,7 @@
     ],
     "status": "untested",
     "menu": "Play Hold 'Em Poker > Hot Seat Game > Add Player (twice), then Start with 2 players",
-    "statusNote": "Hot seat plays: two players made with Add Player > Create New Player (AL and BO), then Start with 2 players. \"Get ready AL\" and \"Get ready BO\" came before each one's turn, each saw their own two cards, the hand went through flop, turn and river to \"AL: One pair - Winner\", and End Game listed \"1st AL, 2nd BO\". No Bluetooth game; N-Gage Arena has rankings only."
+    "statusNote": "Hot seat plays: two players made with Add Player > Create New Player, then Start with 2 players. \"Get ready\" and a name came before each one's turn, each saw their own two cards, and the hand went to its showdown and End Game's list. No Bluetooth game. N-Gage Arena Rankings is the player's own card (Games played, Total score), shown with 0 for a new account."
   },
   "controls": {
     "source": "The game's own Instructions > Game Controls and its Controls screen (pause menu > Controls), then watched at an Instant Play table: OK and game key A chose Call, Check and Bet, 4 moved up to Bet, Up raised the bet, 2 cleared it, # made it All-In, 7 opened the poker advisor, 1 the opponent info, and Right and game key B hurried the others' turns.",
