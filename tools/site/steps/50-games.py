@@ -194,7 +194,9 @@ def controls_section(game):
             continue
         cells = f'<th scope="row">{esc(label)}</th><td>{esc(actions[key])}</td>'
         if keyboard:
-            cells += "<td>" + " ".join(f"<kbd>{esc(key_name(code))}</kbd>" for code in keyboard.get(key) or []) + "</td>"
+            # A layout need not name every key: the others keep the player's standard ones.
+            own = " ".join(f"<kbd>{esc(key_name(code))}</kbd>" for code in keyboard.get(key) or [])
+            cells += "<td>" + (own or '<span class="keys-standard">standard key</span>') + "</td>"
         rows.append(f"<tr>{cells}</tr>")
     head = '<th scope="col">N-Gage key</th><th scope="col">In the game</th>' + ('<th scope="col">Keyboard</th>' if keyboard else "")
     out = ['<section class="game-part" aria-labelledby="controls"><h2 id="controls">Controls</h2>']
@@ -485,7 +487,7 @@ def self_test():
         entries = [
             {"slug": "one", "title": 'One <b> & "Two"', "status": "ingame", "statusNote": "Plays </script>.", "publisher": "Nokia", "year": 2004,
              "genre": "Racing", "uid": "0x1", "notes": ["Press <5>."], "multiplayer": {"modes": ["bluetooth", "arena"], "players": 4, "status": "plays"},
-             "controls": {"source": "Its help.", "actions": {"5": "Fire", "up": "Go"}, "keyboard": {"5": ["KeyX", "Numpad5"], "up": ["ArrowUp"]}}},
+             "controls": {"source": "Its help.", "actions": {"5": "Fire", "up": "Go", "rsk": "Back"}, "keyboard": {"5": ["KeyX", "Numpad5"], "up": ["ArrowUp"]}}},
             {"slug": "one-b", "title": "One B", "status": "broken", "platform": "ngage2", "variantOf": "one", "controls": None},
             {"slug": "none", "title": "Nobody tried", "status": "untested"},
         ]
@@ -508,6 +510,7 @@ def self_test():
             ('<meta property="og:image" content="https://n-ga.ge/catalog/shots/one.png">' in one and 'src="/catalog/shots/one.png?v=13528ac54819"' in one, "the screenshot is the picture and the share picture"),
             ("og:image" not in other and "No screenshot" in other, "a picture the run never wrote is left out"),
             ("<kbd>X</kbd> <kbd>Numpad 5</kbd>" in one and "<kbd>↑</kbd>" in one, "keyboard codes are shown as keys"),
+            ('<td>Go</td><td><kbd>↑</kbd></td>' in one and '<td>Back</td><td><span class="keys-standard">standard key</span></td>' in one, "a key the layout leaves out keeps the standard one"),
             (one.index('<th scope="row">Up</th>') < one.index('<th scope="row">5</th>'), "the keys are in the N-Gage's order"),
             ("Bluetooth, up to 4 players" in one and "its servers are gone" in one, "multiplayer in the front page's words"),
             ("2 December 2026" in one and "Chromium and Firefox" in one and "CI passing" in one, "the automated test's result and day"),

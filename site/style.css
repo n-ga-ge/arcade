@@ -316,8 +316,14 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0 5px; border: 1px solid
 .game-list a { font-weight: 600; }
 .game-by { flex: 1; min-width: 12ch; font-size: 13px; color: var(--dim); }
 .game-list .status { margin-left: auto; font-size: 12px; }
+.keys-standard { font-size: 13px; color: var(--dim); }
+/* The screenshot beside the text at its own size, and at twice that once the
+   page is wide enough to leave the text a readable column. */
 @media (min-width: 712px) {
-  .game-card { grid-template-columns: 352px minmax(0, 1fr); gap: 22px; padding: 22px; }
+  .game-card { grid-template-columns: 176px minmax(0, 1fr); gap: 22px; padding: 22px; }
+}
+@media (min-width: 932px) {
+  .game-card { grid-template-columns: 352px minmax(0, 1fr); }
   .game-card .screen { max-width: 352px; }
   .game-card .noshot { font-size: 12px; }
 }

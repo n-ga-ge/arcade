@@ -6,7 +6,7 @@ hour.
 
 ## 2 December 2026
 
-- **22:25** Every game has a page of its own, with how far it gets, its
+- **22:35** Every game has a page of its own, with how far it gets, its
   notes and its keys, which search engines can read; "All games, A to Z" at
   the foot of the front page lists them, and a game's Details has a "Game
   page" button.
