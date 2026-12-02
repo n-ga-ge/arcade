@@ -15,7 +15,7 @@
     "At the start the game asks for the language, for sound and whether to play the tutorial: OK or the left soft key says yes, the right soft key no.",
     "The right soft key on the main menu asks \"Are you sure you want to exit?\"; OK or the left soft key there ends the game, the right soft key goes back.",
     "The game's Help gives the keypad of an upright phone (4 and 6 steer, 2 boosts); in landscape, as here, it is 8 and 2, 4 and 6 (Options > Game Controls, and the tutorial's own text).",
-    "Rankings on the main menu bring up the N-Gage form (any name and password); the rankings are empty here. After the form the game asks whether to exit: the right soft key says no. It has no online play.",
+    "Rankings on the main menu bring up the N-Gage form (any name and password); the rankings are empty here. In one of two tries the game asked whether to exit when the form closed: the right soft key says no. It has no online play.",
     "Switch to N-Gage, on the main and pause menus, opens the N-Gage application, which has no way back into the game here."
   ],
   "multiplayer": {
