@@ -4,11 +4,62 @@
   "platform": "ngage2",
   "publisher": "Electronic Arts",
   "year": 2009,
+  "genre": "Golf",
   "uid": "0x2001A5B6",
   "variantOf": null,
   "dump": "Tiger Woods PGA Tour (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "Plays: the EA Sports logo, the title, the main menu (Play Now, Tournament, Practice, Create Golfer, Statistics, Options, Help) and a round at Pebble Beach in 3D. The first hole was played to a birdie: the flyover, aiming, changing clubs, a 285-yard drive, a chip, the putt on the green with its grid, and the score card; also shots from the fairway and a bunker, and the pause menu. The picture is right, at 28 fps on a fast laptop. The phone calls the game \"Tiger Woods PGA Tour 09\".",
+  "notes": [
+    "Hold OK for the back-swing and let go to strike: the longer the hold, the more power. A short tap only brings up the game's hint to hold the key.",
+    "On the green OK first goes from aiming to the putt (the left soft key switches between the two); then hold OK for the stroke.",
+    "The game's help lists the keypad for a phone held upright. Here the phone lies on its side (Options > Orientation: 270), and the digits are turned with it: 8 and 2 aim, 4 and 6 change the club. The arrow keys are as the help says.",
+    "Play Now starts a round at once; Practice lets you choose the golfer, the course, the difficulty and the holes (Full Round, Front 9, Back 9, Random 3, Random 9)."
+  ],
+  "multiplayer": null,
+  "controls": {
+    "source": "The game's own Help > Controls page (aim, change club, swing, spin, putt, mini-map; written for portrait), then watched in a round in landscape: the arrows, OK and 5, the digits 2, 4, 6 and 8, both soft keys, and on the green Up (hides the golfer) and Down (the putting grid). Spin is from the help page and was not tried.",
+    "actions": {
+      "left": "Aim left; change a setting in menus",
+      "right": "Aim right; change a setting in menus",
+      "up": "A longer club; hide the golfer when putting; up in menus",
+      "down": "A shorter club; the putting grid when putting; down in menus",
+      "ok": "Swing: hold for the back-swing, let go to strike; reset the spin; select in menus",
+      "5": "Swing, as OK",
+      "8": "Aim left",
+      "2": "Aim right",
+      "4": "A longer club",
+      "6": "A shorter club",
+      "lsk": "Show or hide the mini-map; aim or shoot on the green; select and continue in menus",
+      "rsk": "Pause menu (restart, score card, options, help, abandon); back in menus"
+    },
+    "notes": [
+      "While the ball flies, the direction keys put spin on it, the help says."
+    ]
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "lsk",
+        "hold": 150,
+        "wait": 7000,
+        "repeat": 8
+      },
+      {
+        "key": "left",
+        "hold": 400,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 900,
+        "wait": 5000
+      }
+    ],
+    "timeoutMs": 150000
+  }
 }
