@@ -1,0 +1,14 @@
+{
+  "slug": "cafe-sudoku",
+  "title": "Café Sudoku",
+  "platform": "ngage2",
+  "publisher": "Digital Chocolate",
+  "year": 2009,
+  "uid": "0x2000B4B7",
+  "variantOf": null,
+  "dump": "Cafe Sudoku (N-Gage 2.0)",
+  "status": "untested",
+  "notes": [],
+  "controls": null,
+  "test": null
+}

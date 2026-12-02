@@ -1,0 +1,14 @@
+{
+  "slug": "ducati-moto",
+  "title": "Ducati Moto",
+  "platform": "ngage2",
+  "publisher": "ZeniMax Europe",
+  "year": 2009,
+  "uid": "0x2000B4BA",
+  "variantOf": null,
+  "dump": "Ducati Moto (N-Gage 2.0)",
+  "status": "untested",
+  "notes": [],
+  "controls": null,
+  "test": null
+}

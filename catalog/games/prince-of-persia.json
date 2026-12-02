@@ -1,0 +1,14 @@
+{
+  "slug": "prince-of-persia",
+  "title": "Prince of Persia",
+  "platform": "ngage2",
+  "publisher": "Gameloft",
+  "year": 2009,
+  "uid": "0x2001AADA",
+  "variantOf": null,
+  "dump": "Prince of Persia (N-Gage 2.0)",
+  "status": "untested",
+  "notes": [],
+  "controls": null,
+  "test": null
+}

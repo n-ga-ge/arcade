@@ -8,6 +8,9 @@
   "uid": "0x2001AD90",
   "variantOf": null,
   "dump": "Tomb Raider Underworld (N-Gage 2.0)",
+  "pack": {
+    "file": "Tomb Raider - Underworld 0.02(9) .n-gage"
+  },
   "status": "ingame",
   "statusNote": "The N-Gage 2.0 game. Plays: the language and sound menus, the main menu, Play > Adventure, the opening dialogue at Baldr's Tomb and the first room in landscape, Lara running, about 25 fps. The pause menu's N-Gage item opens the N-Gage application and Exit there returns to the game.",
   "notes": [],

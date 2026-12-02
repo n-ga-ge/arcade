@@ -1,0 +1,14 @@
+{
+  "slug": "guitar-hero-world-tour",
+  "title": "Guitar Hero World Tour",
+  "platform": "ngage2",
+  "publisher": "Connect2Media",
+  "year": 2009,
+  "uid": "0x200220A4",
+  "variantOf": null,
+  "dump": "Guitar Hero World Tour (N-Gage 2.0)",
+  "status": "untested",
+  "notes": [],
+  "controls": null,
+  "test": null
+}
