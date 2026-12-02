@@ -6,6 +6,10 @@ hour.
 
 ## 2 December 2026
 
+- **22:25** Every game has a page of its own, with how far it gets, its
+  notes and its keys, which search engines can read; "All games, A to Z" at
+  the foot of the front page lists them, and a game's Details has a "Game
+  page" button.
 - **08:53** The game pages of Pandemonium (2009), Crash Bandicoot Nitro Kart
   3D, Pro Series Golf and Resident Evil: Degeneration say what the game keys
   A and B do there, and the page about AI lists the models' work up to
