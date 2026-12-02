@@ -15,7 +15,7 @@
     "Without moves in rhythm a dance ends 29 s into the song with \"you aren't even trying!\" and the result \"bad\". Gold stars (three silver ones make one) start a star challenge: arrows appear, and each wants its direction pressed before the count runs out.",
     "Two of the five songs were danced (Again and Again, Street Dancing), in the scenery Street with the style Street - Girl; the other sceneries and styles stay locked until the dancer has gained experience. A song's screen offers Full song or Two minutes. Your Music, which takes songs of the phone's own, was not tried.",
     "The game stays in portrait, 240×320. Settings has Display orientation; it was not tried.",
-    "N-Gage Arena (by the game's own text: rankings, statistics and other players' dancers, no online play; it wants a dancer made in Your Dancers first) asks to connect, takes a new account and then stops with \"A network error has occured\". Cancel returns to the menu.",
+    "N-Gage Arena (by the game's own text: rankings, statistics and other players' dancers, no online play; it wants a dancer made in Your Dancers first) asks to connect and takes a new account, then stays on \"Loading, please wait.\": it asks a game server of its own, which nothing provides. Cancel returns to the menu.",
     "Names (a dancer's, the two of a Dance Duel) are typed on the keypad as on a phone; the left soft key accepts the name already there."
   ],
   "multiplayer": {
@@ -25,7 +25,7 @@
     ],
     "menu": "Dance! > Dance Duel (two dancers on one phone); N-Gage Arena (rankings and dancers, no online play)",
     "status": "untested",
-    "statusNote": "Hot seat plays: Dance Duel (2 December 2026, one page) takes two names and a length (1 turn), then the two dance in turn on the same keys, a freestyle and a star challenge each, with both scores on screen; the round ended \"dancer 2 wins!\", 1553 against 1651. N-Gage Arena (rankings only) ends in \"A network error has occured\": the page's service does not answer snap.dancefabulous.arena.n-gage.com."
+    "statusNote": "Hot seat plays: Dance Duel (2 December 2026, one page) takes two names and a length (1 turn), then the two dance in turn on the same keys, a freestyle and a star challenge each, with both scores on screen; the round ended \"dancer 2 wins!\", 1553 against 1651. N-Gage Arena: the game logs in, makes its room \"Amazing\" and asks its own server behind it; nothing answers, and it waits until Cancel."
   },
   "controls": {
     "source": "The game's own Controls text (before the first dance and under Help) and Settings > Game keys, then watched in dances: the four directions dance and answer a star challenge's arrows, the left soft key pauses, OK selects in every menu. OK changing the dance style is as the text says: it was pressed in dances and did no harm.",

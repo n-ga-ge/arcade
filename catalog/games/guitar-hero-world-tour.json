@@ -13,7 +13,7 @@
   "notes": [
     "The songs play: each is an MP3 file, played by the web build's audio player. The game reads the song's position for its first two seconds only and then times the notes by its own clock; over a whole song the notes stayed on the music, within 20 ms (the times a script read off the screen, set against the onsets in the song's samples). With the emulator slowed four times they were within 40 ms for the 14 s that script kept the song alive.",
     "A note is hit as it reaches the ring at the bottom of its lane: 1, 4 or 7 for green, 2, 5 or 8 for red, 3, 6 or 9 for yellow; hold the key for a long note. With no key pressed a song ends after about twelve seconds with \"Failed!\" (ten missed notes).",
-    "N-Gage Arena is rankings only (Login, Rankings, Logout): no play between players. After a song the score can be submitted (any new account is taken). Do not open Rankings: the game then stops with a panic, and Menu > Restart game starts it again.",
+    "N-Gage Arena is rankings only (Login, Rankings, Logout): no play between players. Login takes any new account. Rankings then shows, for the song, difficulty and instrument chosen there (Update Scoreboard), the scores of the players of your room of this site, your own among them; they are kept only while the pages are open.",
     "\"N-Gage\" on the main menu and in the pause menu is the N-Gage application's home screen, by the game's help; it was not tried.",
     "The game stays in portrait, 240×320."
   ],
@@ -22,7 +22,7 @@
       "arena"
     ],
     "status": "untested",
-    "statusNote": "No play between players: N-Gage Arena has Login, Rankings and Logout. Tried on one page (2 December 2026): after a song the score was submitted to the page's service (\"Score Submitted Successfully\"); opening Rankings ended the game with a panic (USER-EXEC 3) right after the page answered its top-scores query with an empty board."
+    "statusNote": "No play between players: N-Gage Arena has Login, Rankings and Logout. Rankings (2 December 2026, one page) showed the player's own row for a song, difficulty and instrument, and again after another song and difficulty were chosen. While the page answered with an empty board the game panicked there (USER-EXEC 3). A score after a played song was not looked at again."
   },
   "controls": {
     "source": "The game's own help (Help > Career Basics, Menu Options), then watched: 1, 2 and 3 hit the notes of the green, red and yellow lanes (a script played a whole song with them), OK and the left soft key accept in menus, the right soft key goes back, the left soft key pauses a song. The other note keys, the drums and star power are as the help says, not tried.",
