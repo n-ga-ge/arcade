@@ -4,11 +4,71 @@
   "platform": "ngage2",
   "publisher": "Nokia",
   "year": 2009,
+  "genre": "Action",
   "uid": "0x2000AFC9",
   "variantOf": null,
   "dump": "Mega Monsters (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "Plays: the Nokia logo, the intro, the main menu with its 3D monster, Campaign (monster, mission, the monster's name, the story, the mission brief) and mission 01, Genesis, in landscape with correct 3D, 30 fps on a fast laptop and 27 to 28 in software rendering. The monster walks, turns and smashes a marked rock, and the hint boxes come and go. Left alone on the main menu the game shows a demo; OK returns. N-Gage Arena does not get past its log-in.",
+  "notes": [
+    "The monster walks by itself: left and right turn it, and walking into a marked item attacks it. A hint box (Information) closes with OK or game key A (Z).",
+    "Special Move and Roar are on the phone's game keys A and B (Z and X, or the A and B touch keys), as the game's Options > Custom Keys says.",
+    "\"Switch to N-Gage\", the last item of the main menu and of the pause menu, leaves the game for the N-Gage application's home screen: avoid it, or start the game again.",
+    "N-Gage Arena > Log In asks to connect, takes a new account (any name and password) and then stops with \"Network error. Leaving N-Gage Arena.\": the game's online matches, auctions and shared maps need a server of its own, which is not answered here.",
+    "The phone is turned to landscape by the game, 320×240: the left soft key's label (? for help, pause in play) is at the top left, the right soft key's (back) at the bottom left."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "menu": "N-Gage Arena > Log In",
+    "status": "untested",
+    "online": "broken",
+    "statusNote": "Log In (2 December 2026) registers an account, logs in to the service and stops with \"Network error. Leaving N-Gage Arena.\": the page does not answer the game's server, snap.megamonsters.arena.n-gage.com. With that name answered in a scratch copy of the page, the game entered its lobby mmDefault and looked for a room AMMProfiles, its own profile server, which nothing provides, and left again."
+  },
+  "controls": {
+    "source": "The game's own Options > Custom Keys screen (Turn Left, Turn Right, Pummel, Defend, Special Move on A, Roar on B) and its hint boxes, then watched in play: turning, walking into a marked rock to attack it, OK and game key A closing the hint boxes, the left soft key pausing. Pummel, Defend, Special Move and Roar were pressed in play but not told apart in the pictures.",
+    "actions": {
+      "left": "Turn left (counterclockwise)",
+      "right": "Turn right (clockwise)",
+      "up": "Pummel; up in menus",
+      "down": "Defend; down in menus",
+      "a": "Special move; closes a hint box",
+      "b": "Roar",
+      "ok": "Select in menus; Continue and Resume on the briefing and the hint boxes",
+      "lsk": "Pause menu in play; help (?) in menus",
+      "rsk": "Back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 50000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 4000,
+        "repeat": 14
+      },
+      {
+        "key": "left",
+        "hold": 800,
+        "wait": 1500
+      },
+      {
+        "key": "right",
+        "hold": 800,
+        "wait": 1500
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000,
+        "repeat": 2
+      }
+    ],
+    "timeoutMs": 150000
+  }
 }
