@@ -9,7 +9,7 @@
   "dump": "Resident Evil - Degeneration (N-Gage 2.0)",
   "status": "ingame",
   "notes": [
-    "The game's own controls page names its keys A and B: the centre key (OK) aims and attacks here.",
+    "The game's own controls page names its keys A and B: B (X) aims, then fires, as does the centre key (OK).",
     "The right soft key skips the story text, scenes and radio calls.",
     "The main menu's N-Gage Arena (point pickups and rankings) needed Nokia's servers, which are gone."
   ],
@@ -21,6 +21,7 @@
       "left": "Turn left",
       "right": "Turn right",
       "ok": "Aim, then attack; act; select in menus",
+      "b": "Aim, then fire",
       "lsk": "Pause menu (map, items, log, options); select in menus",
       "rsk": "Knife, or leave aiming; skip a scene; back in menus"
     }

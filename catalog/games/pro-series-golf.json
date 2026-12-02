@@ -10,7 +10,7 @@
   "status": "ingame",
   "notes": [
     "Its copy protection now and then refuses the game's own files at the start (about one start in three): the page then starts the game again by itself.",
-    "The game's own help names its keys A and B: A is the centre key (OK) here.",
+    "The game's own help names its keys A and B: A (Z) is its action key, as is the centre key (OK).",
     "The swing takes three presses of OK: start the meter, set the power at the top, strike as it comes back.",
     "The Game setting of the main menu has 1 to 4 players taking turns on one device: set it, then name each player in Player Selection. Its N-Gage Arena setting plays online with the others in your room."
   ],
@@ -18,6 +18,7 @@
     "source": "The game's own Controls page (pause menu: Action A, Cancel B, shot type 1) and its \"Press A to Continue\" prompts, and watched in play: OK swings and continues, the left soft key opens the pause menu.",
     "actions": {
       "ok": "Action: start the swing meter, set power, strike; continue; select in menus",
+      "a": "Action: the swing, continue",
       "1": "Select the shot type",
       "left": "Aim left; change a setting in menus",
       "right": "Aim right; change a setting in menus",
