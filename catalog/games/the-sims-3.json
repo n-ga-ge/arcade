@@ -4,11 +4,286 @@
   "platform": "ngage2",
   "publisher": "Electronic Arts",
   "year": 2009,
+  "genre": "Life simulation",
   "uid": "0x2001AACC",
   "variantOf": null,
   "dump": "The Sims 3 (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "The N-Gage 2.0 game. Plays in landscape, 320×240: the sound question, the EA and Sims logos, the title, Start Game, Create A Sim (persona, five traits, the name typed on the keypad), then the house: the cursor moves, the sim walks to what is chosen, wishes, the Status and Wishes pages, the pause menu and the Menu. The picture is right, 28 to 30 fps in Chromium and Firefox.",
+  "notes": [
+    "The left soft key answers the questions, is Next in Create A Sim and closes the game's messages; OK picks from lists. The phone is turned to landscape, 320×240: the left soft key's label is at the top left, the right one's at the bottom left.",
+    "Create A Sim wants a persona and five traits before Next appears: OK on a trait picks it, and a trait replaces its opposite, which is the one beside it in the list.",
+    "The sim's name is typed on the keypad as on a phone: press a key again for its next letter.",
+    "View Rankings on the main menu and Submit and View Rankings in the pause menu bring up the N-Gage form (any name and password); the rankings are empty here. The game has no online play.",
+    "Switch to N-Gage Application, on the main and pause menus, opens the N-Gage application, which has no way back into the game here."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The game's Options > Game keys and Help > Introduction, and watched in Create A Sim and in the house (the arrows, OK, A, B, the star key and both soft keys; the keypad's directions were not tried).",
+    "actions": {
+      "up": "Move the cursor up; up in menus",
+      "down": "Move the cursor down; down in menus",
+      "left": "Move the cursor left",
+      "right": "Move the cursor right",
+      "ok": "Select: act on what the cursor is on, lock in a wish, pick in lists",
+      "a": "Select, the same as OK",
+      "b": "Status: the mood and the needs",
+      "star": "Wishes",
+      "4": "Cursor up",
+      "6": "Cursor down",
+      "8": "Cursor left",
+      "2": "Cursor right",
+      "7": "Cursor up and left",
+      "1": "Cursor up and right",
+      "9": "Cursor down and left",
+      "3": "Cursor down and right",
+      "lsk": "Pause menu in play; Select, Next, Yes and OK in menus and messages",
+      "rsk": "Menu in play (town map, build mode, career, skills); Back, No and Ignore"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 30000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000,
+        "repeat": 10
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 1500
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "down",
+        "hold": 100,
+        "wait": 1200
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "2",
+        "hold": 150,
+        "wait": 2000
+      },
+      {
+        "key": "3",
+        "hold": 150,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 5000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 15000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 3000
+      },
+      {
+        "key": "lsk",
+        "hold": 100,
+        "wait": 5000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 3000
+      },
+      {
+        "key": "right",
+        "hold": 600,
+        "wait": 1000
+      },
+      {
+        "key": "up",
+        "hold": 600,
+        "wait": 2000
+      }
+    ],
+    "timeoutMs": 150000
+  }
 }
