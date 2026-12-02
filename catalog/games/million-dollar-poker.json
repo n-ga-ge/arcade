@@ -1,14 +1,79 @@
 {
   "slug": "million-dollar-poker",
-  "title": "Million Dollar Poker",
+  "title": "Million Dollar Poker feat. Gus Hansen",
   "platform": "ngage2",
   "publisher": "Gameloft",
   "year": 2009,
+  "genre": "Card game (poker)",
   "uid": "0x20010859",
   "variantOf": null,
   "dump": "Million Dollar Poker (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "Plays in landscape: the N-Gage and Gameloft logos, the title (2007 on it), the main menu, How to Play, Options, and Exhibition and Heads-up tables: the announcer's introductions, the deal, the tutorial, calling, betting, the flop and the pause menu, about 30 fps on a fast laptop. Heads-up is a table against one computer player.",
+  "notes": [
+    "The players' introductions before a table take minutes: the right soft key (Skip) ends them, and skips the other players' turns.",
+    "Main menu > Switch to N-Gage (also in the pause menu) leaves the game for the N-Gage application, with no way back: do not choose it.",
+    "The phone is turned to landscape by the game, 320×240: the left soft key is at the top left (✓), the right soft key at the bottom left."
+  ],
+  "controls": {
+    "source": "The game's own Options > Control Settings and the tutorial at the first hand, then watched at an Exhibition table: Left called, Right and OK bet, A showed the cards, B the stacks, the soft keys.",
+    "actions": {
+      "up": "All-in; up in menus",
+      "left": "Call or check",
+      "right": "Raise or bet: opens the amount, then OK confirms",
+      "down": "Fold; down in menus",
+      "ok": "Confirm a bet; select in menus; close a tip",
+      "a": "View your cards (hold)",
+      "b": "View your opponents' stacks (hold)",
+      "lsk": "Pause menu at the table; select in menus",
+      "rsk": "Skip introductions and other players' turns; back in menus"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 4000,
+        "repeat": 9
+      },
+      {
+        "key": "rsk",
+        "hold": 120,
+        "wait": 6000,
+        "repeat": 2
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 3000,
+        "repeat": 2
+      },
+      {
+        "key": "left",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "rsk",
+        "hold": 120,
+        "wait": 5000
+      },
+      {
+        "key": "left",
+        "hold": 120,
+        "wait": 3000
+      },
+      {
+        "key": "a",
+        "hold": 1000,
+        "wait": 1000
+      }
+    ],
+    "timeoutMs": 180000
+  }
 }
