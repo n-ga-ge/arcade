@@ -1,14 +1,78 @@
 {
   "slug": "guitar-hero-world-tour",
-  "title": "Guitar Hero World Tour",
+  "title": "Guitar Hero World Tour Mobile",
   "platform": "ngage2",
   "publisher": "Connect2Media",
   "year": 2009,
+  "genre": "Music",
   "uid": "0x200220A4",
   "variantOf": null,
   "dump": "Guitar Hero World Tour (N-Gage 2.0)",
-  "status": "untested",
-  "notes": [],
-  "controls": null,
-  "test": null
+  "status": "ingame",
+  "statusNote": "Plays, without its music. The language choice, the Hands-On Mobile, Activision and MachineWorks logos, the main menu, Career (avatar, guitar, difficulty, song list) and a song in portrait (240×320), 29 fps: the notes come down three lanes, and a song played to its end (two minutes, by a script that read the screen) gave four stars, a score and an entry in the song list. The song itself is silent: an MP3 file opened with the phone's audio player, which the web build has for MIDI only. Its effect sounds are mixed (not checked by ear).",
+  "notes": [
+    "The songs are not heard: each is an MP3 file, which the web build's audio player does not open. The notes still come, timed by the game's clock, so a song is played by eye, with only the game's effect sounds.",
+    "A note is hit as it reaches the ring at the bottom of its lane: 1, 4 or 7 for green, 2, 5 or 8 for red, 3, 6 or 9 for yellow; hold the key for a long note. With no key pressed a song ends after about twelve seconds with \"Failed!\" (ten missed notes).",
+    "N-Gage Arena is rankings only (Login, Rankings, Logout): no play between players. After a song the score can be submitted (any new account is taken). Do not open Rankings: the game then stops with a panic, and Menu > Restart game starts it again.",
+    "\"N-Gage\" on the main menu and in the pause menu is the N-Gage application's home screen, by the game's help; it was not tried.",
+    "The game stays in portrait, 240×320."
+  ],
+  "multiplayer": {
+    "modes": [
+      "arena"
+    ],
+    "status": "untested",
+    "statusNote": "No play between players: N-Gage Arena has Login, Rankings and Logout. Tried on one page (2 December 2026): after a song the score was submitted to the page's service (\"Score Submitted Successfully\"); opening Rankings ended the game with a panic (USER-EXEC 3) right after the page answered its top-scores query with an empty board."
+  },
+  "controls": {
+    "source": "The game's own help (Help > Career Basics, Menu Options), then watched: 1, 2 and 3 hit the notes of the green, red and yellow lanes (a script played a whole song with them), OK and the left soft key accept in menus, the right soft key goes back, the left soft key pauses a song. The other note keys, the drums and star power are as the help says, not tried.",
+    "actions": {
+      "1": "Green note",
+      "4": "Green note",
+      "7": "Green note on guitar; kick pedal on drums",
+      "2": "Red note",
+      "5": "Red note",
+      "8": "Red note on guitar; kick pedal on drums",
+      "3": "Yellow note",
+      "6": "Yellow note",
+      "9": "Yellow note on guitar; kick pedal on drums",
+      "0": "Kick pedal on drums",
+      "star": "Release star power",
+      "ok": "Release star power; select in menus",
+      "up": "Up in menus",
+      "down": "Down in menus",
+      "lsk": "Pause menu in a song; OK, Done and Yes in menus",
+      "rsk": "Back and No in menus; Exit on the main menu"
+    }
+  },
+  "test": {
+    "expect": "ingame",
+    "script": [
+      {
+        "wait": 45000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 30000
+      },
+      {
+        "key": "up",
+        "hold": 120,
+        "wait": 2000
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 5000,
+        "repeat": 4
+      },
+      {
+        "key": "ok",
+        "hold": 120,
+        "wait": 8000
+      }
+    ],
+    "timeoutMs": 150000
+  }
 }
