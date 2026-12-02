@@ -14,7 +14,7 @@
     "The car stands at the start (and after a full stop) until Up or a nitro key is pressed; from then on it accelerates by itself.",
     "Bluetooth race: both choose Multiplayer > Quick Race; one chooses Join Game (\"Looking for game...\"), the other Host Game, who confirms the player and starts the race with OK.",
     "N-Gage Arena has only score rankings (My Score, Top Scores, Submit Score), no online races. Do not open Top Scores: the game crashes there.",
-    "Main menu > N-Gage Application leaves the game for the N-Gage application: do not choose it."
+    "Main menu > N-Gage Application was not tried: in other games this item leaves the game for the N-Gage application, with no way back."
   ],
   "multiplayer": {
     "modes": [

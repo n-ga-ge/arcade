@@ -12,7 +12,7 @@
   "statusNote": "Plays in landscape: the N-Gage and Gameloft logos, the title (2008 on its notice), the main menu, Help, Options, Game Modes, and an Exhibition match Germany against Poland: team, settings and shirts, the stadium and line-ups in 3D, kick-off, passing, running, a goal kick and the pause menu, about 21 fps (the game's own pace). N-Gage Arena (rankings) crashes the game once it is connected.",
   "notes": [
     "Do not open Main menu > N-Gage Arena: it only has score rankings, and the game crashes (panic USER-EXEC 3) as soon as it is connected.",
-    "Main menu > Switch to N-Gage leaves the game for the N-Gage application: do not choose it.",
+    "Main menu > Switch to N-Gage was not tried: in other games this item leaves the game for the N-Gage application, with no way back.",
     "The introduction before a match is skipped with the left soft key (Skip); the match then waits for OK to kick off."
   ],
   "multiplayer": {

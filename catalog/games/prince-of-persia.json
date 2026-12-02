@@ -14,7 +14,7 @@
     "Questions (sound, quit, \"Are you sure?\") are answered with the soft keys: left is yes (✓, top left), right is no (✗, bottom left).",
     "On the main menu the right soft key asks to quit, and the left soft key then quits.",
     "Do not open Main menu > N-Gage Arena: it only has score rankings, waits on \"Connecting... Please wait...\" for ever, and Back from there crashes the game.",
-    "Main menu > N-Gage Application leaves the game for the N-Gage application: do not choose it.",
+    "Main menu > N-Gage Application was not tried: in other games this item leaves the game for the N-Gage application, with no way back.",
     "The keypad is turned for landscape: 8 is left, 2 right, 4 up, 6 down."
   ],
   "multiplayer": {
