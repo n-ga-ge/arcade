@@ -4,7 +4,10 @@
 //
 //   node tools/web/explore.mjs [--game SLUG] [--script] [--port 8080] [--control-port 8091] [--out DIR]
 //                              [--gameplay] [--query "..."] [--log "*:warn"] [--viewport 1280x800] [--dpr 1]
+//                              [--browser firefox]
 //
+//   --browser firefox   Playwright's Firefox instead of Chrome (it needs a display, as in gametest.mjs;
+//                    /trace is Chrome's and does not work there)
 //   --game SLUG      load testdata/games/<SLUG>.zip (see tools/games/pack.py); default is Shadowkey
 //   --script         after the game starts, replay "test.script" from catalog/games/<SLUG>.json
 //   --port           the dev server's port (tools/web/devserver.py)
@@ -31,12 +34,13 @@
 //                                                                 tools/re/hostprof.py; names need a build linked
 //                                                                 with --profiling-funcs)
 //   curl 'http://127.0.0.1:8091/quit'
-import { chromium } from 'playwright';
+import { chromium, firefox } from 'playwright';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { rawRequest, sendRaw } from './controlraw.mjs';
-import { PLATFORM_FILES, platformOf } from './gamecheck.mjs';
+import { FIREFOX_PREFS, PLATFORM_FILES, platformOf } from './gamecheck.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, value, i, all) => {
   if (value.startsWith('--')) acc.push([value.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
@@ -54,8 +58,23 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const root = path.join(TOOLCHAIN, 'chrome', 'chrome');
 const exe = TOOLCHAIN && fs.existsSync(root) ? path.join(root, fs.readdirSync(root).sort().pop(), 'chrome-linux64', 'chrome') : undefined;
-const browser = await chromium.launch({ executablePath: exe, headless: true,
-  args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist'] });
+// Firefox keeps a page's large blobs in files of its temporary folder and leaves
+// them when it is killed; it gets a folder of its own, removed at /quit.
+if (args.browser !== undefined && args.browser !== 'chrome' && args.browser !== 'firefox') {
+  console.error(`--browser is chrome (the default) or firefox, not "${args.browser}"`);
+  process.exit(2);
+}
+const useFirefox = args.browser === 'firefox';
+const firefoxTemp = useFirefox ? fs.mkdtempSync(path.join(os.tmpdir(), 'explore-firefox-')) : null;
+if (firefoxTemp) {
+  // However the session ends: at /quit, by a signal, or because starting failed.
+  process.on('exit', () => fs.rmSync(firefoxTemp, { recursive: true, force: true }));
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1));
+}
+const browser = useFirefox
+  ? await firefox.launch({ headless: true, firefoxUserPrefs: FIREFOX_PREFS, env: { ...process.env, TMPDIR: firefoxTemp } })
+  : await chromium.launch({ executablePath: exe, headless: true,
+    args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const [viewWidth, viewHeight] = String(args.viewport || '1280x800').split('x').map(Number);
 const page = await browser.newPage({ viewport: { width: viewWidth || 1280, height: viewHeight || 800 }, deviceScaleFactor: Number(args.dpr) || 1 });
 const consoleLog = fs.createWriteStream(path.join(outDir, 'console.log'));
@@ -161,6 +180,7 @@ http.createServer(async (req, res) => {
       // The sampling profiler of every thread of the page, the emulator's
       // workers included, as Chrome's performance panel records it.
       const ms = Number(q.ms || 5000);
+      if (useFirefox) throw new Error('/trace is Chrome\'s profiler: start the session without --browser firefox');
       if (!Number.isFinite(ms) || ms <= 0 || ms > 600000) throw new Error(`ms must be a number of milliseconds up to 600000, not "${q.ms}"`);
       const file = path.join(outDir, `${q.name || 'trace'}.trace.json`);
       await browser.startTracing(page, { categories: ['disabled-by-default-v8.cpu_profiler', '__metadata'] });
