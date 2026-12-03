@@ -6,16 +6,136 @@
   "genre": "Racing",
   "uid": "0x101FD42D",
   "variantOf": null,
-  "dump": "Asphalt Urban GT 2 (USA Europe) (EnFrDeEsIt) (v2.0.194)",
-  "status": "broken",
-  "statusNote": "Shows the N-Gage logo for about two seconds, then crashes with an access violation in its own code (reading 0x16392960 at pc 0xE0139588), the same with the recompiler and the interpreter. Just before, it opens the MmcIf device driver, which the emulator only stubs, and reads its protection files (cwivenc.dat, nc.dat, cwp.dat): apparently a check of the memory card that fails here.",
-  "notes": [],
-  "controls": null,
+  "dump": "Asphalt Urban GT 2 (v2.0.194, loader)",
+  "status": "ingame",
+  "statusNote": "Title screen, main menu, options and the key settings work, with music; Arcade > Single Race > a car > a track starts a race that drives in 3D with the speedometer, lap counter and pause menu, at the game's 60 fps. The menus' moving backgrounds and the loading tips are videos, which are not played: they stay still.",
+  "notes": [
+    "Arcade > Single Race picks a category, a car and a track and starts a race; Evolution is the career mode. Options > Key Settings lets you change the keys."
+  ],
+  "multiplayer": {
+    "modes": [
+      "bluetooth"
+    ],
+    "menu": "Multiplayer > Host Game / Join Game",
+    "status": "untested"
+  },
+  "controls": {
+    "source": "The defaults on the game's Options > Key Settings screen (turn left and right, accelerator 5, brakes 7, turbo 2, change view 1, rear view 8, horn 6). Accelerating, steering, changing the view, the pause menu on the right soft key and OK selecting in menus were seen in play; the other keys were not checked.",
+    "actions": {
+      "up": "Move up in menus",
+      "down": "Move down in menus",
+      "left": "Steer left",
+      "right": "Steer right",
+      "ok": "Select in menus",
+      "rsk": "Back in menus; pause menu in a race (Resume Race, Restart Race, Quit Race)",
+      "5": "Accelerate",
+      "7": "Brake",
+      "2": "Turbo (nitro)",
+      "1": "Change view",
+      "8": "Rear view",
+      "6": "Horn"
+    },
+    "keyboard": {
+      "5": [
+        "KeyX",
+        "Digit5",
+        "Numpad5"
+      ],
+      "7": [
+        "KeyZ",
+        "Digit7",
+        "Numpad7"
+      ],
+      "2": [
+        "KeyA",
+        "Digit2",
+        "Numpad2"
+      ],
+      "1": [
+        "KeyC",
+        "Digit1",
+        "Numpad1"
+      ],
+      "rsk": [
+        "Escape",
+        "KeyW"
+      ]
+    },
+    "gamepad": {
+      "5": [
+        "b2",
+        "b7"
+      ],
+      "7": [
+        "b3",
+        "b6"
+      ],
+      "2": [
+        "b1",
+        "b5"
+      ],
+      "1": [
+        "b11"
+      ],
+      "rsk": [
+        "b9",
+        "b8"
+      ]
+    },
+    "notes": [
+      "Racing layout: arrows steer, X accelerates (5), Z brakes (7), A fires the turbo (2), C changes the view (1), Escape pauses; Enter or Space selects in menus. On a gamepad the right trigger or X accelerates, the left trigger or Y brakes, B or the right shoulder fires the turbo, Start pauses."
+    ]
+  },
   "test": {
-    "expect": "broken",
+    "expect": "ingame",
     "script": [
       {
-        "wait": 20000
+        "wait": 25000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 4000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 6000
+      },
+      {
+        "key": "ok",
+        "hold": 100,
+        "wait": 12000
+      },
+      {
+        "key": "5",
+        "hold": 5000,
+        "wait": 200
+      },
+      {
+        "key": "right",
+        "hold": 400,
+        "wait": 100
+      },
+      {
+        "key": "5",
+        "hold": 4000,
+        "wait": 1000
       }
     ]
   }
