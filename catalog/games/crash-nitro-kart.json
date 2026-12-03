@@ -130,83 +130,69 @@
     "expect": "ingame",
     "script": [
       {
-        "wait": 10000
-      },
-      {
-        "key": "rsk",
-        "wait": 2500
-      },
-      {
-        "key": "lsk",
         "wait": 4000
       },
       {
         "key": "rsk",
-        "wait": 2500
+        "hold": 400,
+        "wait": 1600,
+        "repeat": 12
       },
       {
-        "key": "lsk",
-        "wait": 4000
-      },
-      {
-        "key": "rsk",
-        "wait": 2500
-      },
-      {
-        "key": "lsk",
-        "wait": 4000
-      },
-      {
-        "key": "rsk",
-        "wait": 2500
-      },
-      {
-        "key": "lsk",
-        "wait": 4000
-      },
-      {
-        "key": "rsk",
-        "wait": 2500
-      },
-      {
-        "key": "lsk",
-        "wait": 4000
-      },
-      {
-        "key": "rsk",
-        "wait": 2500
-      },
-      {
-        "key": "lsk",
-        "wait": 4000
-      },
-      {
-        "key": "rsk",
-        "wait": 2500
-      },
-      {
-        "key": "lsk",
-        "wait": 4000
-      },
-      {
-        "key": "rsk",
-        "wait": 2500
-      },
-      {
-        "key": "lsk",
-        "wait": 4000
+        "key": "5",
+        "hold": 400,
+        "wait": 3000
       },
       {
         "key": "down",
+        "hold": 250,
         "wait": 2000
       },
       {
-        "key": "lsk",
-        "wait": 4000,
-        "repeat": 5
+        "key": "5",
+        "hold": 400,
+        "wait": 3500,
+        "repeat": 4
       },
       {
-        "wait": 12000
+        "key": "5",
+        "hold": 400,
+        "wait": 10000,
+        "repeat": 2
+      },
+      {
+        "key": "rsk",
+        "hold": 400,
+        "wait": 1600,
+        "repeat": 7
+      },
+      {
+        "key": "5",
+        "hold": 400,
+        "wait": 3000
+      },
+      {
+        "key": "down",
+        "hold": 250,
+        "wait": 2000
+      },
+      {
+        "key": "5",
+        "hold": 400,
+        "wait": 3500,
+        "repeat": 4
+      },
+      {
+        "key": "5",
+        "hold": 400,
+        "wait": 10000,
+        "repeat": 2
+      },
+      {
+        "key": "5",
+        "hold": 400,
+        "wait": 2000,
+        "repeat": 2
       },
       {
         "key": "5",
