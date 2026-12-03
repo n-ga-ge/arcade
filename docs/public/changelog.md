@@ -4,6 +4,12 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 3 December 2026
+
+- **10:15** Asphalt: Urban GT 2 plays: it no longer stops on the N-Gage logo,
+  and races drive at the game's 60 frames a second, with its music. The
+  game's page lists its keys.
+
 ## 2 December 2026
 
 - **23:07** Seventeen more N-Gage 2.0 games: Age of Empires III, AMF Bowling
