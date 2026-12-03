@@ -70,11 +70,12 @@ test('flat-out stretches are found with what ran in them', () => {
   ];
   const found = flatOut(withBusy(readings(steps)));
   assert.equal(found.length, 1);
-  assert.deepEqual(found[0], { fromMs: 1500, toMs: 4500, ms: 3000, busyMs: 3000, instructionsM: 2400, mips: 800, compiledShare: 0.5 });
+  assert.deepEqual(found[0], { fromMs: 1500, toMs: 4500, ms: 3000, busyMs: 3000, instructionsM: 2400, mips: 800, compiledShare: 0.5, open: false });
   // A stretch that is still going when the readings end counts.
   const open = flatOut(withBusy(readings([...steps, ...Array.from({ length: 20 }, () => ({ busy: 1, mips: 50 }))])));
   assert.equal(open.length, 2);
   assert.equal(open[1].ms, 2000);
+  assert.equal(open[1].open, true);
   assert.equal(flatOut(withBusy(readings(steps)), 2000)[0].fromMs, 1900);
 });
 
@@ -105,6 +106,9 @@ test('a run is summed up from marks, states and readings', () => {
   assert.equal(run.stretches.length, 1);
   assert.equal(run.afterLastKey.ms, 2000);
   assert.equal(run.afterLastKey.instructionsM, 1200);
+  // A stretch that was under way when the last key went down is not that key's.
+  const early = summarize({ marks: { 'game-installed': 1450, launched: 1500 }, states, readings: readings(steps), keys: [{ key: 'a', at: 6000 }] });
+  assert.equal(early.afterLastKey, null);
   assert.equal(run.frames, 90);
   // Nothing launched: nothing to say but the frames.
   const none = summarize({ marks: {}, states, readings: readings(steps) });
@@ -121,10 +125,13 @@ test('the tables give every run and the median', () => {
     slug: 'game', browser: 'chrome', side, label, n, error, installedMs: 10, launchedMs: launched, firstFrameMs: launched + 5, settledMs: null,
     atLaunch: { busyMs: launched - 100, compileMs: 3 }, atSettled: null, afterLastKey: null, steps: { page: 100 + n, emulator: 300 },
   });
-  const records = [record('a', 'old', 1, 900), record('b', 'new', 1, 700), record('b', 'new', 2, 800), record('a', 'old', 2, 1000), record('a', 'old', 3, 0, 'the page reported: no')];
+  // Grouped by label, not by side: another run's records with other labels stay apart.
+  const records = [record('a', 'old', 1, 900), record('b', 'new', 1, 700), record('b', 'new', 2, 800), record('a', 'old', 2, 1000), record('a', 'old', 3, 0, 'the page reported: no'),
+    record('a', 'base', 1, 5000)];
   const text = table(records);
   assert.match(text, /\| game \| chrome \| old \(1 failed\) \| 10, 10: \*\*10\*\* \| 900, 1000: \*\*950\*\* \|/);
   assert.match(text, /\| game \| chrome \| new \| 10, 10: \*\*10\*\* \| 700, 800: \*\*750\*\* \|/);
   assert.doesNotMatch(text, /\| settled \|/);
+  assert.match(text, /\| game \| chrome \| base \| 10: \*\*10\*\* \| 5000: \*\*5000\*\* \|/);
   assert.match(stepsTable(records), /\| game \| chrome \| old \| 101, 102: \*\*102\*\* \| 300, 300: \*\*300\*\* \|/);
 });

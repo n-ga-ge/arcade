@@ -25,12 +25,15 @@
 //                      --against the same build is started both ways
 //   --label A,B        what the two are called in the tables (default: a,b)
 //   --seconds N        how long a start is watched after the page opened
-//                      (default 25); a run ends two seconds after the game
-//                      has settled, if that is sooner
+//                      (default 25), and at least fifteen seconds from the
+//                      game's first frame; a run ends two seconds after the
+//                      game has settled, if that is sooner
 //   --script           replay the entry's key script (test.script) once the
-//                      game runs, and watch until it is through: for the
-//                      stretches in which a game loads (the first that ends
-//                      after the script's last key is "load after last key")
+//                      game runs, and watch until it is through and the game
+//                      has settled again (a minute more at most): for the
+//                      stretches in which a game loads (the first that
+//                      begins with the script's last key is "load after last
+//                      key")
 //   --visit again      start each build once without measuring and then
 //                      measure in the same browser profile: the downloads
 //                      come from the page's own store and the saves are
@@ -160,6 +163,8 @@ const SAMPLE_MS = 50;
 const DIAG_MS = 100;
 const ANSWER_MS = 30000;
 const SETTLED_EXTRA_MS = 2000;
+const WATCHED_LEAST_MS = 15000;
+const AFTER_SCRIPT_MS = 60000;
 const CONSOLE_KEPT = 400;
 
 // --- servers and browser -----------------------------------------------------------------
@@ -338,7 +343,7 @@ async function start(entry, slug, side, context, logFile) {
     });
 
     // Until the game runs and has drawn.
-    const limit = seconds * 1000;
+    let limit = seconds * 1000;
     let state = await probe();
     while (!(state.app && state.frames > 0)) {
       if (state.error) throw new Error(`the page reported: ${state.status}`);
@@ -346,6 +351,8 @@ async function start(entry, slug, side, context, logFile) {
       await guard(sleep(100));
       state = await probe();
     }
+    // A start that took most of the time allowed is watched on for a while.
+    limit = Math.max(limit, state.now + WATCHED_LEAST_MS);
 
     const keys = [];
     if (script) {
@@ -364,6 +371,15 @@ async function start(entry, slug, side, context, logFile) {
       }
       state = await probe();
       if (state.ended) throw new Error('the game ended by itself during its key script');
+      // What the last key set off may still be under way (a level that
+      // loads): until the thread has settled, so that the stretch is whole.
+      const until = state.now + AFTER_SCRIPT_MS;
+      while (!state.settled && state.now < until) {
+        if (state.error) throw new Error(`the page reported: ${state.status}`);
+        if (state.ended) throw new Error('the game ended by itself after its key script');
+        await guard(sleep(200));
+        state = await probe();
+      }
     } else {
       // Until the game has settled, and a little longer, or the time is up.
       let settledAt = null;
@@ -436,13 +452,17 @@ async function main() {
     const contextOf = async (side) => {
       if (visit === 'first') return browser.newContext({ viewport: { width: 1280, height: 800 } });
       if (!contexts.has(side.side)) {
-        // A visit that is not measured fills the page's stores.
+        // A visit that is not measured fills the page's stores. Only a
+        // profile whose first visit went through is measured in.
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-        contexts.set(side.side, context);
         console.log(`${slug} ${side.label}: a first visit, not measured`);
-        await start(entry, slug, side, context, path.join(outDir, `${slug}-${browserName}-${side.label}.log`)).catch((error) => {
+        try {
+          await start(entry, slug, side, context, path.join(outDir, `${slug}-${browserName}-${side.label}.log`));
+        } catch (error) {
+          await withTimeout(context.close(), 15000, 'closing the profile').catch(() => {});
           throw new Error(`the first visit failed: ${firstLine(error)}`);
-        });
+        }
+        contexts.set(side.side, context);
       }
       return contexts.get(side.side);
     };

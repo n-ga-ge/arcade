@@ -20,6 +20,7 @@ export const SETTLED_WINDOW_MS = 1000;
 // the game is loading, and its length is the emulator's speed.
 export const FLAT_OUT_SHARE = 0.9;
 export const FLAT_OUT_LEAST_MS = 1500;
+const KEY_SLACK_MS = 300;
 
 const number = (value) => (Number.isFinite(value) ? value : 0);
 
@@ -103,11 +104,13 @@ export function settledAt(readings, from) {
 
 // The stretches after `from` in which the thread ran flat out: consecutive
 // readings with at least FLAT_OUT_SHARE of the time worked, FLAT_OUT_LEAST_MS
-// and longer. { fromMs, toMs, ms, instructionsM, mips, compiledShare }.
+// and longer. { fromMs, toMs, ms, instructionsM, mips, compiledShare, open };
+// `open` says that the stretch was still going when the readings ended, so
+// its length is not the whole of it.
 export function flatOut(readings, from = 0) {
   const stretches = [];
   let first = null;
-  const close = (last) => {
+  const close = (last, open = false) => {
     if (first === null) return;
     const a = readings[first];
     const b = readings[last];
@@ -122,6 +125,7 @@ export function flatOut(readings, from = 0) {
         instructionsM: Math.round(instructions / 1e6),
         mips: Math.round(instructions / 1e6 / (ms / 1000)),
         compiledShare: instructions > 0 ? Math.round(((b.compiled - a.compiled) / instructions) * 100) / 100 : null,
+        open,
       });
     }
     first = null;
@@ -131,7 +135,7 @@ export function flatOut(readings, from = 0) {
     if (flat && first === null) first = i - 1;
     if (!flat) close(i - 1);
   }
-  close(readings.length - 1);
+  close(readings.length - 1, true);
   return stretches;
 }
 
@@ -168,10 +172,11 @@ export function summarize({ marks = {}, states = [], startup = null, readings = 
   const steps = {};
   for (const step of (startup && startup.steps) || []) steps[step.id] = step.ms;
   const stretches = flatOut(timeline, launched ?? 0);
-  // The stretch a key press of the script set off: the first that begins
-  // after the script's last key went down.
+  // The stretch the script's last key press set off: the first that begins
+  // once that key went down (or within KEY_SLACK_MS before: the readings
+  // are a tenth of a second apart).
   const lastKey = keys.length ? keys[keys.length - 1].at : null;
-  const afterKey = lastKey === null ? null : stretches.find((stretch) => stretch.toMs > lastKey) || null;
+  const afterKey = lastKey === null ? null : stretches.find((stretch) => stretch.fromMs >= lastKey - KEY_SLACK_MS) || null;
   return {
     steps,
     totalMs: startup && Number.isFinite(startup.totalMs) ? startup.totalMs : null,
@@ -204,7 +209,7 @@ export const COLUMNS = [
   ['busy at launch', (run) => (run.atLaunch ? run.atLaunch.busyMs : null)],
   ['busy at settled', (run) => (run.atSettled ? run.atSettled.busyMs : null)],
   ['compiling by then', (run) => (run.atSettled ? run.atSettled.compileMs : run.atLaunch ? run.atLaunch.compileMs : null)],
-  ['load after last key', (run) => (run.afterLastKey ? run.afterLastKey.ms : null)],
+  ['load after last key', (run) => (run.afterLastKey && !run.afterLastKey.open ? run.afterLastKey.ms : null)],
 ];
 
 // The table of a result: for each game, browser and side every run's value
@@ -212,7 +217,7 @@ export const COLUMNS = [
 export function table(records) {
   const groups = new Map();
   for (const record of records) {
-    const key = `${record.slug}\u0000${record.browser}\u0000${record.side}`;
+    const key = `${record.slug}\u0000${record.browser}\u0000${record.label}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(record);
   }
@@ -242,7 +247,7 @@ export function stepsTable(records) {
   const names = [];
   for (const record of records) {
     if (record.error) continue;
-    const key = `${record.slug}\u0000${record.browser}\u0000${record.side}`;
+    const key = `${record.slug}\u0000${record.browser}\u0000${record.label}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(record);
     for (const name of Object.keys(record.steps || {})) if (!names.includes(name)) names.push(name);
