@@ -649,6 +649,9 @@ static void process_setup(rng &r, test_case &c) {
     static const u32 sizes[] = { 8, 8, 8, 4096, 0x100000, 0xFFFFFFFFu };
     c.imb_size = sizes[r.below(6)];
     c.tune.forget_most = r.chance(80) ? 0xFFFFFFFFu : (r.chance(50) ? 65536 : 4);
+    // A block of a page whose code was rewritten asks sooner: one entry, or
+    // a few, short of the case's threshold, or as late as any other.
+    c.tune.rewritten_threshold = r.chance(70) ? 1 + r.below(3) : 60;
     if (!c.hook_addrs.empty() && r.chance(50)) {
         const u32 count = static_cast<u32>(c.slices.size());
         c.hooks_from = r.chance(70) ? 1 + r.below(count) : 0;
@@ -1295,8 +1298,9 @@ int main(int argc, char **argv) {
     std::printf("    functions thrown away because their code changed %llu; regions compiled for all address spaces %llu, "
                 "blocks given their function when they were translated %llu, times the translations started again and the functions stayed %llu\n",
         (unsigned long long)t.forgotten, (unsigned long long)t.shared, (unsigned long long)t.adopted, (unsigned long long)t.kept);
-    std::printf("    blocks of all address spaces entered under a process with code of its own %llu, kept blocks taken off a function that went %llu\n",
-        (unsigned long long)t.aliased, (unsigned long long)t.unhooked);
+    std::printf("    blocks of all address spaces entered under a process with code of its own %llu, kept blocks taken off a function that went %llu, "
+                "blocks of rewritten code that asked sooner %llu\n",
+        (unsigned long long)t.aliased, (unsigned long long)t.unhooked, (unsigned long long)t.eager);
     std::printf("    by kind, compared of made:");
     for (int k = 0; k < KIND_COUNT; k++) {
         std::printf(" %s %llu of %llu%s", KIND_NAMES[k], (unsigned long long)g_compared[k], (unsigned long long)g_made[k], k + 1 < KIND_COUNT ? "," : "\n");
@@ -1310,9 +1314,9 @@ int main(int argc, char **argv) {
         return 1;
     }
     // The ways compiled code is kept and found again must have been taken.
-    if (count >= 2000 && (!t.forgotten || !t.shared || !t.adopted || !t.kept || !t.aliased || !t.unhooked)) {
+    if (count >= 2000 && (!t.forgotten || !t.shared || !t.adopted || !t.kept || !t.aliased || !t.unhooked || !t.eager)) {
         std::printf("FAILED: no case reached one of: code forgotten by range, a function shared between address spaces, a block adopted, functions kept, "
-                    "a shared block entered under a process of its own, a kept block taken off a function that went\n");
+                    "a shared block entered under a process of its own, a kept block taken off a function that went, a block of rewritten code that asked sooner\n");
         return 1;
     }
     // A generator that makes programs the first pass throws out tests nothing,

@@ -28,6 +28,9 @@
 //                      (default 25), and at least fifteen seconds from the
 //                      game's first frame; a run ends two seconds after the
 //                      game has settled, if that is sooner
+//   --full             watch every start for all of --seconds, also when the
+//                      game has settled before (to count how often a game
+//                      quits by itself in its first seconds)
 //   --script           replay the entry's key script (test.script) once the
 //                      game runs, and watch until it is through and the game
 //                      has settled again (a minute more at most): for the
@@ -85,13 +88,13 @@ import { START_KIND, START_VERSION, reading, stepsTable, summarize, table } from
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OPTIONS = {
   game: 'value', games: 'value', out: 'value', runs: 'value', browser: 'value', bin: 'value', against: 'value', shell: 'value',
-  'against-shell': 'value', query: 'value', 'against-query': 'value', label: 'value', seconds: 'value', script: 'flag', visit: 'value',
+  'against-shell': 'value', query: 'value', 'against-query': 'value', label: 'value', seconds: 'value', script: 'flag', full: 'flag', visit: 'value',
   port: 'value', assets: 'value', verbose: 'flag',
 };
 
 function usage(message) {
   console.error(`${message}\nusage: node tools/web/starttime.mjs (--game SLUG | --games a,b) --out DIR [--runs 5] [--browser chrome|firefox|chrome-software]`
-    + ' [--bin DIR] [--against DIR] [--shell DIR] [--against-shell DIR] [--query Q] [--against-query Q] [--label a,b] [--seconds 25] [--script]'
+    + ' [--bin DIR] [--against DIR] [--shell DIR] [--against-shell DIR] [--query Q] [--against-query Q] [--label a,b] [--seconds 25] [--full] [--script]'
     + ' [--visit first|again] [--port N] [--assets DIR] [--verbose]');
   process.exit(2);
 }
@@ -387,7 +390,7 @@ async function start(entry, slug, side, context, logFile) {
         if (state.error) throw new Error(`the page reported: ${state.status}`);
         if (state.ended) throw new Error('the game ended by itself');
         if (state.settled && settledAt === null) settledAt = state.now;
-        if (settledAt !== null && state.now - settledAt >= SETTLED_EXTRA_MS) break;
+        if (!args.full && settledAt !== null && state.now - settledAt >= SETTLED_EXTRA_MS) break;
         await guard(sleep(200));
         state = await probe();
       }
