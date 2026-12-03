@@ -40,7 +40,10 @@
 //   --visit again      start each build once without measuring and then
 //                      measure in the same browser profile: the downloads
 //                      come from the page's own store and the saves are
-//                      there, as for a visitor who comes back. The default,
+//                      there, as for a visitor who comes back (every start
+//                      ends with the saves written, which a start shorter
+//                      than the ten seconds between two writes would not
+//                      have had). The default,
 //                      `first`, is a fresh profile every time
 //   --port N           the first of the two ports for the dev servers this
 //                      tool starts (default: free ones)
@@ -412,6 +415,15 @@ async function start(entry, slug, side, context, logFile) {
       return { ...window.__starttime, marks, startup, renderer: support && support.webgl ? support.webgl.renderer : null };
     }, null, 'the readings');
     const readings = kept.diags.map((item) => reading(item.at, item.diag));
+    // A visitor who comes back has played, and the emulator has written the
+    // phone's memory to the browser's store meanwhile (every ten seconds). A
+    // start that is over sooner would leave the store empty, and the next
+    // start would bring nothing back from it, as on a first visit: so the
+    // store is written here, after everything was read.
+    if (visit === 'again') {
+      const stored = await ask(() => window.eka2l1.save(), null, 'writing the saves');
+      if (!stored) throw new Error('the saves were not written (is the page keeping any?)');
+    }
     return { ...summarize({ marks: kept.marks, states: kept.states, startup: kept.startup, readings, keys }), renderer: kept.renderer, raw: { marks: kept.marks, readings, keys } };
   } finally {
     fs.writeFileSync(logFile, `${lines.join('\n')}\n`);
