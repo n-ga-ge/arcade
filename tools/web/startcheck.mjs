@@ -43,7 +43,11 @@ export function reading(at, diag) {
     deferred: number(recompiler.deferred),
     flushes: number(recompiler.flushes),
     blocks: number(cache.blocks),
-    clears: number(cache.clears) + number(cache.flushes),
+    cacheBytes: number(cache.bytes),
+    // Times every translation was thrown away: because guest code changed
+    // or a hook was placed (clears), and because the cache was full (fills).
+    clears: number(cache.clears),
+    fills: number(cache.flushes),
     frames: number(diag && diag.graphics && diag.graphics.frames),
   };
 }
@@ -156,7 +160,9 @@ export function summarize({ marks = {}, states = [], startup = null, readings = 
       regions: found.regions,
       deferred: found.deferred,
       blocks: found.blocks,
+      cacheMB: Math.round(found.cacheBytes / 104857.6) / 10,
       clears: found.clears,
+      fills: found.fills,
     };
   };
   const steps = {};

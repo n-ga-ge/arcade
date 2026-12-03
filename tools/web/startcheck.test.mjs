@@ -11,7 +11,7 @@ function readings(steps, { from = 1000, stepMs = 100 } = {}) {
   let idleUs = 0;
   let instructions = 0;
   let compiled = 0;
-  list.push({ at: from, clockUs, idleUs, pausedUs: 0, slices: 0, instructions, compiled, compileUs: 0, regions: 0, deferred: 0, blocks: 0, clears: 0, frames: 0 });
+  list.push({ at: from, clockUs, idleUs, pausedUs: 0, slices: 0, instructions, compiled, compileUs: 0, regions: 0, deferred: 0, blocks: 0, cacheBytes: 0, clears: 0, fills: 0, frames: 0 });
   steps.forEach((step, index) => {
     clockUs += stepMs * 1000;
     idleUs += (1 - step.busy) * stepMs * 1000;
@@ -19,7 +19,7 @@ function readings(steps, { from = 1000, stepMs = 100 } = {}) {
     compiled += (step.mips || 0) * 1e6 * (stepMs / 1000) * (step.compiled ?? 1);
     list.push({
       at: from + (index + 1) * stepMs, clockUs, idleUs, pausedUs: 0, slices: index + 1, instructions, compiled, compileUs: (index + 1) * 1000, regions: index + 1,
-      deferred: 0, blocks: 10 * (index + 1), clears: 0, frames: index,
+      deferred: 0, blocks: 10 * (index + 1), cacheBytes: 1048576, clears: 0, fills: 0, frames: index,
     });
   });
   return list;
@@ -27,10 +27,10 @@ function readings(steps, { from = 1000, stepMs = 100 } = {}) {
 
 test('a reading takes what the diagnostics give and nothing else', () => {
   const made = reading(1234, {
-    speed: { clockUs: 10, idleUs: 4, pausedUs: 1, slices: 3, instructions: 99, calls: 5, callUs: 2, recompiler: { instructions: 90, compileUs: 7, regions: 2, deferred: 1, flushes: 0 }, cache: { blocks: 12, clears: 1, flushes: 2 } },
+    speed: { clockUs: 10, idleUs: 4, pausedUs: 1, slices: 3, instructions: 99, calls: 5, callUs: 2, recompiler: { instructions: 90, compileUs: 7, regions: 2, deferred: 1, flushes: 0 }, cache: { blocks: 12, bytes: 2097152, clears: 1, flushes: 2 } },
     graphics: { frames: 8 },
   });
-  assert.deepEqual(made, { at: 1234, clockUs: 10, idleUs: 4, pausedUs: 1, slices: 3, instructions: 99, calls: 5, callUs: 2, compiled: 90, compileUs: 7, regions: 2, deferred: 1, flushes: 0, blocks: 12, clears: 3, frames: 8 });
+  assert.deepEqual(made, { at: 1234, clockUs: 10, idleUs: 4, pausedUs: 1, slices: 3, instructions: 99, calls: 5, callUs: 2, compiled: 90, compileUs: 7, regions: 2, deferred: 1, flushes: 0, blocks: 12, cacheBytes: 2097152, clears: 1, fills: 2, frames: 8 });
   assert.equal(reading(1, {}).instructions, 0);
 });
 
