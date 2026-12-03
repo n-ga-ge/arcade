@@ -12,14 +12,17 @@
 // neither understands), loops, calls and returns, calls between ARM and Thumb, hooks,
 // system calls that stop the processor, flip a flag or return to LR (as an EKA1 kernel
 // makes them), the interpreter's bulk loop, a loop that rewrites a function it calls and
-// says so with a system call that stands for IMB_Range, and the benchmark's guest
-// program as a long run. The machine's data pages are scattered in host memory, and one
+// says so with a system call that stands for IMB_Range, a routine that has a stand-in
+// (host code that does its work, called from compiled code as from the interpreter),
+// and the benchmark's guest program as a long run. The machine's data pages are scattered in host memory, and one
 // of them may only be read (machine::at, machine::read_only).
 //
 // A program that jumps out of its code, or writes into it without saying so, is left
 // out: there the two may rightly differ, because each reads the changed code at a
 // different moment and nothing told them to throw their translations away.
 #include <cpu/dyncom/arm_dyncom.h>
+#include <cpu/dyncom/armstate.h>
+#include <cpu/dyncom/standin.h>
 #include <cpu/dyncom/wasmjit/wasmjit.h>
 
 #include <algorithm>
@@ -212,9 +215,9 @@ bool monitor::store(u32 addr, T value) {
     return m->wr(addr, &value);
 }
 
-enum case_kind { KIND_WORKLOAD, KIND_ARM, KIND_THUMB, KIND_INTERWORKING, KIND_BULK, KIND_SMC, KIND_COUNT };
+enum case_kind { KIND_WORKLOAD, KIND_ARM, KIND_THUMB, KIND_INTERWORKING, KIND_BULK, KIND_SMC, KIND_STANDIN, KIND_COUNT };
 static const char *const KIND_NAMES[KIND_COUNT] = { "benchmark guest", "random ARM", "random Thumb", "ARM and Thumb", "bulk loop",
-    "code that changes itself" };
+    "code that changes itself", "a routine with a stand-in" };
 
 
 struct test_case {
@@ -310,6 +313,8 @@ static std::vector<snap> execute(machine &m, const test_case &c, bool recompile)
 // depends on where the interpreter's blocks happen to start (an instruction that
 // writes R15 on the side, which the interpreter does not take for a branch), and then
 // the recompiler, which moves those starts, cannot be held to it.
+static u64 g_base_r15 = 0; // cases left out for writing a base back into R15
+
 static bool first_pass(machine &m, const test_case &c, std::vector<snap> &trace) {
     arm::wasmjit::set_enabled(false);
     load(m, c);
@@ -354,6 +359,24 @@ static bool first_pass(machine &m, const test_case &c, std::vector<snap> &trace)
             // A coprocessor instruction made of random bits: the interpreter's VFP
             // block transfers index its register file with whatever the word says.
             if (!m.core->is_thumb_mode() && (((w >> 25) & 7) == 6 || ((w >> 24) & 15) == 14)) return false;
+            // A load or store that writes its base back, with R15 for the base: the
+            // interpreter then adds the instruction's length to what was written, and
+            // where execution stops right after it (a slice of one instruction), R15 is
+            // that sum when the instruction was translated in a block and the sum
+            // aligned when it was translated alone. Which of the two it was depends on
+            // where blocks began, which compiled code changes (it hands an instruction
+            // it does not compile to the interpreter as the start of a block). The
+            // comparison of stepping and blocks below does not see it, so by rule:
+            if (!m.core->is_thumb_mode() && ((w >> 16) & 15) == 15) {
+                const bool single = ((w >> 26) & 3) == 1 && !((w & (1u << 25)) && (w & 0x10)); // not the media instructions
+                const bool misc = ((w >> 25) & 7) == 0 && (w & 0x90) == 0x90 && (w & 0x60) != 0;
+                const bool multiple = ((w >> 25) & 7) == 4;
+                const bool back = (single || misc) ? (!((w >> 24) & 1) || ((w >> 21) & 1)) : (multiple && ((w >> 21) & 1));
+                if (back) {
+                    g_base_r15++;
+                    return false;
+                }
+            }
             if (g_verbose) {
                 std::printf("    step %llu: pc=%08x word=%08x %s cpsr=%08x r7=%08x r13=%08x r14=%08x\n", (unsigned long long)step_number, pc, w,
                     m.core->is_thumb_mode() ? "T" : "A", m.core->get_cpsr(), m.core->get_reg(7), m.core->get_reg(13), m.core->get_reg(14));
@@ -389,6 +412,10 @@ static void describe(const test_case &c) {
         c.tune.batch_bytes, c.tune.defer_all_but_one_in ? c.tune.defer_all_but_one_in : 1, c.tune.link ? (c.tune.page_table ? "linked, page table" : "linked, TLB") : (c.tune.page_table ? "not linked, page table" : "not linked, TLB"));
     std::printf("  registers: %u, system calls %s%s\n", c.tune.registers, c.tune.system_calls ? "compiled" : "interpreted",
         c.calls_return ? ", returning to LR" : "");
+    std::printf("  access groups %s (span %u, at least %u accesses), %s, branch hints %s, steps %s\n",
+        c.tune.access_groups ? "on" : "off", c.tune.group_span, c.tune.group_least,
+        c.tune.aligned_test ? "one test for an aligned access" : "two tests for every access", c.tune.branch_hints ? "on" : "off",
+        c.tune.direct_steps ? "with the room and the flags as arguments" : "through the state");
     std::printf("  start:");
     for (int i = 0; i < 16; i++) std::printf(" r%d=%08x", i, c.reg[i]);
     std::printf(" flags=%08x\n  slices:", c.flags);
@@ -571,6 +598,13 @@ static void common_setup(rng &r, test_case &c, u32 total_hint) {
     c.tune.system_calls = !r.chance(25);
     c.tune.split_transfers = !r.chance(25);
     c.tune.exclusive = !r.chance(25);
+    c.tune.access_groups = !r.chance(25); // accesses through one base that find their page together
+    static const u32 spans[] = { 8, 24, 64, 256, 256, 2048 };
+    c.tune.group_span = spans[r.below(6)];
+    c.tune.group_least = 2 + r.below(3);
+    c.tune.aligned_test = !r.chance(25); // one test for an aligned access, or the two for every access
+    c.tune.branch_hints = !r.chance(25); // the module says which branches are rare
+    c.tune.direct_steps = !r.chance(30); // the room and the flags go from function to function as arguments
     c.calls_return = r.chance(35);
     c.tune.registers = r.below(4); // registers in locals and written through, stored where a function is left, or kept in the state
     c.tune.hold_after_flushes = false; // every case throws the translations away
@@ -651,6 +685,25 @@ static u32 a_load_store(rng &r) {
     return w;
 }
 
+// A function's variable or an object's field: [Rn, #offset] with nothing written back,
+// mostly through one base and close to its neighbours, so that a block has several that
+// the recompiler looks up together (its access groups). The pointers lie next to and
+// across page boundaries often enough for the groups to fail as well.
+static u32 a_frame_access(rng &r) {
+    const u32 rn = r.chance(70) ? 9 : (r.chance(50) ? 13 : a_base(r));
+    const u32 load = r.chance(55);
+    const u32 rd = load ? a_dest(r) : a_reg(r);
+    const u32 up = r.below(2);
+    const u32 kind = r.below(10);
+    if (kind < 7) { // a word, or a byte
+        const u32 off = r.chance(80) ? r.below(24) * 4 : r.below(300);
+        return (a_cond(r) << 28) | (1u << 26) | (1u << 24) | (up << 23) | (static_cast<u32>(kind == 6) << 22) | (load << 20) | (rn << 16) | (rd << 12) | off;
+    }
+    const u32 off = r.below(64); // a halfword, or a signed load
+    return (a_cond(r) << 28) | (1u << 24) | (up << 23) | (1u << 22) | (load << 20) | (rn << 16) | (rd << 12) | ((off & 0xF0) << 4) | 0x90
+        | ((load ? 1 + r.below(3) : 1) << 5) | (off & 15);
+}
+
 static u32 a_load_store_misc(rng &r) {
     u32 w = (a_cond(r) << 28) | (r.below(2) << 24) | (r.below(2) << 23) | (r.below(2) << 22) | (r.chance(30) << 21) | (r.below(2) << 20)
         | (a_base(r) << 16) | 0x90 | ((1 + r.below(3)) << 5);
@@ -727,7 +780,8 @@ static u32 a_other(rng &r) {
 
 static u32 a_instruction(rng &r, u32 at, u32 lo, u32 hi) {
     const u32 x = r.below(100);
-    if (x < 44) return a_data_processing(r);
+    if (x < 36) return a_data_processing(r);
+    if (x < 44) return a_frame_access(r);
     if (x < 50) return a_multiply(r);
     if (x < 70) return a_load_store(r);
     if (x < 78) return a_load_store_misc(r);
@@ -1149,6 +1203,122 @@ static test_case workload_case(rng &r, bool thumb) {
     return c;
 }
 
+// ---------------------------------------------------------------------------
+// A routine with a stand-in
+// ---------------------------------------------------------------------------
+
+// The emulator has host code for some routines of the firmware (cpu/dyncom/standin.h),
+// and compiled code calls it in front of the routine's block: the flags and the program
+// counter go to the state first, the instructions it stood in for are counted, and
+// execution goes on wherever it left the program counter, or with the routine's own
+// code when it declines. The firmware is not here, so the test has a routine of its
+// own, at a fixed place, and a stand-in for it that declines one call in four:
+//
+//     add r0, r0, r1 ; eor r0, r0, r0, ror #7 ; subs r2, r2, #1 ; bx lr
+//
+// The programs that call it are tame (they never leave their code), because with a
+// stand-in a single step is not one instruction and the first pass cannot count.
+static constexpr u32 FN_INDEX = 0x300; // the routine's place, in words from CODE
+static const u32 FN_CODE[4] = { 0xE0800001u, 0xE02003E0u, 0xE2522001u, 0xE12FFF1Eu };
+static u64 g_standin_ran = 0, g_standin_declined = 0;
+
+static std::uint32_t fn_standin(ARMul_State *cpu, std::uint32_t) {
+    if ((cpu->Reg[1] & 3) == 3) {
+        g_standin_declined++;
+        return 0; // nothing changed: the routine's own code runs
+    }
+    g_standin_ran++;
+    u32 r0 = cpu->Reg[0] + cpu->Reg[1];
+    r0 ^= (r0 >> 7) | (r0 << 25);
+    const u32 before = cpu->Reg[2], after = before - 1;
+    cpu->Reg[0] = r0;
+    cpu->Reg[2] = after;
+    cpu->NFlag = after >> 31;
+    cpu->ZFlag = after == 0;
+    cpu->CFlag = before >= 1;
+    cpu->VFlag = ((before ^ 1) & (before ^ after)) >> 31;
+    const u32 lr = cpu->Reg[14];
+    cpu->TFlag = lr & 1; // as BX does
+    cpu->Reg[15] = lr & ~1u;
+    return 4;
+}
+
+static u32 tame_cond(rng &r) {
+    return r.chance(70) ? 14 : r.below(15);
+}
+
+static u32 tame_instruction(rng &r, u32 at) {
+    const u32 x = r.below(100);
+    if (x < 12) return 0xEB000000u | ((FN_INDEX - (at + 2)) & 0xFFFFFF); // bl routine
+    if (x < 16) return (r.below(14) << 28) | 0x0B000000u | ((FN_INDEX - (at + 2)) & 0xFFFFFF); // the same, on a condition
+    if (x < 50) {
+        // Data processing into r0 to r6: the pointers, the counter and the link stay.
+        const u32 opcode = r.below(16);
+        const u32 s = (opcode >= 8 && opcode <= 11) ? 1 : r.chance(45);
+        u32 op2 = 0;
+        switch (r.below(3)) {
+        case 0: op2 = (1u << 25) | (r.below(16) << 8) | r.below(256); break;
+        case 1: op2 = r.below(13); break;
+        default: op2 = r.below(13) | (r.below(4) << 5) | (r.below(32) << 7); break;
+        }
+        return (tame_cond(r) << 28) | (opcode << 21) | (s << 20) | (r.below(13) << 16) | (r.below(7) << 12) | op2;
+    }
+    // A variable in a frame or a field of an object: through r9 mostly, close together,
+    // which is what the recompiler's access groups are made of.
+    const u32 rn = r.chance(70) ? 9 : (r.chance(50) ? 13 : 8 + r.below(4));
+    const u32 load = r.chance(55);
+    const u32 rd = load ? r.below(7) : r.below(13);
+    const u32 up = r.below(2);
+    if (r.chance(70)) {
+        const u32 off = r.chance(80) ? r.below(24) * 4 : r.below(300);
+        return (tame_cond(r) << 28) | (1u << 26) | (1u << 24) | (up << 23) | (static_cast<u32>(r.chance(15)) << 22) | (load << 20) | (rn << 16) | (rd << 12) | off;
+    }
+    const u32 off = r.below(64);
+    return (tame_cond(r) << 28) | (1u << 24) | (up << 23) | (1u << 22) | (load << 20) | (rn << 16) | (rd << 12) | ((off & 0xF0) << 4) | 0x90
+        | ((load ? 1 + r.below(3) : 1) << 5) | (off & 15);
+}
+
+static test_case standin_case(rng &r) {
+    test_case c;
+    c.kind = KIND_STANDIN;
+    c.what = "a routine with a stand-in";
+    fill_data(r, c.image);
+    for (u32 i = 0; i < CODE_SIZE / 4; i++) put32(c.image, i, ARM_IDLE);
+    for (u32 k = 0; k < 4; k++) put32(c.image, FN_INDEX + k, FN_CODE[k]);
+
+    const u32 len = 12 + r.below(40);
+    u32 i = 0;
+    while (i < len) {
+        if (r.chance(15) && i + 6 < len) {
+            // A counted loop: mov r7, #n; body; subs r7, r7, #1; bne body
+            const u32 body = 1 + r.below(4);
+            put32(c.image, i, 0xE3A07000u | (1 + r.below(5)));
+            for (u32 k = 0; k < body; k++) put32(c.image, i + 1 + k, tame_instruction(r, i + 1 + k));
+            put32(c.image, i + 1 + body, 0xE2577001u);
+            put32(c.image, i + 2 + body, 0x1A000000u | ((0u - (body + 3)) & 0xFFFFFF));
+            i += body + 3;
+        } else {
+            put32(c.image, i, tame_instruction(r, i));
+            i++;
+        }
+    }
+
+    arm_registers(r, c, len);
+    for (int k = 0; k < 4; k++) c.reg[k] = any_value(r);
+    common_setup(r, c, 300);
+    c.tune.count_exits = r.chance(30); // these are the cases with most access groups: more of them say what they saw
+    c.tune.group_least = 2 + r.below(2);
+    c.check_wild = false; // see above
+    // No slice of one instruction: for that the interpreter translates the instruction
+    // at hand alone, without the stand-in, and keeps that translation, so that it runs
+    // the routine's own code from then on where compiled code still calls the stand-in.
+    // Both are right, but the slices then end at different instructions.
+    for (u32 &slice : c.slices) slice = std::max<u32>(slice, 2);
+    // A hook on one of the routine's instructions: the stand-in then stays out.
+    if (r.chance(10)) c.hook_addrs.push_back(CODE + 4 * (FN_INDEX + r.below(4)));
+    return c;
+}
+
 int main(int argc, char **argv) {
     const u64 seed = argc > 1 ? std::strtoull(argv[1], nullptr, 0) : 1;
     const u64 count = argc > 2 ? std::strtoull(argv[2], nullptr, 0) : 20000;
@@ -1161,17 +1331,26 @@ int main(int argc, char **argv) {
     g_jit = &jit;
     g_scout = &scout;
 
+    static arm::standin::routine routine{};
+    routine.name = "the test's routine";
+    routine.address = CODE + 4 * FN_INDEX;
+    routine.thumb = false;
+    routine.run = fn_standin;
+    routine.code[0] = { 0, sizeof(FN_CODE), arm::standin::hash_bytes(reinterpret_cast<const u8 *>(FN_CODE), sizeof(FN_CODE)) };
+    arm::standin::set_test_routine(&routine);
+
     for (u64 n = 0; n < count; n++) {
         if (only >= 0 && static_cast<u64>(only) != n) continue;
         rng r(seed * 1000003ull + n);
         test_case c;
         const u32 kind = r.below(100);
         if (n < 4) c = workload_case(r, n & 1);
-        else if (kind < 42) c = arm_case(r);
-        else if (kind < 84) c = thumb_case(r);
-        else if (kind < 92) c = interworking_case(r);
-        else if (kind < 96) c = bulk_loop_case(r);
-        else c = self_modifying_case(r);
+        else if (kind < 40) c = arm_case(r);
+        else if (kind < 80) c = thumb_case(r);
+        else if (kind < 87) c = interworking_case(r);
+        else if (kind < 91) c = bulk_loop_case(r);
+        else if (kind < 95) c = self_modifying_case(r);
+        else c = standin_case(r);
 
         if (trace) {
             // The last line printed names the case a crash happened in.
@@ -1199,6 +1378,7 @@ int main(int argc, char **argv) {
         (unsigned long long)g_undefined, (unsigned long long)g_undefined_one_sided, (unsigned long long)g_bulk_left_out,
         (unsigned long long)g_inconsistent, (unsigned long long)t.regions,
         (unsigned long long)t.refused, (unsigned long long)t.failed, (unsigned long long)t.insts);
+    std::printf("    of those left out, %llu for a load or store that writes its base back into R15\n", (unsigned long long)g_base_r15);
     std::printf("    by kind, compared of made:");
     for (int k = 0; k < KIND_COUNT; k++) {
         std::printf(" %s %llu of %llu%s", KIND_NAMES[k], (unsigned long long)g_compared[k], (unsigned long long)g_made[k], k + 1 < KIND_COUNT ? "," : "\n");
@@ -1209,6 +1389,23 @@ int main(int argc, char **argv) {
     }
     if (t.regions == 0 || t.insts == 0 || t.failed) {
         std::printf("FAILED: nothing ran in compiled code, or the host rejected a module\n");
+        return 1;
+    }
+    // What the cases that count (one in ten does) saw of the access groups, of blocks
+    // that branch to themselves, of the ways from one function to the next and of the
+    // stand-in: each path must have been taken.
+    const std::uint32_t *seen = arm::wasmjit::exit_counts();
+    using namespace arm::wasmjit;
+    std::printf("    counted in one case in ten: %u access groups looked up, %u accesses served by one, %u that had to ask for themselves; "
+                "%u branches to an earlier block, %u of them a block to itself; functions left for a known address %u times, for a computed one %u; "
+                "the stand-in called from compiled code %u times; in all %llu steps from one function to the next, and the stand-in ran %llu times "
+                "and declined %llu times\n", seen[MIX_GROUP], seen[MIX_GROUPED], seen[MIX_GROUP_MISS], seen[MIX_BACK], seen[MIX_SELF],
+        seen[MIX_OUT_KNOWN], seen[MIX_OUT_COMPUTED], seen[MIX_STANDIN], (unsigned long long)t.chained, (unsigned long long)g_standin_ran,
+        (unsigned long long)g_standin_declined);
+    if (count >= 5000 && (!seen[MIX_GROUP] || !seen[MIX_GROUPED] || !seen[MIX_GROUP_MISS] || !seen[MIX_SELF] || !seen[MIX_OUT_KNOWN]
+            || !seen[MIX_OUT_COMPUTED] || !seen[MIX_STANDIN] || !t.chained || !g_standin_ran || !g_standin_declined)) {
+        std::printf("FAILED: a path of the access groups, of the blocks that branch to themselves, of the steps between functions or of "
+                    "the stand-in was never taken\n");
         return 1;
     }
     // A generator that makes programs the first pass throws out tests nothing,
