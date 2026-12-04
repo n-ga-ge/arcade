@@ -4,6 +4,17 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 4 December 2026
+
+- **11:30** Every game needs less of your processor. The games' own code
+  runs about a third faster in all 115 games, so slower computers and
+  phones keep more games at their own pace, and loading takes less time.
+  N-Gage 2.0 games start about a third sooner: Age of Empires III is
+  launched 5 seconds after its page opens instead of 8. A game that draws
+  few frames by itself still draws those: Prince of Persia's 13 frames a
+  second and Age of Empires III's 20 are the games' own pace, as on a
+  phone.
+
 ## 3 December 2026
 
 - **10:15** Asphalt: Urban GT 2 plays: it no longer stops on the N-Gage logo,

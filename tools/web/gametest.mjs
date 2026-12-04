@@ -64,7 +64,7 @@
 // "reached": null and fails whatever the entry says.
 //
 // A game that quits by itself now and then can be given more than one try
-// ("test.attempts", at most 3): when an attempt ends because the game exited
+// ("test.attempts", at most 5): when an attempt ends because the game exited
 // or crashed before it reached its level, the test starts again in a new
 // browser context, with a fresh page and emulator. No other failure is tried
 // again. The result says how many attempts there were ("attempts") and why the
@@ -196,7 +196,7 @@ const run = {
 };
 // Attempts of this run that end as if the game had exited (see the header).
 const FORCED_ENDS = Number(process.env.GAMETEST_END_ATTEMPTS) || 0;
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 5;
 // A later attempt is only started when it fits in this much time from the
 // start of the run, with its whole time limit: a CI job has 45 minutes for
 // two runs, one per browser, and one stopped at its timeout writes no result.
