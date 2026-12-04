@@ -21,6 +21,13 @@ ratio of the medians of `mipsCode`. Run it under the batch's measurement
 lock, and take a game that runs the same scene throughout: a change of scene
 between two windows looks like a change of speed.
 
+A setting may also name the stand-ins' switch, `"standins": true|false`
+(`PATCH /v1/debug/standins`, which needs nothing compiled anew and is taken
+out of the PUT): `jitab.py '{"standins": false}' '{"standins": true}'`. A
+stand-in's instructions are not in `mipsCode` though its time is, so for that
+comparison read `mipsAll` (every guest instruction, the stood-in ones too,
+for every second the thread was busy) and the frames.
+
 The route takes no notice of a name it does not know, so a misspelt switch
 would compare a setting with itself. Where the emulator says what its
 switches are (the answer's "switches"), every flip is checked against it, and
@@ -66,6 +73,7 @@ def window(before, after):
     return {
         'seconds': round(seconds, 2),
         'mipsCode': round((instructions - stood_in) / 1e6 / code_seconds, 1),
+        'mipsAll': round(instructions / 1e6 / max(seconds - idle, 1e-9), 1),
         'busy': round(1 - idle / max(seconds, 1e-9), 3),
         'fps': round((after['graphics']['frames'] - before['graphics']['frames']) / max(seconds, 1e-9), 1),
         'compiled': round(compiled / max(instructions, 1), 3),
@@ -79,7 +87,7 @@ def self_test():
     after = {'uptimeMs': 3000, 'speed': {'idleUs': 1000000, 'callUs': 500000, 'instructions': 110e6, 'standins': {'instructions': 10e6},
                                           'recompiler': {'instructions': 99e6, 'compileUs': 4000}}, 'graphics': {'frames': 52}}
     got = window(before, after)
-    assert got == {'seconds': 2.0, 'mipsCode': 200.0, 'busy': 0.5, 'fps': 21.0, 'compiled': 0.9, 'compileMs': 4}, got
+    assert got == {'seconds': 2.0, 'mipsCode': 200.0, 'mipsAll': 110.0, 'busy': 0.5, 'fps': 21.0, 'compiled': 0.9, 'compileMs': 4}, got
     print('jitab: self-test passed')
 
 
@@ -103,10 +111,19 @@ def main():
     session = Session(args.control_port)
     settings = {'A': json.loads(args.a), 'B': json.loads(args.b)}
     began_with = session.call('GET', '/v1/web/recompiler').get('switches')
+    standins_began = session.call('GET', '/v1/debug/standins').get('enabled') if any('standins' in v for v in settings.values()) else None
     if began_with is None:
         print('this build does not say what its switches are: a misspelt name cannot be told', flush=True)
 
     def flip(setting):
+        setting = dict(setting)
+        if 'standins' in setting:
+            wanted = bool(setting.pop('standins'))
+            if session.call('PATCH', '/v1/debug/standins', {'enabled': wanted}).get('enabled') != wanted:
+                raise SystemExit('the stand-ins\' switch did not take')
+            if not setting:
+                # Nothing of the recompiler's changes: what is compiled stays.
+                return session.call('GET', '/v1/web/recompiler')
         answer = session.call('PUT', '/v1/web/recompiler', dict(setting, again=True))
         for name, value in setting.items():
             now = (answer.get('switches') or {}).get(name)
@@ -131,12 +148,14 @@ def main():
                 row['recompileKB'] = round((settled.get('moduleBytes', 0) - flipped.get('moduleBytes', 0)) / 1024)
                 row['recompileRegions'] = round(settled.get('regions', 0) - flipped.get('regions', 0))
                 rows[side].append(row)
-                print(f'round {round_number + 1} {side}: mipsCode {row["mipsCode"]:7.1f}  busy {row["busy"]:.3f}  fps {row["fps"]:5.1f}  '
+                print(f'round {round_number + 1} {side}: mipsCode {row["mipsCode"]:7.1f}  mipsAll {row["mipsAll"]:7.1f}  busy {row["busy"]:.3f}  fps {row["fps"]:5.1f}  '
                       f'compiled {row["compiled"]:.3f}; compiled anew: {row["recompileRegions"]} functions, {row["recompileKB"]} KB in '
                       f'{row["recompileMs"]} ms', flush=True)
     finally:
         if args.slow:
             session.call('PATCH', '/v1/web/slow', {'factor': 1})
+        if standins_began is not None:
+            session.call('PATCH', '/v1/debug/standins', {'enabled': standins_began})
         if began_with:
             touched = {name: began_with[name] for name in {**settings['A'], **settings['B']} if name in began_with}
             if touched:
@@ -144,15 +163,22 @@ def main():
         if args.out:
             with open(args.out, 'w') as file:
                 json.dump({'settings': settings, 'windows': rows, 'slow': args.slow or 1,
-                           'medians': {side: statistics.median(row['mipsCode'] for row in rows[side]) if rows[side] else None for side in rows}},
+                           'medians': {side: statistics.median(row['mipsCode'] for row in rows[side]) if rows[side] else None for side in rows},
+                           'mediansAll': {side: statistics.median(row['mipsAll'] for row in rows[side]) if rows[side] else None for side in rows},
+                           'fps': {side: statistics.median(row['fps'] for row in rows[side]) if rows[side] else None for side in rows}},
                           file, indent=1)
 
     if not rows['A'] or not rows['B']:
         raise SystemExit('no window was measured on both sides')
     medians = {side: statistics.median(row['mipsCode'] for row in rows[side]) for side in rows}
     busy = {side: statistics.median(row['busy'] for row in rows[side]) for side in rows}
-    print(f'A {json.dumps(settings["A"])}: mipsCode {[row["mipsCode"] for row in rows["A"]]}, median {medians["A"]:.1f}, busy {busy["A"]:.3f}')
-    print(f'B {json.dumps(settings["B"])}: mipsCode {[row["mipsCode"] for row in rows["B"]]}, median {medians["B"]:.1f}, busy {busy["B"]:.3f}')
+    every = {side: statistics.median(row['mipsAll'] for row in rows[side]) for side in rows}
+    frames = {side: statistics.median(row['fps'] for row in rows[side]) for side in rows}
+    for side in ('A', 'B'):
+        print(f'{side} {json.dumps(settings[side])}: mipsCode {[row["mipsCode"] for row in rows[side]]}, median {medians[side]:.1f}; '
+              f'mipsAll {[row["mipsAll"] for row in rows[side]]}, median {every[side]:.1f}; busy {busy[side]:.3f}, fps {frames[side]:.1f}')
+    if every['A'] > 0:
+        print(f'B over A: {100 * (every["B"] / every["A"] - 1):+.1f}% mipsAll, {100 * (frames["B"] / max(frames["A"], 1e-9) - 1):+.1f}% frames')
     if medians['A'] > 0:
         print(f'B over A: {100 * (medians["B"] / medians["A"] - 1):+.1f}% mipsCode')
     else:

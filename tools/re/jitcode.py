@@ -6,8 +6,9 @@ The recompiler (the fork's src/emu/cpu/src/dyncom/wasmjit) turns hot guest
 code into WebAssembly functions at run time. A browser's profiler shows them
 as `wasm-function[6]`, all alike. Two switches of `PUT /v1/web/recompiler`
 make them readable: "names" has every function named after the guest address
-it starts at (`j_50012344`; an odd address is Thumb code) and puts each
-block's address in front of its code, and "keep" keeps the modules' bytes.
+it starts at (`j_50012344`; an odd address is Thumb code) and has each
+block begin with a store of its address to a word nobody reads (which is
+still there in the machine code), and "keep" keeps the modules' bytes.
 This tool sets them and reads the result, through a session of
 tools/web/explore.mjs (--control-port, default 8091 or $RE_CONTROL_PORT):
 
@@ -20,6 +21,16 @@ tools/web/explore.mjs (--control-port, default 8091 or $RE_CONTROL_PORT):
     python3 -I tools/re/jitcode.py text FILE.wasm [KEY]   its text (one function with KEY), by binaryen's wasm-dis
     python3 -I tools/re/jitcode.py x64 FILE.wasm KEY      the machine code V8's optimising compiler makes of it
                                                           (Node's V8, which is not the browser's version)
+    python3 -I tools/re/jitcode.py on --blocks            the same, and every block counts how often it runs
+    python3 -I tools/re/jitcode.py blocks [--seconds 10] [--top 30] [--out RUNS.json]
+                                                          the blocks and the functions by guest instructions
+                                                          executed in that many seconds
+    python3 -I tools/re/jitcode.py cut FILE.wasm KEY [--runs RUNS.json] [--top 25] [--print BLOCK]
+                                                          the function's machine code block by block: machine
+                                                          instructions a guest instruction, weighted by the runs;
+                                                          --print: one block's machine code
+    python3 -I tools/re/jitcode.py guest ADDRESS [--count 16]
+                                                          the guest's code there, disassembled (odd: Thumb)
     python3 -I tools/re/jitcode.py --self-test
 
 KEY is the guest address in hex, as the profile names it (j_50012345 or
@@ -189,6 +200,124 @@ def machine_code(path, key):
     return instructions
 
 
+MARK = re.compile(r'^movl \[\w+\+0x([0-9a-f]+)\],0x([0-9a-f]+)$')
+
+
+def cut_blocks(instructions, known=()):
+    """The machine code of a function compiled with "names", block by block:
+    [(block key, [(offset, text)])] in the order of the code, and what comes
+    before the first mark under the key None. A block begins with a store of
+    its key to one fixed word: of all words that constants are stored to,
+    the one that gets the most of the block keys that are `known` (from the
+    block counts), then the most different constants, then the most that
+    look like guest addresses.
+
+    The code of a block's rare paths (a helper call, a way out to the
+    interpreter) is not with the block: V8 puts it behind the function's
+    common code, so it is counted with the last block of the listing."""
+    stored = {}
+    for _, text in instructions:
+        match = MARK.match(text)
+        if match:
+            stored.setdefault(match.group(1), set()).add(match.group(2))
+    if not stored:
+        return [(None, list(instructions))]
+    known = {'%x' % key for key in known}
+    word = max(stored, key=lambda w: (len(stored[w] & known), len(stored[w]), sum(int(v, 16) >= 0x100000 for v in stored[w])))
+    out = [(None, [])]
+    for offset, text in instructions:
+        match = MARK.match(text)
+        if match and match.group(1) == word:
+            out.append((int(match.group(2), 16), []))
+        out[-1][1].append((offset, text))
+    return out
+
+
+def cut(path, key, runs_file, top, show):
+    runs = {}
+    if runs_file:
+        with open(runs_file) as file:
+            saved = json.load(file)
+        seconds = saved.get('seconds', 1) or 1
+        for b in saved['blocks']:
+            if int(b['region'], 16) == key:
+                runs[int(b['key'], 16)] = (b['runs'] / seconds, int(b['instructions']))
+    pieces = cut_blocks(machine_code(path, key), runs)
+    if show is not None:
+        for block, code in pieces:
+            if block == show:
+                for offset, text in code:
+                    print('%6x  %s' % (offset, text))
+                return
+        raise SystemExit(f'no block {show:08x} in the function ({len(pieces) - 1} blocks are marked)')
+    last = pieces[-1][0]
+    rows = []
+    for block, code in pieces:
+        if block is None:
+            continue
+        per_second, guest = runs.get(block, (0, 0))
+        rows.append((per_second * guest, block, guest, len(code), per_second))
+    total_machine = sum(len(code) for _, code in pieces)
+    print('j_%08x: %d machine instructions, %d blocks marked, %d instructions in front of the first' % (
+        key, total_machine, len(pieces) - 1, len(pieces[0][1])))
+    if not runs:
+        for _, block, guest, machine, _ in sorted(rows, key=lambda r: -r[3])[:top]:
+            print('  %08x  %5d machine instructions%s' % (block, machine, '  (the last: with every block\'s rare paths)' if block == last else ''))
+        return
+    guest_total = sum(r[0] for r in rows) or 1
+    weighted = [(r[0], r[4] * r[3]) for r in rows if r[1] != last and r[2]]
+    print('  guest instructions executed in it: %.1f M/s; machine instructions for one, weighted by the runs: %.1f' % (
+        guest_total / 1e6, sum(m for _, m in weighted) / max(sum(g for g, _ in weighted), 1)))
+    running = 0
+    for share, block, guest, machine, per_second in sorted(rows, reverse=True)[:top]:
+        running += share
+        print('  %08x  %5.1f%% (%5.1f%% so far)  %2d guest instructions, %4d machine (%5.1f each)%s, %8.2f M runs/s' % (
+            block, 100 * share / guest_total, 100 * running / guest_total, guest, machine, machine / max(guest, 1),
+            '*' if block == last else ' ', per_second / 1e6))
+    print('  (* the last block of the listing has every block\'s rare paths behind it and is left out of the weighted figure)')
+
+
+def blocks(session, seconds, top, out):
+    import time
+    state = session.call('GET', '/v1/web/recompiler?blocks=1&zero=1')
+    if not state.get('switches', {}).get('countBlocks'):
+        raise SystemExit('"countBlocks" is off: `jitcode.py on --blocks` first, and let the game run until its code is compiled again')
+    time.sleep(seconds)
+    listing = session.call('GET', '/v1/web/recompiler?blocks=20000')['blocks']
+    if out:
+        with open(out, 'w') as file:
+            json.dump({'seconds': seconds, 'blocks': listing}, file)
+    total = sum(b['runs'] * b['instructions'] for b in listing) or 1
+    print('%d blocks ran, %.1f M guest instructions a second in them, %.1f instructions a block' % (
+        len(listing), total / seconds / 1e6, total / max(sum(b['runs'] for b in listing), 1)))
+    by_region = {}
+    for b in listing:
+        by_region[b['region']] = by_region.get(b['region'], 0) + b['runs'] * b['instructions']
+    print('the functions:')
+    running = 0
+    for region, count in sorted(by_region.items(), key=lambda kv: -kv[1])[:max(top // 2, 8)]:
+        running += count
+        print('  %5.1f%%  (%5.1f%% so far)  j_%08x' % (100 * count / total, 100 * running / total, int(region, 16)))
+    print('the blocks:')
+    running = 0
+    for b in listing[:top]:
+        count = b['runs'] * b['instructions']
+        running += count
+        print('  %5.1f%%  (%5.1f%% so far)  %08x in j_%08x  %2d instructions, %8.2f M runs/s' % (
+            100 * count / total, 100 * running / total, int(b['key'], 16), int(b['region'], 16), b['instructions'], b['runs'] / seconds / 1e6))
+
+
+def guest(port, address, count):
+    import dbg
+    import e32
+    thumb = bool(address & 1)
+    size = 2 if thumb else 4
+    start = address & ~(size - 1)
+    data = dbg.Session(port).memory(start, count * size)
+    for at, raw, body in e32.objdump(data, thumb):
+        print('  %08x  %-8s  %s' % (start + at, raw, body))
+
+
 # ------------------------------------------------------------------ profiles
 
 JIT_NAME = re.compile(r'^j_[0-9a-f]{8}$')
@@ -235,6 +364,16 @@ def self_test():
     assert index_of(module, 0x00400123) == 6
     assert key_of('j_00400123') == 0x00400123 and key_of('0x400123') == 0x400123 and key_of('50012345') == 0x50012345
     assert uleb(bytes([0xE5, 0x8E, 0x26]), 0) == (624485, 3)
+    code = [(0, 'push rbp'), (1, 'movl [rdi+0x10],0x5'), (2, 'movl [rdi+0x500],0x70001000'), (3, 'addl rax,rbx'),
+            (4, 'movl [rdi+0x10],0x5'), (5, 'movl [rdi+0x500],0x70001010'), (6, 'ret')]
+    pieces = cut_blocks(code)
+    assert [(k, len(c)) for k, c in pieces] == [(None, 2), (0x70001000, 3), (0x70001010, 2)], pieces
+    assert cut_blocks([(0, 'ret')]) == [(None, [(0, 'ret')])]
+    # One block: the word that gets a guest address is the mark, not the one that gets a small constant first.
+    one = cut_blocks([(0, 'movl [rdi+0x10],0x5'), (1, 'movl [rdi+0x500],0x70001000'), (2, 'ret')])
+    assert [(k, len(c)) for k, c in one] == [(None, 1), (0x70001000, 2)], one
+    known = cut_blocks([(0, 'movl [rdi+0x10],0x70002000'), (1, 'movl [rdi+0x500],0x5'), (2, 'ret')], {5})
+    assert [(k, len(c)) for k, c in known] == [(None, 1), (5, 2)], known
     print('jitcode: self-test passed')
 
 
@@ -245,8 +384,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--control-port', type=int, default=int(os.environ.get('RE_CONTROL_PORT', 8091)))
     sub = parser.add_subparsers(dest='command', required=True)
-    sub.add_parser('on')
+    sub.add_parser('on').add_argument('--blocks', action='store_true')
     sub.add_parser('off')
+    blocks_parser = sub.add_parser('blocks')
+    blocks_parser.add_argument('--seconds', type=float, default=10)
+    blocks_parser.add_argument('--top', type=int, default=30)
+    blocks_parser.add_argument('--out')
+    cut_parser = sub.add_parser('cut')
+    cut_parser.add_argument('file')
+    cut_parser.add_argument('key')
+    cut_parser.add_argument('--runs')
+    cut_parser.add_argument('--top', type=int, default=25)
+    cut_parser.add_argument('--print', dest='show')
+    guest_parser = sub.add_parser('guest')
+    guest_parser.add_argument('address')
+    guest_parser.add_argument('--count', type=int, default=16)
     regions = sub.add_parser('regions')
     regions.add_argument('--top', type=int, default=30)
     hot_parser = sub.add_parser('hot')
@@ -265,8 +417,15 @@ def main():
 
     if args.command in ('on', 'off'):
         on = args.command == 'on'
-        state = Session(args.control_port).call('PUT', '/v1/web/recompiler', {'names': on, 'keep': on, 'again': True})
-        print(f'names and keep {"on" if on else "off"}; {int(state["live"])} functions live, compiled anew from here')
+        counting = on and args.blocks
+        state = Session(args.control_port).call('PUT', '/v1/web/recompiler', {'names': on, 'keep': on, 'countBlocks': counting, 'again': True})
+        print(f'names and keep {"on" if on else "off"}{", blocks counted" if counting else ""}; {int(state["live"])} functions live, compiled anew from here')
+    elif args.command == 'blocks':
+        blocks(Session(args.control_port), args.seconds, args.top, args.out)
+    elif args.command == 'cut':
+        cut(args.file, key_of(args.key), args.runs, args.top, key_of(args.show) if args.show else None)
+    elif args.command == 'guest':
+        guest(args.control_port, key_of(args.address), args.count)
     elif args.command == 'regions':
         listing = Session(args.control_port).call('GET', '/v1/web/recompiler?regions=1').get('regions', [])
         listing.sort(key=lambda r: -r['bytes'])
