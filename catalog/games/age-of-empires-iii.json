@@ -9,7 +9,7 @@
   "variantOf": null,
   "dump": "Age of Empires III (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Plays: the title, the menus, a new campaign on Recruit and its first mission (the Siege of Malta, with the tutorial) in landscape, about 19 fps on a fast laptop. The cursor moves over the map and the view follows, game key A selects the Settlers and sends them, they cut wood (100 to over 400, the first objective), and the building menu with its placement outline, the minimap and the Game Menu open. A mission takes about 15 seconds to load. Skirmish lists its maps (not played).",
+  "statusNote": "Plays: the title, the menus, a new campaign on Recruit and its first mission (the Siege of Malta, with the tutorial) in landscape, at about 20 fps, which is the game's own pace (the processor idles four fifths of the time). The cursor moves over the map and the view follows, game key A selects the Settlers and sends them, they cut wood (100 to over 400, the first objective), and the building menu with its placement outline, the minimap and the Game Menu open. A mission takes about 15 seconds to load. Skirmish lists its maps (not played).",
   "notes": [
     "Select is on game key A (Z, or the A touch key) and Clear on game key B (X, or the B touch key): the keys the game's Key Configuration calls \"A\" and \"B\". OK, the centre key, opens the building menu; there A takes a building and B closes the menu.",
     "To gather: put the cursor on a Settler and press A (A again takes all Settlers on screen), then put it on a tree, whose label is the wood left in it, and press A. On clear ground A sends the selected units there.",
