@@ -7,14 +7,19 @@
 // stand-in must leave to the routine are tried too: it has to say it declined.
 //
 // The guest's code is not in the repository. test.py hands it over as files:
-// the firmware (testdata/NGAGE.ROM) and the emulator's own screen driver
-// (eka2l1/src/patch/scdv/group/scdv_v81a.dll, relocated to where it is told).
+// the firmware (testdata/NGAGE.ROM), the emulator's own screen driver
+// (eka2l1/src/patch/scdv/group/scdv_v81a.dll, relocated to where it is told)
+// the start of the N-Gage 2.0 phone's firmware (the ROM image of the device
+// archive testdata/devices/rm-409.zip), and the code of the N-Gage 2.0
+// runtime's ngibackbuffer.dll as it is in a running game's memory (test.py
+// says how to get it).
 //
-//   standin_test [--rom FILE] [--scdv FILE] [--only TEXT] [--cases N] [--seed N] [--verbose]
+//   standin_test [--rom FILE] [--scdv FILE] [--phone FILE] [--backbuffer FILE] [--only TEXT] [--cases N] [--seed N] [--verbose]
 #include <cpu/12l1r/exclusive_monitor.h>
 #include <cpu/dyncom/arm_dyncom.h>
 #include <cpu/dyncom/standin.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -35,6 +40,11 @@ namespace {
     constexpr std::uint32_t RAM_SIZE = 0x00040000;
     constexpr std::uint32_t ROM_BASE = 0x50000000;
     constexpr std::uint32_t SCDV_BASE = 0x51900000;
+    constexpr std::uint32_t PHONE_BASE = 0x80000000;
+    constexpr std::uint32_t BACKBUFFER_BASE = 0x70000000;
+    // Where a case puts a copy of a loop that is found by its code, with an
+    // `svc` behind it to end the run: below the stack, above the return points.
+    constexpr std::uint32_t LOOP_COPY = RAM_BASE + 0x400;
 
     // Where things are in the RAM: the two return points (an ARM and a Thumb
     // `svc`, which ends a run), the stack, and room for a case's own data.
@@ -55,12 +65,12 @@ namespace {
         }
     };
 
-    region ram, rom, scdv;
+    region ram, rom, scdv, phone, backbuffer;
     arm::dyncom_core *core = nullptr;
     bool stopped_by_call = false;
 
     region *region_of(const std::uint32_t addr, const std::uint32_t length) {
-        for (region *candidate : { &ram, &rom, &scdv }) {
+        for (region *candidate : { &ram, &rom, &scdv, &phone, &backbuffer }) {
             if (candidate->has(addr, length)) {
                 return candidate;
             }
@@ -303,6 +313,103 @@ namespace {
 
     void division_by_zero(test_case &made, std::vector<std::uint8_t> &) {
         made.start.reg[1] = 0;
+    }
+
+    /// The ARM runtime's division takes a different way for every size of
+    /// quotient (under 2, 16, 256, 2^14, 2^20, 2^26 and above) and for
+    /// operands of either sign: half the cases pick the quotient's size and
+    /// the signs and make the operands from them, so that every way is taken
+    /// often; the rest are any two words.
+    test_case runtime_division_case(rng &random, const std::uint32_t entry, std::vector<std::uint8_t> &memory) {
+        test_case made = division_case(random, entry, memory);
+        if (below(random, 2)) {
+            return made;
+        }
+
+        const std::uint32_t quotient_bits = below(random, 33);
+        std::uint32_t quotient = quotient_bits ? (any(random) >> (32 - quotient_bits)) : 0;
+        std::uint32_t divisor = 1 + (any(random) >> (quotient_bits ? std::min<std::uint32_t>(31, quotient_bits + below(random, 3)) : below(random, 32)));
+        std::uint64_t dividend = static_cast<std::uint64_t>(quotient) * divisor + below(random, divisor);
+        const bool negative_dividend = below(random, 3) == 0;
+        const bool negative_divisor = below(random, 3) == 0;
+        const std::uint64_t most = (negative_dividend || negative_divisor) ? 0x80000000ULL : 0xFFFFFFFFULL;
+        if (dividend > most) {
+            dividend = most;
+        }
+        if (divisor > 0x80000000U) {
+            divisor = 0x80000000U;
+        }
+
+        made.start.reg[0] = negative_dividend ? (0 - static_cast<std::uint32_t>(dividend)) : static_cast<std::uint32_t>(dividend);
+        made.start.reg[1] = negative_divisor ? (0 - divisor) : divisor;
+        return made;
+    }
+
+    /// Where a routine that is found by its code is in the code that was
+    /// given: the first place that starts with its first word and has its
+    /// first stretch's hash. 0 when it is not there.
+    std::uint32_t located(const region &code, const char *name) {
+        for (std::size_t n = 0; n < standin::count(); n++) {
+            const standin::routine &routine = standin::routine_at(n);
+            if (std::string(routine.name) != name) {
+                continue;
+            }
+            const std::uint32_t length = routine.code[0].length;
+            for (std::size_t at = 0; at + length <= code.bytes.size(); at += 4) {
+                std::uint32_t first = 0;
+                std::memcpy(&first, &code.bytes[at], 4);
+                if ((first == routine.first_word) && (standin::hash_bytes(&code.bytes[at], length) == routine.code[0].hash)) {
+                    return code.base + static_cast<std::uint32_t>(at);
+                }
+            }
+        }
+        return 0;
+    }
+
+    /// The back buffer's loop over a line, copied to LOOP_COPY with an `svc`
+    /// behind it: r0 the words of 16-bit pixels, r1 the pixels (an even
+    /// number), r2 where the 32-bit pixels go. Lines of every length up to
+    /// 600 pixels, anywhere in the data, so that they cross pages; one case
+    /// in ten has words that are not at a multiple of four, or the two lines
+    /// over each other, which the stand-in leaves to the loop. (A count that
+    /// is odd or zero is not made: the loop would go round two thousand
+    /// million times before it came back.)
+    test_case line_copy_case(rng &random, const std::uint32_t entry, std::vector<std::uint8_t> &memory) {
+        static const std::uint32_t at = located(backbuffer, "ngibackbuffer: a line of 16-bit pixels to 32 bits");
+        test_case made = blank(random, entry, false);
+        if (at) {
+            std::memcpy(&memory[entry - RAM_BASE], &backbuffer.bytes[at - backbuffer.base], 80);
+        }
+        const std::uint32_t svc = 0xEF000000U;
+        std::memcpy(&memory[entry + 80 - RAM_BASE], &svc, 4);
+        touch(made, entry, 0x100);
+
+        const std::uint32_t pixels = 2 * (1 + below(random, 300));
+        const std::uint32_t half = DATA_SIZE / 2;
+        std::uint32_t source = DATA + 4 * below(random, (half - 2 * pixels) / 4);
+        std::uint32_t target = DATA + half + 4 * below(random, (half - 4 * pixels) / 4);
+        for (std::uint32_t n = 0; n < pixels / 2; n++) {
+            const std::uint32_t word = any(random);
+            std::memcpy(&memory[source + 4 * n - RAM_BASE], &word, 4);
+        }
+
+        const std::uint32_t odd = below(random, 20);
+        if (odd == 0) {
+            source += 1 + below(random, 3);
+        } else if (odd == 1) {
+            target = source + 4 * below(random, pixels / 2);
+        }
+        if (below(random, 3)) {
+            touch(made, source, 2 * pixels);
+        }
+        if (below(random, 3)) {
+            touch(made, target, 4 * pixels);
+        }
+
+        made.start.reg[0] = source;
+        made.start.reg[1] = pixels;
+        made.start.reg[2] = target;
+        return made;
     }
 
     constexpr std::uint32_t MASKS[] = { 1, 3, 0xF, 0xFF, 0xFFF, 0xFFFF, 0xFFFFFF, 0xFFFFFFFF };
@@ -650,6 +757,18 @@ int main(int argc, char **argv) {
                 return 2;
             }
             n++;
+        } else if (option == "--phone") {
+            if (!load(phone, value, PHONE_BASE, prot_read_exec)) {
+                std::printf("cannot read %s\n", value);
+                return 2;
+            }
+            n++;
+        } else if (option == "--backbuffer") {
+            if (!load(backbuffer, value, BACKBUFFER_BASE, prot_read_exec)) {
+                std::printf("cannot read %s\n", value);
+                return 2;
+            }
+            n++;
         } else if (option == "--only") {
             only = value;
             n++;
@@ -662,7 +781,7 @@ int main(int argc, char **argv) {
         } else if (option == "--verbose") {
             verbose = true;
         } else {
-            std::printf("usage: standin_test [--rom FILE] [--scdv FILE] [--only TEXT] [--cases N] [--seed N] [--verbose]\n");
+            std::printf("usage: standin_test [--rom FILE] [--scdv FILE] [--phone FILE] [--backbuffer FILE] [--only TEXT] [--cases N] [--seed N] [--verbose]\n");
             return 2;
         }
     }
@@ -697,6 +816,11 @@ int main(int argc, char **argv) {
         { "euser: signed remainder", 0x503A2FB4, &rom, division_case, division_by_zero },
         { "euser: unsigned division", 0x503A2FDC, &rom, division_case, division_by_zero },
         { "euser: unsigned division with remainder", 0x503A2FEC, &rom, division_case, division_by_zero },
+        // The Nokia 5320's three copies of it.
+        { "arm runtime: signed division with remainder", 0x80191968, &phone, runtime_division_case, division_by_zero },
+        { "arm runtime: signed division with remainder", 0x8009AD6C, &phone, runtime_division_case, division_by_zero },
+        { "arm runtime: signed division with remainder", 0x8019705C, &phone, runtime_division_case, division_by_zero },
+        { "ngibackbuffer: a line of 16-bit pixels to 32 bits", LOOP_COPY, &backbuffer, line_copy_case },
         { "fbscli: TBitmapUtil::SetPixel", 0x5055D2B0, &rom,
             [](rng &random, std::uint32_t entry, std::vector<std::uint8_t> &memory) { return bitmap_util_case(random, entry, memory, true); } },
         { "fbscli: TBitmapUtil::IncXPos", 0x5055D3BC, &rom,

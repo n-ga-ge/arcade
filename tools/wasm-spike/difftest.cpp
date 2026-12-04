@@ -653,6 +653,9 @@ static void common_setup(rng &r, test_case &c, u32 total_hint) {
     c.tune.aligned_test = !r.chance(25); // one test for an aligned access, or the two for every access
     c.tune.branch_hints = !r.chance(25); // the module says which branches are rare
     c.tune.direct_steps = !r.chance(30); // the room and the flags go from function to function as arguments
+    c.tune.standin_returns = !r.chance(25); // after a stand-in, on at the caller inside the function
+    c.tune.late_stores = r.chance(50); // a register reaches the state in front of what may leave the block
+    c.tune.self_loops = r.chance(60); // a block that branches to itself has a loop of its own (with late stores)
     c.calls_return = r.chance(35);
     c.tune.registers = r.below(4); // registers in locals and written through, stored where a function is left, or kept in the state
     c.tune.hold_after_flushes = false; // every case throws the translations away
@@ -1499,13 +1502,15 @@ int main(int argc, char **argv) {
     const std::uint32_t *seen = arm::wasmjit::exit_counts();
     using namespace arm::wasmjit;
     std::printf("    counted in one case in ten: %u access groups looked up, %u accesses served by one, %u that had to ask for themselves; "
-                "%u branches to an earlier block, %u of them a block to itself; functions left for a known address %u times, for a computed one %u; "
-                "the stand-in called from compiled code %u times; in all %llu steps from one function to the next, and the stand-in ran %llu times "
-                "and declined %llu times\n", seen[MIX_GROUP], seen[MIX_GROUPED], seen[MIX_GROUP_MISS], seen[MIX_BACK], seen[MIX_SELF],
-        seen[MIX_OUT_KNOWN], seen[MIX_OUT_COMPUTED], seen[MIX_STANDIN], (unsigned long long)t.chained, (unsigned long long)g_standin_ran,
-        (unsigned long long)g_standin_declined);
-    if (count >= 5000 && (!seen[MIX_GROUP] || !seen[MIX_GROUPED] || !seen[MIX_GROUP_MISS] || !seen[MIX_SELF] || !seen[MIX_OUT_KNOWN]
-            || !seen[MIX_OUT_COMPUTED] || !seen[MIX_STANDIN] || !t.chained || !g_standin_ran || !g_standin_declined)) {
+                "%u branches to an earlier block, %u of them a block to itself, %u of those round a loop of the block's own; functions left for a known address %u times, for a computed one %u; "
+                "the stand-in called from compiled code %u times, %u of them going on at the caller inside the function; in all %llu steps "
+                "from one function to the next, and the stand-in ran %llu times and declined %llu times\n",
+        seen[MIX_GROUP], seen[MIX_GROUPED], seen[MIX_GROUP_MISS], seen[MIX_BACK], seen[MIX_SELF], seen[MIX_LOOP],
+        seen[MIX_OUT_KNOWN], seen[MIX_OUT_COMPUTED], seen[MIX_STANDIN], seen[MIX_STANDIN_BACK], (unsigned long long)t.chained,
+        (unsigned long long)g_standin_ran, (unsigned long long)g_standin_declined);
+    if (count >= 5000 && (!seen[MIX_GROUP] || !seen[MIX_GROUPED] || !seen[MIX_GROUP_MISS] || !seen[MIX_SELF] || !seen[MIX_LOOP] || !seen[MIX_OUT_KNOWN]
+            || !seen[MIX_OUT_COMPUTED] || !seen[MIX_STANDIN] || !seen[MIX_STANDIN_BACK] || !t.chained || !g_standin_ran
+            || !g_standin_declined)) {
         std::printf("FAILED: a path of the access groups, of the blocks that branch to themselves, of the steps between functions or of "
                     "the stand-in was never taken\n");
         return 1;
