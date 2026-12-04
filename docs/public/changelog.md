@@ -6,7 +6,7 @@ hour.
 
 ## 4 December 2026
 
-- **11:10** Every game needs less of your processor. The games' own code
+- **11:30** Every game needs less of your processor. The games' own code
   runs about a third faster in all 115 games, so slower computers and
   phones keep more games at their own pace, and loading takes less time.
   N-Gage 2.0 games start about a third sooner: Age of Empires III is
