@@ -11,6 +11,17 @@ and registers, flags, memory and the instruction count must come out the same.
 The guest's code is read from where it is, never copied into the repository:
 
   the firmware                testdata/NGAGE.ROM of the main checkout
+  the N-Gage 2.0 phone's      the ROM image in testdata/devices/rm-409.zip of
+  firmware                    the main checkout, of which the first 2 MB are
+                              unpacked into tools/standins/out (ignored)
+  the N-Gage 2.0 runtime's    --backbuffer FILE: the code of ngibackbuffer.dll
+  back buffer                 as a running game has it. The library is packed
+                              inside the N-Gage application's installer, which
+                              nothing here unpacks, so it is taken from a game
+                              in play (tools/web/explore.mjs with any N-Gage
+                              2.0 game): `dbg.py segs` names its address and
+                              size, `dbg.py mem ADDRESS SIZE --out FILE` writes
+                              it. Keep the file out of the repository.
   the emulator's screen       eka2l1/src/patch/scdv/group/scdv_v81a.dll, which
   driver for the N-Gage       this script relocates the way the loader does
 
@@ -32,6 +43,9 @@ sys.path.insert(0, str(HERE.parent / 're'))
 import e32  # noqa: E402
 
 SCDV_BASE = 0x51900000
+PHONE_ROM = 'data/roms/rm-409/SYM.ROM'
+# All the test runs of the phone's firmware lies below this.
+PHONE_HEAD = 0x200000
 
 
 def relocated(path, base):
@@ -50,6 +64,7 @@ def main():
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--only', help='the stand-ins with this in their name')
     parser.add_argument('--fork', help='the emulator checkout to take the interpreter from')
+    parser.add_argument('--backbuffer', help='the code of ngibackbuffer.dll from a running game\'s memory (see above)')
     parser.add_argument('--need-all', action='store_true', help='fail when the code of a routine is not at hand')
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args()
@@ -102,6 +117,19 @@ def main():
         command += ['--scdv', str(flat)]
     else:
         missing.append(str(scdv))
+    device = main_checkout / 'testdata' / 'devices' / 'rm-409.zip'
+    if device.exists():
+        import zipfile
+        head = out / 'rm-409.rom.head'
+        with zipfile.ZipFile(device) as archive, archive.open(PHONE_ROM) as image:
+            head.write_bytes(image.read(PHONE_HEAD))
+        command += ['--phone', str(head)]
+    else:
+        missing.append(str(device))
+    if args.backbuffer:
+        command += ['--backbuffer', args.backbuffer]
+    else:
+        missing.append('the code of ngibackbuffer.dll (--backbuffer FILE)')
     if args.only:
         command += ['--only', args.only]
     if args.verbose:
