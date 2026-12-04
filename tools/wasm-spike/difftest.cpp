@@ -107,6 +107,7 @@ struct machine {
     u32 stop_every = 0; // a system call stops the processor every so many calls
     u32 hook_skip = 0; // a hook moves the PC on by this much, every other time
     bool calls_return = false; // a system call returns to LR, as an EKA1 kernel makes it do
+    u32 imb_size = 8; // the bytes IMB_SWI names from R1 on
 
     // Where the host has a guest address. The guest's pages are not in a row
     // there, as they are not in the emulator: every second page of the data
@@ -173,7 +174,7 @@ struct machine {
             return false;
         };
         core->system_call_handler = [this](u32 number) {
-            if (number == IMB_SWI) core->imb_range(core->get_reg(1), 8);
+            if (number == IMB_SWI) core->imb_range(core->get_reg(1), imb_size);
             syscalls++;
             events = events * 31 + 0x51000000u + number;
             core->set_reg(0, core->get_reg(0) + number + 1);
@@ -235,6 +236,31 @@ struct test_case {
     bool bulk = false; // made for the interpreter's bulk loop step
     bool kernel_cpsr = false; // the status register as the kernel sets it up
     bool writes_code = false; // changes its code (and says so with IMB_SWI), which the first pass allows
+
+    // Address spaces (process_setup). The slices are run in `spaces` address
+    // spaces in turn, `space_run` slices in each, with the TLB emptied at
+    // every change as the scheduler does it. All of them hold the same
+    // program, so a case means the same with one address space and with
+    // several; with `shared_code` the processor is told so, and may then use
+    // in one what it compiled in another.
+    u32 spaces = 1, space_run = 1;
+    bool shared_code = false;
+    // Where the code that is said to be mapped alike ends: at the end of the
+    // code, or in the middle of it, so that a process has functions for all
+    // processes and functions of its own side by side.
+    u32 shared_end = 0;
+    u32 imb_size = 8; // machine::imb_size
+    // Before every so many slices the interpreter's translations start again,
+    // as when their cache is full: the compiled functions may stay. 0: never.
+    u32 restart_every = 0;
+    // The hooks are placed before this slice and taken away again before
+    // that one (0 and 0: there from the start and for good), as when a
+    // profile is loaded into a running game: the code translated and
+    // compiled without them, or with them, must go, and only that.
+    u32 hooks_from = 0, hooks_until = 0;
+    bool hooked(const u32 slice) const {
+        return slice >= hooks_from && (!hooks_until || slice < hooks_until);
+    }
 };
 
 struct snap {
@@ -259,9 +285,13 @@ static void load(machine &m, const test_case &c) {
     m.stop_every = c.stop_every;
     m.hook_skip = c.hook_skip;
     m.calls_return = c.calls_return;
+    m.imb_size = c.imb_size;
     m.mon.held = false;
     m.core->reset_state_for_test(); // also throws the translations away and empties the TLB
-    m.core->set_hooks(c.hook_addrs);
+    m.core->set_asid(1);
+    if (c.shared_code) m.core->set_shared_ranges({ { BASE, c.shared_end - 1 } });
+    else m.core->set_shared_ranges({});
+    m.core->set_hooks(c.hooked(0) ? c.hook_addrs : std::vector<u32>{});
     for (int i = 0; i < 16; i++) m.core->set_reg(i, c.reg[i]);
     // The kernel starts a thread with the mode bits of its status register clear;
     // the interpreter keeps the mode elsewhere and stays in user mode.
@@ -289,10 +319,23 @@ static bool g_verbose = false;
 
 static std::vector<snap> execute(machine &m, const test_case &c, bool recompile) {
     arm::wasmjit::tune() = c.tune;
+    // The interpreter alone forgets every translation when code changes or
+    // a hook comes or goes, as it always did: what the recompiler's side
+    // keeps of them (settings::forget_most) is held against that.
+    if (!recompile) arm::wasmjit::tune().forget_most = 0;
     arm::wasmjit::set_enabled(recompile);
     load(m, c);
     std::vector<snap> trace;
+    u32 index = 0;
     for (const u32 slice : c.slices) {
+        if (c.spaces > 1 && index % c.space_run == 0) {
+            // A thread of another process is switched to (kernel/src/scheduler.cpp).
+            m.core->flush_tlb();
+            m.core->set_asid(1 + (index / c.space_run) % c.spaces);
+        }
+        if (c.restart_every && index && index % c.restart_every == 0) m.core->restart_translations_for_test();
+        if (index && c.hooked(index) != c.hooked(index - 1)) m.core->set_hooks(c.hooked(index) ? c.hook_addrs : std::vector<u32>{});
+        index++;
         if (g_verbose) {
             std::printf("    %s: slice of %u from pc=%08x\n", recompile ? "recompiler" : "interpreter", slice, m.core->get_pc());
             std::fflush(stdout);
@@ -325,7 +368,9 @@ static bool first_pass(machine &m, const test_case &c, std::vector<snap> &trace)
     mode_seen.assign((c.code_end - BASE) / 2, 0);
 
     u64 step_number = 0;
+    u32 slice_index = 0;
     for (const u32 slice : c.slices) {
+        const bool hooked = c.hooked(slice_index++);
         // The slice's budget as the interpreter keeps it: a system call takes what
         // was executed so far off it, and a stop ends it.
         u64 budget = slice;
@@ -338,7 +383,7 @@ static bool first_pass(machine &m, const test_case &c, std::vector<snap> &trace)
             if (seen && seen != mode) return false;
             seen = mode;
 
-            if (std::find(c.hook_addrs.begin(), c.hook_addrs.end(), pc) != c.hook_addrs.end()) {
+            if (hooked && std::find(c.hook_addrs.begin(), c.hook_addrs.end(), pc) != c.hook_addrs.end()) {
                 count++;
                 m.hooks++;
                 m.events = m.events * 31 + 0x40000000u + pc;
@@ -389,11 +434,14 @@ static void describe(const test_case &c) {
         c.tune.batch_bytes, c.tune.defer_all_but_one_in ? c.tune.defer_all_but_one_in : 1, c.tune.link ? (c.tune.page_table ? "linked, page table" : "linked, TLB") : (c.tune.page_table ? "not linked, page table" : "not linked, TLB"));
     std::printf("  registers: %u, system calls %s%s\n", c.tune.registers, c.tune.system_calls ? "compiled" : "interpreted",
         c.calls_return ? ", returning to LR" : "");
+    std::printf("  address spaces: %u, %u slices in each, code %s; functions %s, blocks %s, IMB of %u bytes forgets %s, translations start again every %u slices and functions %s\n",
+        c.spaces, c.space_run, !c.shared_code ? "each its own" : (c.shared_end == c.code_end ? "mapped alike" : "mapped alike in part"), c.tune.share ? "shared" : "not shared", c.tune.adopt ? "adopt" : "do not adopt",
+        c.imb_size, c.imb_size <= c.tune.forget_most ? "its own code" : "everything", c.restart_every, c.tune.keep_compiled ? "stay" : "go");
     std::printf("  start:");
     for (int i = 0; i < 16; i++) std::printf(" r%d=%08x", i, c.reg[i]);
     std::printf(" flags=%08x\n  slices:", c.flags);
     for (const u32 s : c.slices) std::printf(" %u", s);
-    std::printf("\n  hooks:");
+    std::printf("\n  hooks (from slice %u, until slice %u):", c.hooks_from, c.hooks_until);
     for (const u32 h : c.hook_addrs) std::printf(" %08x", h);
     std::printf(" (skip %u), stop every %u system calls\n", c.hook_skip, c.stop_every);
     if (c.limit == SMALL_SIZE) {
@@ -579,6 +627,36 @@ static void common_setup(rng &r, test_case &c, u32 total_hint) {
     c.tune.batch_bytes = r.chance(30) ? 300 : 96 * 1024;
     if (r.chance(25)) c.stop_every = 1 + r.below(3);
     c.kernel_cpsr = r.chance(50);
+}
+
+// Processes, and translations that go: drawn after everything else of a case,
+// so that a case's program and limits are what they were before this existed.
+static void process_setup(rng &r, test_case &c) {
+    if (r.chance(35)) {
+        c.spaces = 2 + r.below(3);
+        c.space_run = 1 + r.below(r.chance(50) ? 3 : 12);
+        c.shared_code = !r.chance(25);
+    }
+    c.shared_end = r.chance(60) ? c.code_end : c.reg[15] + 16 + 4 * r.below(48);
+    c.tune.share = !r.chance(20);
+    c.tune.adopt = !r.chance(20);
+    c.tune.keep_compiled = !r.chance(20);
+    if (r.chance(15)) c.restart_every = 2 + r.below(12);
+    // What an IMB names: a few bytes, a page, a megabyte (more pages than
+    // there are pages with code: found by the block, not by the page), or
+    // everything from its address up. And what such a range still forgets
+    // by itself: any size, up to 64 KB (the rule before), or nothing.
+    static const u32 sizes[] = { 8, 8, 8, 4096, 0x100000, 0xFFFFFFFFu };
+    c.imb_size = sizes[r.below(6)];
+    c.tune.forget_most = r.chance(80) ? 0xFFFFFFFFu : (r.chance(50) ? 65536 : 4);
+    // A block of a page whose code was rewritten asks sooner: one entry, or
+    // a few, short of the case's threshold, or as late as any other.
+    c.tune.rewritten_threshold = r.chance(70) ? 1 + r.below(3) : 60;
+    if (!c.hook_addrs.empty() && r.chance(50)) {
+        const u32 count = static_cast<u32>(c.slices.size());
+        c.hooks_from = r.chance(70) ? 1 + r.below(count) : 0;
+        if (r.chance(50)) c.hooks_until = c.hooks_from + 1 + r.below(count);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1110,6 +1188,23 @@ static test_case self_modifying_case(rng &r) {
     put32(c.image, slot, 0xE2800000u); // function: add r0, r0, #0
     put32(c.image, slot + 1, 0xE2811000u); //           add r1, r1, #0 (or what the loop wrote)
     put32(c.image, slot + 2, 0xE1A0F00Eu); //           mov pc, lr
+    if (slot < 1024 && r.chance(60)) {
+        // The loop takes a detour through the next page, where it calls a
+        // function that stays as it is. An IMB of the rewritten function
+        // forgets the translations of the first page only, so blocks of the
+        // second page are kept while the function they were sent to goes;
+        // and where only the start of the code is mapped alike in every
+        // process, the second page's code is each process's own, beside
+        // code that is all processes'.
+        const u32 far = 1024 + 2, helper = 1024 + 16;
+        put32(c.image, 9, 0xEA000000u | ((far - (9 + 2)) & 0xFFFFFF)); // b far
+        put32(c.image, far, 0xE0800005u); // far: add r0, r0, r5
+        put32(c.image, far + 1, 0xEB000000u | ((helper - (far + 1 + 2)) & 0xFFFFFF)); // bl helper
+        put32(c.image, far + 2, 0xEA000000u | ((10 - (far + 2 + 2)) & 0xFFFFFF)); // b back
+        put32(c.image, helper, 0xE2800003u); // helper: add r0, r0, #3
+        put32(c.image, helper + 1, 0xE0200005u); //         eor r0, r0, r5
+        put32(c.image, helper + 2, 0xE1A0F00Eu); //         mov pc, lr
+    }
     for (int i = 0; i < 16; i++) c.reg[i] = any_value(r);
     c.reg[13] = STACK_TOP;
     c.reg[15] = CODE;
@@ -1172,6 +1267,7 @@ int main(int argc, char **argv) {
         else if (kind < 92) c = interworking_case(r);
         else if (kind < 96) c = bulk_loop_case(r);
         else c = self_modifying_case(r);
+        process_setup(r, c);
 
         if (trace) {
             // The last line printed names the case a crash happened in.
@@ -1199,6 +1295,12 @@ int main(int argc, char **argv) {
         (unsigned long long)g_undefined, (unsigned long long)g_undefined_one_sided, (unsigned long long)g_bulk_left_out,
         (unsigned long long)g_inconsistent, (unsigned long long)t.regions,
         (unsigned long long)t.refused, (unsigned long long)t.failed, (unsigned long long)t.insts);
+    std::printf("    functions thrown away because their code changed %llu; regions compiled for all address spaces %llu, "
+                "blocks given their function when they were translated %llu, times the translations started again and the functions stayed %llu\n",
+        (unsigned long long)t.forgotten, (unsigned long long)t.shared, (unsigned long long)t.adopted, (unsigned long long)t.kept);
+    std::printf("    blocks of all address spaces entered under a process with code of its own %llu, kept blocks taken off a function that went %llu, "
+                "blocks of rewritten code that asked sooner %llu\n",
+        (unsigned long long)t.aliased, (unsigned long long)t.unhooked, (unsigned long long)t.eager);
     std::printf("    by kind, compared of made:");
     for (int k = 0; k < KIND_COUNT; k++) {
         std::printf(" %s %llu of %llu%s", KIND_NAMES[k], (unsigned long long)g_compared[k], (unsigned long long)g_made[k], k + 1 < KIND_COUNT ? "," : "\n");
@@ -1209,6 +1311,12 @@ int main(int argc, char **argv) {
     }
     if (t.regions == 0 || t.insts == 0 || t.failed) {
         std::printf("FAILED: nothing ran in compiled code, or the host rejected a module\n");
+        return 1;
+    }
+    // The ways compiled code is kept and found again must have been taken.
+    if (count >= 2000 && (!t.forgotten || !t.shared || !t.adopted || !t.kept || !t.aliased || !t.unhooked || !t.eager)) {
+        std::printf("FAILED: no case reached one of: code forgotten by range, a function shared between address spaces, a block adopted, functions kept, "
+                    "a shared block entered under a process of its own, a kept block taken off a function that went, a block of rewritten code that asked sooner\n");
         return 1;
     }
     // A generator that makes programs the first pass throws out tests nothing,
