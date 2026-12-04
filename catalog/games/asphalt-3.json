@@ -9,7 +9,7 @@
   "variantOf": null,
   "dump": "Asphalt 3 (N-Gage 2.0)",
   "status": "ingame",
-  "statusNote": "Language menu, attract demo, menus and an Instant Play race in landscape, with correct 3D and with its music (MP3), at about 32 fps. In about one start in four it quits by itself, mostly within ten seconds, more often on a busy machine: apparently its own error path, after an archive open that its first window events interrupted. Starting it again works, and its CI test starts it up to five times. The dump is a community release without signatures, which the N-Gage application refuses, so the player installs the game directly.",
+  "statusNote": "Language menu, attract demo, menus and an Instant Play race in landscape, with correct 3D and with its music (MP3), at about 32 fps. In about one start in three it quits by itself, mostly within ten seconds: before each archive it opens, its copy protection checks a piece of the game's own code, picked by the clock, and two of the 72 pieces are refused here (as with Pro Series Golf). Starting it again works, and its CI test starts it up to five times. The dump is a community release without signatures, which the N-Gage application refuses, so the player installs the game directly.",
   "notes": [
     "Sometimes quits by itself soon after starting: start it again.",
     "The phone is turned to landscape by the game, 320×240."
