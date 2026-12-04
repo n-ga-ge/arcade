@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 #include <vector>
 #include "guest_arm.h"
 #include "guest_thumb.h"
@@ -100,8 +101,17 @@ static void report_recompiler() {
 }
 #endif
 
-// bench [seconds] [instructions per slice] [recompiler: 0 or 1]
-int main(int argc, char **argv) {
+// bench [seconds] [instructions per slice] [recompiler: 0 or 1] [what to switch off] [name=value ...]
+int main(int raw_argc, char **raw_argv) {
+    // An argument with "=" in it sets a switch by name, wherever it stands; the others go by position.
+    std::vector<char *> positional{ raw_argv[0] };
+    std::vector<std::string> named;
+    for (int i = 1; i < raw_argc; i++) {
+        if (std::strchr(raw_argv[i], '=')) named.emplace_back(raw_argv[i]);
+        else positional.push_back(raw_argv[i]);
+    }
+    const int argc = static_cast<int>(positional.size());
+    char **argv = positional.data();
     const double secs = argc > 1 ? std::atof(argv[1]) : 5.0;
     const std::uint32_t slice = argc > 2 ? std::strtoul(argv[2], nullptr, 0) : 20000;
     const bool recompile = argc > 3 && std::atoi(argv[3]) != 0;
@@ -117,6 +127,28 @@ int main(int argc, char **argv) {
         arm::wasmjit::tune().direct_state = !(off & 64); // 64: the state addressed through a local
         arm::wasmjit::tune().system_calls = !(off & 128); // 128: system calls go back to the interpreter
         arm::wasmjit::tune().count_exits = off & 4; // and 4 counts what compiled code does (slower)
+    }
+    // Arguments with "=" set a switch by the name PUT /v1/web/recompiler has for it: accessGroups=0,
+    // alignedTest=0, branchHints=0, directSteps=0, groupSpan=64, groupLeast=2, countExits=1, and names=1
+    // (functions named after their guest address, for node --print-wasm-code).
+    for (const std::string &argument : named) {
+        const std::size_t eq = argument.find('=');
+        const std::string name = argument.substr(0, eq);
+        const std::uint32_t value = std::strtoul(argument.c_str() + eq + 1, nullptr, 0);
+        arm::wasmjit::settings &tune = arm::wasmjit::tune();
+        if (name == "accessGroups") tune.access_groups = value;
+        else if (name == "groupSpan") tune.group_span = value;
+        else if (name == "groupLeast") tune.group_least = value;
+        else if (name == "alignedTest") tune.aligned_test = value;
+        else if (name == "branchHints") tune.branch_hints = value;
+        else if (name == "directSteps") tune.direct_steps = value;
+        else if (name == "countExits") tune.count_exits = value;
+        else if (name == "names") tune.names = value;
+        else if (name == "threshold") tune.threshold = value;
+        else {
+            std::printf("no switch \"%s\"\n", name.c_str());
+            return 2;
+        }
     }
 #else
     if (recompile) {

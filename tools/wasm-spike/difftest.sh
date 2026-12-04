@@ -2,10 +2,15 @@
 # The recompiler against the interpreter: builds difftest.cpp for WebAssembly and runs it
 # under Node. Usage: difftest.sh [seed] [cases] [one case's number, or -1] [trace]
 # Exit status 0 when every case agrees. docs/testing.md has what it covers.
+# EKA2L1_SRC names another checkout of the fork than this one's eka2l1/ (a worktree has none).
 set -e
-cd "$(dirname "$0")"; E=../../eka2l1/src/emu
+if [ -n "$EKA2L1_SRC" ]; then
+  # Resolved from where the caller stands, before this script changes folder.
+  EKA2L1_SRC=$(cd "$EKA2L1_SRC" 2>/dev/null && pwd) || { echo "$(basename "$0"): EKA2L1_SRC names no folder" >&2; exit 2; }
+fi
+cd "$(dirname "$0")"; E=${EKA2L1_SRC:-../../eka2l1}/src/emu
 if [ ! -f $E/cpu/src/dyncom/arm_dyncom.cpp ]; then
-  echo "difftest: eka2l1/ is not checked out here (docs/building.md says how)" >&2; exit 2
+  echo "difftest: no fork sources at ${EKA2L1_SRC:-eka2l1/ of this checkout} (docs/building.md says how to check them out)" >&2; exit 2
 fi
 if [ ! -d $E/cpu/src/dyncom/wasmjit ]; then
   # A fork commit from before the recompiler: nothing to hold against the interpreter.
