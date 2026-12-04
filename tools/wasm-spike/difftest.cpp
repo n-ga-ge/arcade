@@ -29,6 +29,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -320,7 +321,13 @@ static bool same(const snap &a, const snap &b) {
 
 static bool g_verbose = false;
 
-static std::vector<snap> execute(machine &m, const test_case &c, bool recompile) {
+// What a caller of execute() does around every slice (the watched pass).
+struct slice_watcher {
+    std::function<void()> before;
+    std::function<bool(std::size_t)> after; // false: stop, the case has failed
+};
+
+static std::vector<snap> execute(machine &m, const test_case &c, bool recompile, const slice_watcher *watcher = nullptr) {
     arm::wasmjit::tune() = c.tune;
     // The interpreter alone forgets every translation when code changes or
     // a hook comes or goes, as it always did: what the recompiler's side
@@ -343,8 +350,10 @@ static std::vector<snap> execute(machine &m, const test_case &c, bool recompile)
             std::printf("    %s: slice of %u from pc=%08x\n", recompile ? "recompiler" : "interpreter", slice, m.core->get_pc());
             std::fflush(stdout);
         }
+        if (watcher) watcher->before();
         m.core->run(slice);
         trace.push_back(look(m, m.core->get_num_instruction_executed()));
+        if (watcher && !watcher->after(trace.size() - 1)) break;
     }
     return trace;
 }
@@ -489,10 +498,112 @@ static void describe(const test_case &c) {
 // The scout takes the first pass. Every case starts from a processor reset in full,
 // banked registers, mode and coprocessors included, so a case run alone behaves as it
 // does in the sequence.
-static machine *g_ref, *g_jit, *g_scout;
+static machine *g_ref, *g_jit, *g_scout, *g_watch;
 static u64 g_inconsistent = 0;
 static u64 g_made[KIND_COUNT] = {}, g_compared[KIND_COUNT] = {};
 static u64 g_run = 0, g_skipped = 0, g_undefined = 0, g_undefined_one_sided = 0, g_bulk_left_out = 0, g_bulk_cases = 0;
+
+// The watched pass. The browser build lets a guest thread that waits by reading the clock
+// in a loop rest, once it has proven that a turn of the loop changes nothing; for the
+// proof the interpreter runs the turn with its stores watched (arm::core::watch_stores,
+// the fork's common/webdiag/spin.h). Two things are held here, slice by slice:
+//
+//   - a watched run does exactly what the interpreter does unwatched: the same state
+//     after every slice and the same memory at the end, with the page that may only be
+//     read, the address spaces, the hooks and the code that changes itself;
+//   - what the watch says of memory is so: memory that differs after a slice from what
+//     it was before must have been reported changed, and a word the watch names must
+//     hold something else than before.
+//
+// A watched run is at most WATCHED_MOST instructions long, so a case with a longer
+// slice is left out. Two kinds end their slices elsewhere under the watch, with the
+// same result. A routine with a stand-in runs its own code there, instruction by
+// instruction, where the stand-in counts them all at once: such a case is not held to
+// the interpreter's slices, but its stand-in must not have been asked at all (what a
+// stand-in stores would not be seen), and the watch must still be right about memory.
+// And the bulk loop step finds the cache empty and leaves the loop to the
+// interpreter: those cases are left out.
+static constexpr u32 WATCHED_MOST = 1u << 15;
+static u64 g_watched = 0, g_watched_slices = 0, g_watch_long = 0, g_watch_unchanged = 0, g_watch_changed = 0, g_watch_named = 0;
+static u64 g_watched_standin = 0;
+static u64 g_standin_ran = 0, g_standin_declined = 0; // the made-up stand-in (fn_standin): calls it did, and calls it left to the routine
+
+static bool watched_pass(const test_case &c, const std::vector<snap> &expect) {
+    if (c.bulk) {
+        return true;
+    }
+    const bool own_slices = c.kind == KIND_STANDIN;
+    const u64 standin_asked = g_standin_ran + g_standin_declined;
+    for (const u32 slice : c.slices) {
+        if (slice > WATCHED_MOST) {
+            g_watch_long++;
+            return true;
+        }
+    }
+
+    machine &m = *g_watch;
+    const std::size_t reach = std::min<std::size_t>(c.limit + 16, m.ram.size());
+    const bool scattered = c.limit <= RAM_SIZE / 2;
+    const std::size_t upper = scattered ? std::min<std::size_t>(c.limit + 16, m.ram.size() - RAM_SIZE / 2) : 0;
+    std::vector<u8> before(reach + upper);
+    bool ok = true;
+
+    slice_watcher watcher;
+    watcher.before = [&] {
+        m.core->watch_stores(true);
+        m.core->stores_changed(true); // what was stored before this slice is forgotten
+        std::memcpy(before.data(), m.ram.data(), reach);
+        if (upper) std::memcpy(&before[reach], &m.ram[RAM_SIZE / 2], upper);
+    };
+    watcher.after = [&](const std::size_t index) {
+        g_watched_slices++;
+        if (!m.core->watching_stores()) {
+            std::printf("MISMATCH: the watched pass did not watch\n");
+            return ok = false;
+        }
+        if (!own_slices && !same(look(m, m.core->get_num_instruction_executed()), expect[index])) {
+            std::printf("MISMATCH after slice %zu of %zu: a watched run is not the interpreter's\n", index + 1, expect.size());
+            print_snap("interpreter", expect[index]);
+            print_snap("watched", look(m, m.core->get_num_instruction_executed()));
+            return ok = false;
+        }
+        arm::core::changed_word word;
+        const bool said = m.core->stores_changed(false, &word);
+        const bool differs = std::memcmp(before.data(), m.ram.data(), reach) || (upper && std::memcmp(&before[reach], &m.ram[RAM_SIZE / 2], upper));
+        if (differs && !said) {
+            std::printf("MISMATCH after slice %zu: memory changed and the watch did not see it\n", index + 1);
+            return ok = false;
+        }
+        if (said && word.address) {
+            // The word it names, as the guest reads it now and as it was.
+            u32 was = 0;
+            const u32 host = m.at(word.address);
+            std::memcpy(&was, host >= RAM_SIZE / 2 && upper ? &before[reach + (host - RAM_SIZE / 2)] : &before[host], sizeof(was));
+            if (was != word.was || word.now == word.was) {
+                std::printf("MISMATCH after slice %zu: the watch names %08x as changed from %08x to %08x; it held %08x\n", index + 1, word.address, word.was,
+                    word.now, was);
+                return ok = false;
+            }
+            g_watch_named++;
+        }
+        (said ? g_watch_changed : g_watch_unchanged)++;
+        return true;
+    };
+
+    execute(m, c, false, &watcher);
+    m.core->watch_stores(false);
+    if (ok && !own_slices && !m.same_memory(*g_ref)) {
+        std::printf("MISMATCH in memory: a watched run left another memory than the interpreter\n");
+        ok = false;
+    }
+    if (ok && g_standin_ran + g_standin_declined != standin_asked) {
+        std::printf("MISMATCH: a stand-in was asked while the stores were watched\n");
+        ok = false;
+    }
+    if (!ok) describe(c);
+    (own_slices ? g_watched_standin : g_watched)++;
+    return ok;
+}
 
 // True when the two runs agree (or the case does not qualify).
 static bool check(const test_case &c) {
@@ -577,7 +688,7 @@ static bool check(const test_case &c) {
         print_snap("recompiler", got.back());
         return false;
     }
-    return true;
+    return watched_pass(c, expect);
 }
 
 // ---------------------------------------------------------------------------
@@ -1315,7 +1426,6 @@ static test_case workload_case(rng &r, bool thumb) {
 // stand-in a single step is not one instruction and the first pass cannot count.
 static constexpr u32 FN_INDEX = 0x300; // the routine's place, in words from CODE
 static const u32 FN_CODE[4] = { 0xE0800001u, 0xE02003E0u, 0xE2522001u, 0xE12FFF1Eu };
-static u64 g_standin_ran = 0, g_standin_declined = 0;
 
 static std::uint32_t fn_standin(ARMul_State *cpu, std::uint32_t) {
     if ((cpu->Reg[1] & 3) == 3) {
@@ -1425,6 +1535,8 @@ int main(int argc, char **argv) {
     g_ref = &ref;
     g_jit = &jit;
     g_scout = &scout;
+    static machine watch;
+    g_watch = &watch;
 
     static arm::standin::routine routine{};
     routine.name = "the test's routine";
@@ -1514,6 +1626,16 @@ int main(int argc, char **argv) {
     if (count >= 2000 && (!t.forgotten || !t.shared || !t.adopted || !t.kept || !t.aliased || !t.unhooked || !t.eager)) {
         std::printf("FAILED: no case reached one of: code forgotten by range, a function shared between address spaces, a block adopted, functions kept, "
                     "a shared block entered under a process of its own, a kept block taken off a function that went, a block of rewritten code that asked sooner\n");
+        return 1;
+    }
+    // The watched pass must have seen both: slices that changed memory, with the word
+    // named, and slices that left it as it was.
+    std::printf("    watched: %llu cases and %llu with a stand-in, in %llu slices (%llu left out for a slice too long to watch); the watch said "
+                "changed %llu times, naming a word %llu times, and unchanged %llu times\n", (unsigned long long)g_watched,
+        (unsigned long long)g_watched_standin, (unsigned long long)g_watched_slices, (unsigned long long)g_watch_long,
+        (unsigned long long)g_watch_changed, (unsigned long long)g_watch_named, (unsigned long long)g_watch_unchanged);
+    if (count >= 5000 && (!g_watch_changed || !g_watch_named || !g_watch_unchanged || !g_watched_standin || g_watched * 3 < g_run)) {
+        std::printf("FAILED: the watched pass saw no slice that changed memory, none that left it, or too few cases\n");
         return 1;
     }
     // A generator that makes programs the first pass throws out tests nothing,
