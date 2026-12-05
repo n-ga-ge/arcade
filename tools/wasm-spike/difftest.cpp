@@ -475,6 +475,11 @@ static void describe(const test_case &c) {
         c.tune.access_groups ? "on" : "off", c.tune.group_span, c.tune.group_least,
         c.tune.aligned_test ? "one test for an aligned access" : "two tests for every access", c.tune.branch_hints ? "on" : "off",
         c.tune.direct_steps ? "with the room and the flags as arguments" : "through the state");
+    std::printf("  after a stand-in %s, the division %s, shifts by a register %s, conditional instructions %s, late stores %s, self loops %s\n",
+        c.tune.standin_returns ? "on at the caller" : "back through the block map", c.tune.written_out ? "written out" : "called",
+        c.tune.short_shifts ? "short" : "through 64 bits",
+        !c.tune.select_conditions ? "branches" : (c.tune.select_lone ? "selects on every condition" : "selects on the carry"),
+        c.tune.late_stores ? "on" : "off", c.tune.self_loops ? "on" : "off");
     std::printf("  address spaces: %u, %u slices in each, code %s; functions %s, blocks %s, IMB of %u bytes forgets %s, translations start again every %u slices and functions %s\n",
         c.spaces, c.space_run, !c.shared_code ? "each its own" : (c.shared_end == c.code_end ? "mapped alike" : "mapped alike in part"), c.tune.share ? "shared" : "not shared", c.tune.adopt ? "adopt" : "do not adopt",
         c.imb_size, c.imb_size <= c.tune.forget_most ? "its own code" : "everything", c.restart_every, c.tune.keep_compiled ? "stay" : "go");
