@@ -6,6 +6,10 @@ hour.
 
 ## 5 December 2026
 
+- **11:30** N-Gage 2.0 games are lighter. The first visit to one downloads
+  37 MB less (the phone they run on is 67 MB now, it was 104), and a
+  running game needs about 150 MB less memory, which matters most on
+  phones and older computers.
 - **04:15** Games that wait for their next frame by watching the clock no
   longer keep a processor core busy while they wait. Bounce Boing Voyage,
   Metal Gear Solid Mobile, Resident Evil: Degeneration, The Sims 3, System
