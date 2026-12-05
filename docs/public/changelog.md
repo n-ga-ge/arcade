@@ -4,6 +4,17 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 5 December 2026
+
+- **04:15** Games that wait for their next frame by watching the clock no
+  longer keep a processor core busy while they wait. Bounce Boing Voyage,
+  Metal Gear Solid Mobile, Resident Evil: Degeneration, The Sims 3, System
+  Rush: Evolution, Space Impact: Kappa Base, The Roots, both Pandemoniums
+  and two more use half the processor or less at the same frames a second:
+  less heat and fan noise, longer on a battery. Ducati Moto, Powerboat
+  Challenge and other N-Gage 2.0 games do about a fifth more per second on
+  a slow device, and Sega Rally a quarter more.
+
 ## 4 December 2026
 
 - **11:30** Every game needs less of your processor. The games' own code

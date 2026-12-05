@@ -4,6 +4,11 @@
 
     python3 -I tools/standins/sig.py rom ADDRESS LENGTH [...]        from the firmware (testdata/NGAGE.ROM)
     python3 -I tools/standins/sig.py image FILE OFFSET LENGTH [...]  from an E32 image, offsets from its code
+    python3 -I tools/standins/sig.py phone ADDRESS LENGTH [...]      from the N-Gage 2.0 phone's firmware (the ROM
+                                                                     image in testdata/devices/rm-409.zip, at 0x80000000)
+    python3 -I tools/standins/sig.py raw FILE BASE ADDRESS LENGTH [...]
+                                                                     from bytes that are at BASE in memory: code a
+                                                                     running game was asked for (dbg.py mem --out)
     python3 -I tools/standins/sig.py --self-test
 
 ADDRESS LENGTH pairs may repeat. A stretch must hold no word the loader relocates
@@ -18,6 +23,8 @@ sys.path.insert(0, str(HERE.parent / 're'))
 import e32  # noqa: E402
 
 ROM_BASE = 0x50000000
+PHONE_BASE = 0x80000000
+PHONE_ROM = 'data/roms/rm-409/SYM.ROM'
 # The longest stretch the emulator hashes (the buffer in standin.cpp's matches()).
 LONGEST = 1024
 
@@ -67,6 +74,19 @@ def main():
         rom = (e32.main_checkout() / 'testdata' / 'NGAGE.ROM').read_bytes()
         for address, length in pairs(args[1:]):
             print(line(f'{address:#010x}', stretch(rom, address - ROM_BASE, length, f'{address:#010x}')))
+    elif len(args) >= 3 and args[0] == 'phone':
+        import zipfile
+        wanted = pairs(args[1:])
+        with zipfile.ZipFile(e32.main_checkout() / 'testdata' / 'devices' / 'rm-409.zip') as archive, archive.open(PHONE_ROM) as image:
+            rom = image.read(max(address + length for address, length in wanted) - PHONE_BASE)
+        for address, length in wanted:
+            print(line(f'{address:#010x}', stretch(rom, address - PHONE_BASE, length, f'{address:#010x}')))
+    elif len(args) >= 5 and args[0] == 'raw':
+        with open(args[1], 'rb') as file:
+            data = file.read()
+        base = int(args[2], 0)
+        for address, length in pairs(args[3:]):
+            print(line(f'{address:#010x}', stretch(data, address - base, length, f'{address:#010x}')))
     elif len(args) >= 4 and args[0] == 'image':
         image = e32.Image(args[1])
         relocated = set(image.relocations())
