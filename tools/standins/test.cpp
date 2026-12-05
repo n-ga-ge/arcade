@@ -820,6 +820,10 @@ int main(int argc, char **argv) {
         { "arm runtime: signed division with remainder", 0x80191968, &phone, runtime_division_case, division_by_zero },
         { "arm runtime: signed division with remainder", 0x8009AD6C, &phone, runtime_division_case, division_by_zero },
         { "arm runtime: signed division with remainder", 0x8019705C, &phone, runtime_division_case, division_by_zero },
+        // The unsigned entry behind two of the copies.
+        { "arm runtime: unsigned division with remainder", 0x80191ADC, &phone, division_case, division_by_zero },
+        { "arm runtime: unsigned division with remainder, another copy", 0x801971C0, &phone, division_case, division_by_zero },
+        { "arm runtime: unsigned division with remainder", 0x80191ADC, &phone, runtime_division_case, division_by_zero },
         { "ngibackbuffer: a line of 16-bit pixels to 32 bits", LOOP_COPY, &backbuffer, line_copy_case },
         { "fbscli: TBitmapUtil::SetPixel", 0x5055D2B0, &rom,
             [](rng &random, std::uint32_t entry, std::vector<std::uint8_t> &memory) { return bitmap_util_case(random, entry, memory, true); } },
