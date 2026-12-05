@@ -775,6 +775,7 @@ static void common_setup(rng &r, test_case &c, u32 total_hint) {
     c.tune.written_out = !r.chance(25); // the ARM runtime's division as code of the function's own
     c.tune.short_shifts = r.chance(50); // a shift by a register without its carry, in 32 bits (off by default)
     c.tune.select_conditions = !r.chance(30); // a conditional instruction on registers alone as a select
+    c.tune.select_lone = r.chance(50); // and those on every other condition, not only on the carry
     c.calls_return = r.chance(35);
     c.tune.registers = r.below(4); // registers in locals and written through, stored where a function is left, or kept in the state
     c.tune.hold_after_flushes = false; // every case throws the translations away
