@@ -4,6 +4,14 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 6 December 2026
+
+- **21:15** Some games run faster on slow devices: Ducati Moto and MotoGP
+  show about a ninth more frames when the device is four times slower, and
+  Stuntcar Extreme keeps more of its 60. Space Impact Evolution X no longer
+  keeps a processor core busy on its Game Over screen when its sound stops
+  there.
+
 ## 5 December 2026
 
 - **11:30** N-Gage 2.0 games are lighter. The first visit to one downloads

@@ -217,9 +217,9 @@ bool monitor::store(u32 addr, T value) {
     return m->wr(addr, &value);
 }
 
-enum case_kind { KIND_WORKLOAD, KIND_ARM, KIND_THUMB, KIND_INTERWORKING, KIND_BULK, KIND_SMC, KIND_STANDIN, KIND_COUNT };
+enum case_kind { KIND_WORKLOAD, KIND_ARM, KIND_THUMB, KIND_INTERWORKING, KIND_BULK, KIND_SMC, KIND_STANDIN, KIND_DIVISION, KIND_COUNT };
 static const char *const KIND_NAMES[KIND_COUNT] = { "benchmark guest", "random ARM", "random Thumb", "ARM and Thumb", "bulk loop",
-    "code that changes itself", "a routine with a stand-in" };
+    "code that changes itself", "a routine with a stand-in", "the ARM runtime's division" };
 
 
 struct test_case {
@@ -328,6 +328,10 @@ struct slice_watcher {
 };
 
 static std::vector<snap> execute(machine &m, const test_case &c, bool recompile, const slice_watcher *watcher = nullptr) {
+    // The firmware's division is run as its own code on the interpreter's side,
+    // with its stand-in off: that is what the other side's stand-in and the code
+    // the recompiler writes out for it are held against.
+    arm::standin::set_enabled(recompile || c.kind != KIND_DIVISION);
     arm::wasmjit::tune() = c.tune;
     // The interpreter alone forgets every translation when code changes or
     // a hook comes or goes, as it always did: what the recompiler's side
@@ -368,6 +372,7 @@ static std::vector<snap> execute(machine &m, const test_case &c, bool recompile,
 static u64 g_base_r15 = 0; // cases left out for writing a base back into R15
 
 static bool first_pass(machine &m, const test_case &c, std::vector<snap> &trace) {
+    arm::standin::set_enabled(c.kind != KIND_DIVISION);
     arm::wasmjit::set_enabled(false);
     load(m, c);
     // The interpreter counts a hook as an instruction of its own, so a single step
@@ -470,6 +475,11 @@ static void describe(const test_case &c) {
         c.tune.access_groups ? "on" : "off", c.tune.group_span, c.tune.group_least,
         c.tune.aligned_test ? "one test for an aligned access" : "two tests for every access", c.tune.branch_hints ? "on" : "off",
         c.tune.direct_steps ? "with the room and the flags as arguments" : "through the state");
+    std::printf("  after a stand-in %s, the division %s, shifts by a register %s, conditional instructions %s, late stores %s, self loops %s\n",
+        c.tune.standin_returns ? "on at the caller" : "back through the block map", c.tune.written_out ? "written out" : "called",
+        c.tune.short_shifts ? "short" : "through 64 bits",
+        !c.tune.select_conditions ? "branches" : (c.tune.select_lone ? "selects on every condition" : "selects on the carry"),
+        c.tune.late_stores ? "on" : "off", c.tune.self_loops ? "on" : "off");
     std::printf("  address spaces: %u, %u slices in each, code %s; functions %s, blocks %s, IMB of %u bytes forgets %s, translations start again every %u slices and functions %s\n",
         c.spaces, c.space_run, !c.shared_code ? "each its own" : (c.shared_end == c.code_end ? "mapped alike" : "mapped alike in part"), c.tune.share ? "shared" : "not shared", c.tune.adopt ? "adopt" : "do not adopt",
         c.imb_size, c.imb_size <= c.tune.forget_most ? "its own code" : "everything", c.restart_every, c.tune.keep_compiled ? "stay" : "go");
@@ -767,6 +777,10 @@ static void common_setup(rng &r, test_case &c, u32 total_hint) {
     c.tune.standin_returns = !r.chance(25); // after a stand-in, on at the caller inside the function
     c.tune.late_stores = r.chance(50); // a register reaches the state in front of what may leave the block
     c.tune.self_loops = r.chance(60); // a block that branches to itself has a loop of its own (with late stores)
+    c.tune.written_out = !r.chance(25); // the ARM runtime's division as code of the function's own
+    c.tune.short_shifts = r.chance(50); // a shift by a register without its carry, in 32 bits (off by default)
+    c.tune.select_conditions = !r.chance(30); // a conditional instruction on registers alone as a select
+    c.tune.select_lone = r.chance(50); // and those on every other condition, not only on the carry
     c.calls_return = r.chance(35);
     c.tune.registers = r.below(4); // registers in locals and written through, stored where a function is left, or kept in the state
     c.tune.hold_after_flushes = false; // every case throws the translations away
@@ -1527,7 +1541,113 @@ static test_case standin_case(rng &r) {
     return c;
 }
 
+// The ARM runtime's signed division, the routine every `/` of an N-Gage 2.0 game calls,
+// has a stand-in, and the recompiler writes that stand-in out as code of its own in the
+// function that calls it (settings::written_out). Held against the routine itself: the
+// firmware's code for it, with the unsigned entry behind it, is handed over on the command line (division=<hex>, which
+// difftest.sh takes from the phone's ROM image when testdata has it; it is not in the
+// repository, and without it these cases are the test's own routine instead). The
+// interpreter's side runs that code with the stand-ins off; the other side has the
+// stand-in for what the interpreter still runs there and the written-out code for the
+// rest. A program loads operands from a table, calls the routine, and folds everything
+// the routine leaves (r0 to r3, r12, the flags through MRS and conditional additions)
+// into r6; it goes round a few times and then counts in r5 for the rest of the one long
+// slice, so that a wrong count of the routine's instructions shows there. One long
+// slice, because the two sides do not stop at the same places inside the routine.
+static std::vector<u32> g_division_code;
+static constexpr u32 DIV_INDEX = 0x400;
+
+static u32 division_operand_pair(rng &r, u32 &divisor) {
+    // The routine takes a different way for every size of quotient and for the signs.
+    if (r.chance(20)) {
+        divisor = r.chance(4) ? 0 : any_value(r);
+        return any_value(r);
+    }
+    const u32 bits = r.below(33);
+    const u32 quotient = bits ? (r.next() >> (32 - bits)) : 0;
+    u32 d = 1 + (r.next() >> (bits ? std::min<u32>(31, bits + r.below(3)) : r.below(32)));
+    if (d == 0) d = 1; // the one word in four thousand million that wraps
+    u64 n = static_cast<u64>(quotient) * d + r.below(d);
+    const bool negative_n = r.chance(33), negative_d = r.chance(33);
+    const u64 most = (negative_n || negative_d) ? 0x80000000ull : 0xFFFFFFFFull;
+    if (n > most) n = most;
+    if (d > 0x80000000u) d = 0x80000000u;
+    divisor = negative_d ? (0 - d) : d;
+    return negative_n ? (0 - static_cast<u32>(n)) : static_cast<u32>(n);
+}
+
+static test_case division_case(rng &r) {
+    test_case c;
+    c.kind = KIND_DIVISION;
+    c.what = "the ARM runtime's division";
+    fill_data(r, c.image);
+    for (u32 i = 0; i < CODE_SIZE / 4; i++) put32(c.image, i, ARM_IDLE);
+    for (u32 k = 0; k < g_division_code.size(); k++) put32(c.image, DIV_INDEX + k, g_division_code[k]);
+
+    const u32 calls = 2 + r.below(6);
+    const u32 turns = 2 + r.below(4);
+    u32 i = 0;
+    put32(c.image, i++, 0xE3A07000u | turns); // mov r7, #turns
+    const u32 top = i;
+    for (u32 k = 0; k < calls; k++) {
+        put32(c.image, i++, 0xE5990000u | (8 * k)); // ldr r0, [r9, #8k]
+        put32(c.image, i++, 0xE5991000u | (8 * k + 4)); // ldr r1, [r9, #8k+4]
+        // The signed entry, or the unsigned one 0x174 bytes behind it when that was handed over too.
+        const u32 entry = DIV_INDEX + ((g_division_code.size() >= 100 && r.chance(40)) ? 0x174 / 4 : 0);
+        put32(c.image, i, 0xEB000000u | ((entry - (i + 2)) & 0xFFFFFF)); // bl the routine
+        i++;
+        put32(c.image, i++, 0xE10F4000u); // mrs r4, cpsr
+        put32(c.image, i++, 0x22866001u); // addcs r6, r6, #1
+        put32(c.image, i++, 0x42866002u); // addmi r6, r6, #2
+        put32(c.image, i++, 0xE0266004u); // eor r6, r6, r4
+        put32(c.image, i++, 0xE0266000u); // eor r6, r6, r0
+        put32(c.image, i++, 0xE08661E1u); // add r6, r6, r1, ror #3
+        put32(c.image, i++, 0xE0266002u); // eor r6, r6, r2
+        put32(c.image, i++, 0xE0866003u); // add r6, r6, r3
+        put32(c.image, i++, 0xE026600Cu); // eor r6, r6, r12
+    }
+    put32(c.image, i++, 0xE2577001u); // subs r7, r7, #1
+    put32(c.image, i, 0x1A000000u | ((top - (i + 2)) & 0xFFFFFF)); // bne top
+    i++;
+    put32(c.image, i++, 0xE2855001u); // add r5, r5, #1
+    put32(c.image, i, 0xEAFFFFFDu); // b the instruction before
+    i++;
+
+    arm_registers(r, c, i);
+    common_setup(r, c, 300);
+    c.reg[9] = DATA + 0x100;
+    for (u32 k = 0; k < calls; k++) {
+        u32 divisor = 0;
+        const u32 dividend = division_operand_pair(r, divisor);
+        put32(c.image, (DATA + 0x100 - BASE) / 4 + 2 * k, dividend);
+        put32(c.image, (DATA + 0x100 - BASE) / 4 + 2 * k + 1, divisor);
+    }
+    c.tune.count_exits = r.chance(50);
+    c.check_wild = false;
+    // A call is 136 instructions at most and the code around it a dozen.
+    c.slices = { calls * turns * 150 + 200 + r.below(300), 30 + r.below(60) };
+    c.hook_addrs.clear();
+    return c;
+}
+
 int main(int argc, char **argv) {
+    // Named arguments, anywhere: division=<the routine's code as hex words>.
+    for (int a = 1; a < argc;) {
+        const std::string arg = argv[a];
+        if (arg.rfind("division=", 0) == 0) {
+            for (std::size_t at = 9; at + 8 <= arg.size(); at += 8) {
+                // Bytes as they are in memory: the low byte of a word first.
+                u32 word = 0;
+                for (int b = 0; b < 4; b++) word |= static_cast<u32>(std::stoul(arg.substr(at + 2 * b, 2), nullptr, 16)) << (8 * b);
+                g_division_code.push_back(word);
+            }
+            std::printf("    the ARM runtime's division: %zu words of the firmware's code were handed over\n", g_division_code.size());
+            for (int b = a; b + 1 < argc; b++) argv[b] = argv[b + 1];
+            argc--;
+        } else {
+            a++;
+        }
+    }
     const u64 seed = argc > 1 ? std::strtoull(argv[1], nullptr, 0) : 1;
     const u64 count = argc > 2 ? std::strtoull(argv[2], nullptr, 0) : 20000;
     const long long only = argc > 3 ? std::atoll(argv[3]) : -1; // one case, to look at a failure
@@ -1560,6 +1680,7 @@ int main(int argc, char **argv) {
         else if (kind < 87) c = interworking_case(r);
         else if (kind < 91) c = bulk_loop_case(r);
         else if (kind < 95) c = self_modifying_case(r);
+        else if (kind >= 98 && !g_division_code.empty()) c = division_case(r);
         else c = standin_case(r);
         process_setup(r, c);
 
@@ -1620,6 +1741,13 @@ int main(int argc, char **argv) {
         seen[MIX_GROUP], seen[MIX_GROUPED], seen[MIX_GROUP_MISS], seen[MIX_BACK], seen[MIX_SELF], seen[MIX_LOOP],
         seen[MIX_OUT_KNOWN], seen[MIX_OUT_COMPUTED], seen[MIX_STANDIN], seen[MIX_STANDIN_BACK], (unsigned long long)t.chained,
         (unsigned long long)g_standin_ran, (unsigned long long)g_standin_declined);
+    if (!g_division_code.empty()) {
+        std::printf("    the ARM runtime's division was done by written-out code %u times (counted in half of its cases)\n", seen[MIX_WRITTEN_OUT]);
+        if (count >= 5000 && !seen[MIX_WRITTEN_OUT]) {
+            std::printf("FAILED: the written-out division never ran\n");
+            return 1;
+        }
+    }
     if (count >= 5000 && (!seen[MIX_GROUP] || !seen[MIX_GROUPED] || !seen[MIX_GROUP_MISS] || !seen[MIX_SELF] || !seen[MIX_LOOP] || !seen[MIX_OUT_KNOWN]
             || !seen[MIX_OUT_COMPUTED] || !seen[MIX_STANDIN] || !seen[MIX_STANDIN_BACK] || !t.chained || !g_standin_ran
             || !g_standin_declined)) {

@@ -28,4 +28,8 @@ if [ ! -f out/difftest.js ] || [ "$(cat out/difftest.flags 2>/dev/null)" != "$FL
     -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=160MB -sALLOW_TABLE_GROWTH=1 -sENVIRONMENT=node
   echo "$FLAGS" > out/difftest.flags
 fi
-exec node out/difftest.js "$@"
+# The ARM runtime's division, for the cases that hold the recompiler's written-out code
+# against the firmware's routine: its bytes from the N-Gage 2.0 phone's ROM image, when
+# the main checkout's testdata has the device archive (nothing of it is kept).
+DIVISION=$(python3 -I phonecode.py 0x80191968 0x190 2>/dev/null) || DIVISION=
+exec node out/difftest.js "$@" ${DIVISION:+division=$DIVISION}
