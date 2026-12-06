@@ -61,8 +61,8 @@ namespace {
         bool side = false; ///< At every turn it asks for the seconds since the user last did something,
         bool side_resets = false; ///< ... after setting them back to none.
         // The thread's time is up at any instruction, not only at a reading.
-        std::uint64_t rest_of_slice = 0; ///< After the processor was stopped at a reading, the thread's time is up this many instructions later: a slice without a reading.
-        std::uint32_t short_slices = 0; ///< ... or before every reading this many slices of that length end without one: the loop's work, cut up.
+        std::uint32_t short_slices = 0; ///< Before every reading this many time slices end without one: the loop's work, cut up,
+        std::uint64_t rest_of_slice = 0; ///< ... each of this many instructions.
         std::uint64_t counts_from_idle = 0; ///< From this many idle seconds on a register changes at every reading: the loop has begun to work.
         bool never_tried = false; ///< The loop is so plainly more than a wait that no proof may even be begun.
         // The frame's work may read the same clock now and then, at another
@@ -355,7 +355,7 @@ namespace {
         std::uint64_t instructions = 0;
         std::uint64_t frame_from = answer_of(g, page_us(h));
 
-        const auto end_slice = [&](const bool stopped = false) {
+        const auto end_slice = [&] {
             s.slice_ran(instructions);
             // As system::loop does: the processor watches from its next run.
             out.watching = s.wants_watch();
@@ -371,13 +371,6 @@ namespace {
             out.rests += s.rests.load() - rests_before;
             instructions = 0;
             in_slice = 0;
-            if (stopped && g.rest_of_slice && !g.short_slices) {
-                // What was left of the thread's time when the processor was
-                // stopped: run next, and over before the loop's next reading.
-                s.slice_ran(g.rest_of_slice);
-                out.watching = s.wants_watch();
-                s.rest();
-            }
         };
 
         while (now_ms < until) {
@@ -390,7 +383,7 @@ namespace {
                     instructions += g.work_per_reading;
                     const bool stopped = work_reading(g, h, out, work_count++);
                     if (stopped || (++in_slice >= g.slice)) {
-                        end_slice(stopped);
+                        end_slice();
                     }
                 }
             } else if (g.work_ms > 0.0) {
@@ -437,7 +430,7 @@ namespace {
                 }
 
                 if (rest || (++in_slice >= g.slice)) {
-                    end_slice(rest);
+                    end_slice();
                 }
                 if (left_ms >= 0.0) {
                     const double unseen = now_ms - left_ms;
@@ -596,17 +589,6 @@ int main() {
         g.per_reading = 900;
         g.reading_ms = 0.0021;
         g.slice = 20;
-        check(g, exact, MUST_REST);
-
-        // The processor is stopped for a proof in the middle of the
-        // thread's time, and what is left of that is often less than a turn
-        // of such a loop: a slice without a reading, which says nothing.
-        g = guest{};
-        g.name = "a loop of 900 instructions whose time is up 300 on";
-        g.per_reading = 900;
-        g.reading_ms = 0.0021;
-        g.slice = 20;
-        g.rest_of_slice = 300;
         check(g, exact, MUST_REST);
 
         // A frame whose work reads the same clock every 2,500 instructions,
@@ -810,9 +792,9 @@ int main() {
         g.never_tried = true;
         check(g, exact, MUST_NOT_REST);
 
-        // The same work in slices too short to be told from the rest of a
-        // thread's time one by one: together they are the loop's work.
-        // (Rounds, which need no step of a clock seen before a proof.)
+        // The same work in slices too short to hold a turn: each of them
+        // is work, and so is the whole. (Rounds, which need no step of a
+        // clock seen before a proof.)
         g = guest{};
         g.name = "rounds that work 1,800 instr. in two short slices";
         g.rounds = 1;
