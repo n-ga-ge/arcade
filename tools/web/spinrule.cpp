@@ -182,7 +182,7 @@ namespace {
                 s.other_call();
             }
             if (s.reading(
-                    spin_clock_none, &reader, 0, 0, us, [&out] { return out.watching; }, [](const bool, std::uint32_t *) { return true; },
+                    spin_clock_none, &reader, 0, 0, [us] { return us; }, [&out] { return out.watching; }, [](const bool, std::uint32_t *) { return true; },
                     [count](spin_context &state) {
                         state = spin_context{};
                         state.registers[4] = 0x3100;
@@ -195,7 +195,7 @@ namespace {
             }
         }
         const spin_step step = s.reading(
-            g.clock, &reader, answer_of(g, us), (g.clock == spin_clock_time) ? 1 : (g.clock == spin_clock_ntick) ? NTICK_US : (g.clock == spin_clock_fast) ? FAST_US : TICK_US, us,
+            g.clock, &reader, answer_of(g, us), (g.clock == spin_clock_time) ? 1 : (g.clock == spin_clock_ntick) ? NTICK_US : (g.clock == spin_clock_fast) ? FAST_US : TICK_US, [us] { return us; },
             [&out] { return out.watching; },
             [](const bool, std::uint32_t *) { return true; },
             [count](spin_context &state) {
@@ -291,7 +291,7 @@ namespace {
         static int reader;
         const std::uint64_t turn = static_cast<std::uint64_t>(g.places) * g.alike * in_turn;
         const spin_step step = s.reading(
-            which, &reader, answer, unit, us,
+            which, &reader, answer, unit, [us] { return us; },
             [&out] { return out.watching; },
             [&out, counter, turn](const bool again, std::uint32_t *) {
                 // Memory is as it was when a whole turn has gone by and no
