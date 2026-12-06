@@ -523,7 +523,7 @@ static u64 g_run = 0, g_skipped = 0, g_undefined = 0, g_undefined_one_sided = 0,
 // stand-in stores would not be seen), and the watch must still be right about memory.
 // And the bulk loop step finds the cache empty and leaves the loop to the
 // interpreter: those cases are left out.
-static constexpr u32 WATCHED_MOST = 1u << 13;
+static constexpr u32 WATCHED_MOST = 1u << 15;
 static u64 g_watched = 0, g_watched_slices = 0, g_watch_long = 0, g_watch_unchanged = 0, g_watch_changed = 0, g_watch_named = 0;
 static u64 g_watched_standin = 0;
 static u64 g_standin_ran = 0, g_standin_declined = 0; // the made-up stand-in (fn_standin): calls it did, and calls it left to the routine

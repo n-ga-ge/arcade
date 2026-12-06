@@ -65,6 +65,11 @@ namespace {
         std::uint32_t short_slices = 0; ///< ... or before every reading this many slices of that length end without one: the loop's work, cut up.
         std::uint64_t counts_from_idle = 0; ///< From this many idle seconds on a register changes at every reading: the loop has begun to work.
         bool never_tried = false; ///< The loop is so plainly more than a wait that no proof may even be begun.
+        // The frame's work may read the same clock now and then, at another
+        // place, counting as it goes.
+        std::uint32_t work_readings = 0; ///< Readings of the clock in a frame's work (work_ms is spread over them).
+        std::uint64_t work_per_reading = 0; ///< ... and the work's instructions between two of them.
+        bool work_rounds = false; ///< ... with a round through the active scheduler before each.
     };
 
     /// How much longer a reading takes while the processor watches its stores.
@@ -161,6 +166,51 @@ namespace {
         return page_step_since_ms(h, step);
     }
 
+    /// A reading of the clock in the frame's work: at another place than the
+    /// wait's, with a count in a register and new values in memory every
+    /// time. No proof of it may succeed. True when the processor was
+    /// stopped, which ends the time slice.
+    bool work_reading(const guest &g, const host &h, outcome &out, const std::uint64_t count) {
+        spin_state &s = out.state;
+        now_ms += g.reading_ms * (out.watching ? WATCHED_TIMES : 1.0);
+        const std::uint64_t us = page_us(h);
+        static int reader;
+        if (g.work_rounds) {
+            // The round's calls (quiet only in a loop that reads no clock),
+            // and the wait for a request, which finds one.
+            if (!s.round_loop()) {
+                s.other_call();
+            }
+            if (s.reading(
+                    spin_clock_none, &reader, 0, 0, us, [&out] { return out.watching; }, [](const bool, std::uint32_t *) { return true; },
+                    [count](spin_context &state) {
+                        state = spin_context{};
+                        state.registers[4] = 0x3100;
+                        state.registers[5] = static_cast<std::uint32_t>(count);
+                        state.kernel = { 1, 0x5000 };
+                    })
+                == spin_step_prove) {
+                s.proof_asked();
+                return true;
+            }
+        }
+        const spin_step step = s.reading(
+            g.clock, &reader, answer_of(g, us), (g.clock == spin_clock_time) ? 1 : (g.clock == spin_clock_ntick) ? NTICK_US : (g.clock == spin_clock_fast) ? FAST_US : TICK_US, us,
+            [&out] { return out.watching; },
+            [](const bool, std::uint32_t *) { return true; },
+            [count](spin_context &state) {
+                state = spin_context{};
+                state.registers[4] = 0x3000;
+                state.registers[5] = static_cast<std::uint32_t>(count);
+                state.kernel = { 0, 0x5000 };
+            });
+        if (step == spin_step_prove) {
+            s.proof_asked();
+            return true;
+        }
+        return out.watching && !s.wants_watch();
+    }
+
     /// One reading as the kernel makes it (spin_reading in svc.cpp,
     /// kernel_system::prove_spinning_thread and rest_spinning_thread). True
     /// when the processor was stopped, which ends the time slice.
@@ -177,9 +227,17 @@ namespace {
         const spin_clock which = round ? spin_clock_none : g.clock;
         bool stopped = false;
 
+        // The calls of a round, and those of the idle seconds, are quiet
+        // only in a loop that reads no clock (spin_quiet in libmanager.cpp):
+        // in a loop on a clock they are calls like any other.
+        const bool quiet_round = s.round_loop();
+
         // The seconds since the user last did something, asked for once a
         // turn (clear_inactivity_time and get_inactivity_time in svc.cpp).
         if (g.side && (position == 0)) {
+            if (!quiet_round) {
+                s.other_call();
+            }
             if (g.side_resets) {
                 out.idle_from_us = us;
             }
@@ -197,6 +255,9 @@ namespace {
             s.rest_before(us + (1000000 - (us - out.idle_from_us) % 1000000));
         }
 
+        if (round && !quiet_round) {
+            s.other_call();
+        }
         answer = round ? 0 : answer_of(g, us);
         std::uint64_t unit = 1;
         std::uint64_t period = 0;
@@ -263,7 +324,7 @@ namespace {
         } else if (step == spin_step_rest) {
             if (!g.alone) {
                 s.not_alone();
-            } else if (round ? s.plan_idle(us) : s.plan(period ? (period - (at % period)) : 0, us)) {
+            } else if (round ? s.plan_idle(us) : s.plan(period ? (period - (at % period)) : 0)) {
                 s.ask();
                 stopped = true;
                 out.rests_at_work += (g.counts_from_idle && (out.idle_seconds >= g.counts_from_idle)) ? 1 : 0;
@@ -289,6 +350,7 @@ namespace {
         const double until = now_ms + seconds * 1000.0;
         const std::uint64_t frame_units = static_cast<std::uint64_t>(g.frame_ms * 1000.0) / ((g.clock == spin_clock_time && !g.eka1) ? 1 : (g.clock == spin_clock_ntick) ? NTICK_US : (g.clock == spin_clock_fast) ? FAST_US : TICK_US);
         std::uint64_t counter = 0;
+        std::uint64_t work_count = 0;
         std::uint64_t in_slice = 0;
         std::uint64_t instructions = 0;
         std::uint64_t frame_from = answer_of(g, page_us(h));
@@ -321,7 +383,17 @@ namespace {
         while (now_ms < until) {
             // The frame's work: other calls and a lot of code, in the slice
             // the wait before ended in.
-            if (g.work_ms > 0.0) {
+            if (g.work_readings) {
+                s.other_call();
+                for (std::uint32_t i = 0; i < g.work_readings; i++) {
+                    now_ms += g.work_ms / g.work_readings;
+                    instructions += g.work_per_reading;
+                    const bool stopped = work_reading(g, h, out, work_count++);
+                    if (stopped || (++in_slice >= g.slice)) {
+                        end_slice(stopped);
+                    }
+                }
+            } else if (g.work_ms > 0.0) {
                 s.other_call();
                 now_ms += g.work_ms;
                 instructions += 500000;
@@ -520,22 +592,47 @@ int main() {
         check(g, exact, MUST_REST, 0.8);
 
         g = guest{};
-        g.name = "a loop of 3,000 instructions a reading";
-        g.per_reading = 3000;
-        g.reading_ms = 0.0053;
+        g.name = "a loop of 900 instructions a reading";
+        g.per_reading = 900;
+        g.reading_ms = 0.0021;
         g.slice = 20;
-        check(g, exact, MUST_REST, 0.4);
+        check(g, exact, MUST_REST);
 
         // The processor is stopped for a proof in the middle of the
         // thread's time, and what is left of that is often less than a turn
         // of such a loop: a slice without a reading, which says nothing.
         g = guest{};
-        g.name = "a loop of 3,400 instructions whose time is up 1,300 on";
-        g.per_reading = 3400;
-        g.reading_ms = 0.006;
+        g.name = "a loop of 900 instructions whose time is up 300 on";
+        g.per_reading = 900;
+        g.reading_ms = 0.0021;
         g.slice = 20;
-        g.rest_of_slice = 1300;
-        check(g, exact, MUST_REST, 0.4);
+        g.rest_of_slice = 300;
+        check(g, exact, MUST_REST);
+
+        // A frame whose work reads the same clock every 2,500 instructions,
+        // hundreds of times a millisecond, in short slices (Open C games
+        // read the time that way: Metal Gear Solid Mobile 21 readings in 5
+        // slices): its readings must not be taken for a loop. Proofs of
+        // them fail as work, and after such a failure no loop is tried for
+        // a while, the frame's wait included.
+        g = guest{};
+        g.name = "a frame whose work reads the clock every 2,500 instr.";
+        g.work_readings = 400;
+        g.work_per_reading = 2500;
+        g.slice = 4;
+        check(g, exact, MUST_REST);
+
+        // The same at 300 instructions a reading, with a round through the
+        // active scheduler before each (Metal Gear Solid Mobile's frame
+        // does that between its readings of the time): the round makes the
+        // work no loop, as any other call would.
+        g = guest{};
+        g.name = "a frame whose work reads the clock, a round between";
+        g.work_readings = 400;
+        g.work_per_reading = 300;
+        g.work_rounds = true;
+        g.slice = 4;
+        check(g, exact, MUST_REST);
 
         g = guest{};
         g.name = "a page clock that steps at another moment";
@@ -573,34 +670,40 @@ int main() {
         g.rounds = 3;
         check(g, exact, MUST_REST, 0.9);
 
+        // Rounds in a loop that reads a clock are calls like any other:
+        // a game's frame goes round its scheduler between two readings of
+        // the time, and taking that for a loop cost Metal Gear Solid Mobile
+        // its rests. Glimmerati's loop has this shape (and does not wait).
         g = guest{};
         g.name = "three rounds and the tick count in a turn";
         g.clock = spin_clock_tick;
         g.rounds = 3;
-        g.per_reading = 660;
+        g.per_reading = 200;
         g.reading_ms = 0.0016;
         g.slice = 40;
-        check(g, exact, MUST_REST);
+        g.never_tried = true;
+        check(g, exact, MUST_NOT_REST);
 
         g.name = "the same, with the idle seconds set back and asked for";
         g.side = true;
         g.side_resets = true;
-        check(g, exact, MUST_REST);
+        check(g, exact, MUST_NOT_REST);
 
         // The idle seconds are an answer of the kernel that changes by
-        // itself: a rest must end before it does, in a loop on a clock as
-        // in one without (a tick is long: 15.6 ms of a late answer), and
-        // what was proven of the loop was proven for the answer it had.
+        // itself: in a loop that reads no clock a rest must end before it
+        // does, and what was proven of the loop was proven for the answer
+        // it had. In a loop on a clock asking for them is another call,
+        // which ends the look at the loop (a rest up to the next tick would
+        // be 15.6 ms of a late answer).
         g = guest{};
         g.name = "a loop on the tick count that watches the idle seconds";
         g.clock = spin_clock_tick;
         g.side = true;
         g.work_ms = 0.0;
         g.frame_ms = 2437.3;
-        check(g, exact, MUST_REST, 0.8, 12.0);
+        g.never_tried = true;
+        check(g, exact, MUST_NOT_REST, 0.0, 12.0);
 
-        // (Rounds, because a loop on a clock that rested its time spins up
-        // to the clock's next step whatever was proven of it.)
         g = guest{};
         g.name = "rounds that set to work when two idle seconds are up";
         g.rounds = 1;
@@ -700,9 +803,9 @@ int main() {
         check(g, exact, MUST_NOT_REST);
 
         g = guest{};
-        g.name = "a loop that works between its readings (9,000 instr.)";
-        g.per_reading = 9000;
-        g.reading_ms = 0.0153;
+        g.name = "a loop that works between its readings (3,000 instr.)";
+        g.per_reading = 3000;
+        g.reading_ms = 0.0053;
         g.slice = 20;
         g.never_tried = true;
         check(g, exact, MUST_NOT_REST);
@@ -711,13 +814,13 @@ int main() {
         // thread's time one by one: together they are the loop's work.
         // (Rounds, which need no step of a clock seen before a proof.)
         g = guest{};
-        g.name = "rounds that work 6,000 instr. in two short slices";
+        g.name = "rounds that work 1,800 instr. in two short slices";
         g.rounds = 1;
         g.clockless = true;
-        g.per_reading = 3000;
-        g.reading_ms = 0.0153;
+        g.per_reading = 900;
+        g.reading_ms = 0.0021;
         g.slice = 1;
-        g.rest_of_slice = 3000;
+        g.rest_of_slice = 900;
         g.short_slices = 2;
         g.never_tried = true;
         check(g, exact, MUST_NOT_REST);
