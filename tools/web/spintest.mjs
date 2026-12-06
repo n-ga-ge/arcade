@@ -26,6 +26,14 @@
 //                      off)
 //   --slow F           the slowdown switch (PATCH /v1/web/slow), for "a
 //                      device F times slower"
+//   --script-slow F    the slowdown switch while the key script is replayed
+//                      only (default: as --slow), and
+//   --script-spin off|on   the rest's switch meanwhile (default: on), and
+//   --settle N         seconds to wait after the script before measuring:
+//                      for a state a game only gets into on a slow device
+//                      (Space Impact Evolution X's Game Over with its sound
+//                      engine left calling itself: --script-slow 4
+//                      --script-spin off --settle 20)
 //   --query Q          more page parameters (jit=0)
 //   --no-script        do not replay the entry's key script: measure the
 //                      screen the game starts on
@@ -57,12 +65,12 @@ import { SPIN_KIND, SPIN_VERSION, rates, summary, table } from './spincheck.mjs'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OPTIONS = {
   game: 'value', games: 'value', out: 'value', browser: 'value', bin: 'value', rounds: 'value', seconds: 'value', only: 'value', slow: 'value',
-  query: 'value', 'no-script': 'flag', port: 'value', assets: 'value',
+  query: 'value', 'no-script': 'flag', port: 'value', assets: 'value', 'script-slow': 'value', 'script-spin': 'value', settle: 'value',
 };
 
 function usage(message) {
   console.error(`${message}\nusage: node tools/web/spintest.mjs (--game SLUG | --games a,b) --out DIR [--browser chrome|firefox|chrome-software] [--bin DIR]`
-    + ' [--rounds 3] [--seconds 10] [--only off|on] [--slow F] [--query Q] [--no-script] [--port N] [--assets DIR]');
+    + ' [--rounds 3] [--seconds 10] [--only off|on] [--slow F] [--script-slow F] [--script-spin off|on] [--settle N] [--query Q] [--no-script] [--port N] [--assets DIR]');
   process.exit(2);
 }
 
@@ -90,6 +98,11 @@ if (!(seconds >= 2 && seconds <= 300)) usage('--seconds must be from 2 to 300');
 if (args.only !== undefined && !['off', 'on'].includes(args.only)) usage('--only is off or on');
 const slow = args.slow === undefined ? 1 : Number(args.slow);
 if (!(slow >= 1 && slow <= 16)) usage('--slow must be from 1 to 16');
+const scriptSlow = args['script-slow'] === undefined ? slow : Number(args['script-slow']);
+if (!(scriptSlow >= 1 && scriptSlow <= 16)) usage('--script-slow must be from 1 to 16');
+if (args['script-spin'] !== undefined && !['off', 'on'].includes(args['script-spin'])) usage('--script-spin is off or on');
+const settle = args.settle === undefined ? 0 : Number(args.settle);
+if (!(settle >= 0 && settle <= 600)) usage('--settle must be from 0 to 600');
 if (args.port !== undefined && !(Number(args.port) > 0)) usage('--port must be a positive number');
 
 const catalogDir = path.join(ROOT, 'catalog', 'games');
@@ -272,9 +285,14 @@ async function play(entry, slug, port) {
       now = await state();
     }
 
-    if (slow > 1) {
-      const set = await request('PATCH', '/v1/web/slow', JSON.stringify({ factor: slow }));
+    const setSlow = async (factor) => {
+      const set = await request('PATCH', '/v1/web/slow', JSON.stringify({ factor }));
       if (!set.ok) throw new Error(`PATCH /v1/web/slow was refused (${set.status})`);
+    };
+    if (scriptSlow > 1) await setSlow(scriptSlow);
+    if (args['script-spin'] !== undefined) {
+      const set = await request('PATCH', '/v1/web/waits', JSON.stringify({ spin: args['script-spin'] === 'on' }));
+      if (!set.ok) throw new Error(`PATCH /v1/web/waits was refused (${set.status})`);
     }
 
     const script = !args['no-script'] && entry.test && Array.isArray(entry.test.script) ? entry.test.script : null;
@@ -295,6 +313,11 @@ async function play(entry, slug, port) {
       }
       check(await state(), 'during its key script');
     }
+    if (settle > 0) {
+      await guard(sleep(settle * 1000));
+      check(await state(), 'after its key script');
+    }
+    if (slow !== scriptSlow) await setSlow(slow);
 
     const read = async () => {
       const [diag, waits] = await Promise.all([request('GET', '/v1/web/diag'), request('GET', '/v1/web/waits')]);
