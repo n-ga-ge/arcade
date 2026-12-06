@@ -6,7 +6,7 @@ hour.
 
 ## 6 December 2026
 
-- **21:00** Some games run faster on slow devices: Ducati Moto and MotoGP
+- **21:15** Some games run faster on slow devices: Ducati Moto and MotoGP
   show about a ninth more frames when the device is four times slower, and
   Stuntcar Extreme keeps more of its 60. Space Impact Evolution X no longer
   keeps a processor core busy on its Game Over screen when its sound stops
