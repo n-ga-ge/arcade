@@ -131,7 +131,7 @@ int main(int raw_argc, char **raw_argv) {
     // Arguments with "=" set a switch by the name PUT /v1/web/recompiler has for it: accessGroups=0,
     // alignedTest=0, branchHints=0, directSteps=0, groupSpan=64, groupLeast=2, countExits=1, the later
     // rounds' standinReturns, shortStandins, writtenOut, shortShifts, selectConditions, selectLone,
-    // lateStores and selfLoops (0 or 1), and names=1 (functions named after their guest address, for
+    // groupCopies, lateStores and selfLoops (0 or 1), and names=1 (functions named after their guest address, for
     // node --print-wasm-code).
     for (const std::string &argument : named) {
         const std::size_t eq = argument.find('=');
@@ -153,6 +153,7 @@ int main(int raw_argc, char **raw_argv) {
         else if (name == "shortShifts") tune.short_shifts = value;
         else if (name == "selectConditions") tune.select_conditions = value;
         else if (name == "selectLone") tune.select_lone = value;
+        else if (name == "groupCopies") tune.group_copies = value;
         else if (name == "lateStores") tune.late_stores = value;
         else if (name == "selfLoops") tune.self_loops = value;
         else {

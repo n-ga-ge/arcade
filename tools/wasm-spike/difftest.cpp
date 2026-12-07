@@ -471,8 +471,9 @@ static void describe(const test_case &c) {
         c.tune.batch_bytes, c.tune.defer_all_but_one_in ? c.tune.defer_all_but_one_in : 1, c.tune.link ? (c.tune.page_table ? "linked, page table" : "linked, TLB") : (c.tune.page_table ? "not linked, page table" : "not linked, TLB"));
     std::printf("  registers: %u, system calls %s%s\n", c.tune.registers, c.tune.system_calls ? "compiled" : "interpreted",
         c.calls_return ? ", returning to LR" : "");
-    std::printf("  access groups %s (span %u, at least %u accesses), %s, branch hints %s, steps %s\n",
+    std::printf("  access groups %s (span %u, at least %u accesses, %s), %s, branch hints %s, steps %s\n",
         c.tune.access_groups ? "on" : "off", c.tune.group_span, c.tune.group_least,
+        c.tune.group_copies ? "blocks in two copies" : "each access asks its group",
         c.tune.aligned_test ? "one test for an aligned access" : "two tests for every access", c.tune.branch_hints ? "on" : "off",
         c.tune.direct_steps ? "with the room and the flags as arguments" : "through the state");
     std::printf("  after a stand-in %s, the division %s, shifts by a register %s, conditional instructions %s, late stores %s, self loops %s\n",
@@ -781,6 +782,7 @@ static void common_setup(rng &r, test_case &c, u32 total_hint) {
     c.tune.short_shifts = r.chance(50); // a shift by a register without its carry, in 32 bits (off by default)
     c.tune.select_conditions = !r.chance(30); // a conditional instruction on registers alone as a select
     c.tune.select_lone = r.chance(50); // and those on every other condition, not only on the carry
+    c.tune.group_copies = !r.chance(30); // a block with groups looked up at its start compiled twice
     c.calls_return = r.chance(35);
     c.tune.registers = r.below(4); // registers in locals and written through, stored where a function is left, or kept in the state
     c.tune.hold_after_flushes = false; // every case throws the translations away
@@ -1741,6 +1743,12 @@ int main(int argc, char **argv) {
         seen[MIX_GROUP], seen[MIX_GROUPED], seen[MIX_GROUP_MISS], seen[MIX_BACK], seen[MIX_SELF], seen[MIX_LOOP],
         seen[MIX_OUT_KNOWN], seen[MIX_OUT_COMPUTED], seen[MIX_STANDIN], seen[MIX_STANDIN_BACK], (unsigned long long)t.chained,
         (unsigned long long)g_standin_ran, (unsigned long long)g_standin_declined);
+    std::printf("    blocks compiled in two copies for their access groups ran the copy without them %u times (a group's page not found)\n",
+        seen[MIX_SECOND_COPY]);
+    if (count >= 5000 && !seen[MIX_SECOND_COPY]) {
+        std::printf("FAILED: no block ran its copy without access groups\n");
+        return 1;
+    }
     if (!g_division_code.empty()) {
         std::printf("    the ARM runtime's division was done by written-out code %u times (counted in half of its cases)\n", seen[MIX_WRITTEN_OUT]);
         if (count >= 5000 && !seen[MIX_WRITTEN_OUT]) {
