@@ -65,9 +65,13 @@
 //
 // A game that quits by itself now and then can be given more than one try
 // ("test.attempts", at most 5): when an attempt ends because the game exited
-// or crashed before it reached its level, the test starts again in a new
-// browser context, with a fresh page and emulator. No other failure is tried
-// again. The result says how many attempts there were ("attempts") and why the
+// or crashed before it reached its level, or because the page started the
+// game again itself (its copy protection refused its files: Pro Series Golf,
+// the page's `refusals`), the test starts again in a new browser context,
+// with a fresh page and emulator. No other failure is tried again. A restart
+// by the page ends the attempt at once: the script's keys are timed for the
+// start that was refused, and while the game starts again the N-Gage
+// application is in front and takes them (OK there opened its Store). The result says how many attempts there were ("attempts") and why the
 // earlier ones failed ("earlierAttempts"); the screenshot and the console are
 // those of the last one. To try this path without waiting for a game to quit,
 // GAMETEST_END_ATTEMPTS=N ends each of the first N attempts as if the game had
@@ -451,6 +455,9 @@ const probe = (session = false) => ask(async (wantSession) => {
     // The game the page launched has closed or crashed by itself (the page's
     // own record; an emulator that stopped is not counted here).
     gameEnded: Boolean(p && p.launched && p.ended && !p.ended.stopped),
+    // Times the page started the game again because its copy protection
+    // refused its files (shell/app.js, event `app-refused`).
+    refused: p && Array.isArray(p.refusals) ? p.refusals.length : 0,
     session: null,
   };
   if (wantSession && up) {
@@ -633,6 +640,9 @@ async function watcher() {
       }
       // Before the game runs the session is not asked: the page's record says it.
       if (state.gameEnded) throw ended(`the game ended by itself while ${run.phase}${state.status ? `: ${state.status}` : ''}`);
+      // The page restarts a game whose copy protection refused its files: a
+      // new start, which the script has to begin again from its first step.
+      if (state.refused > 0) throw ended(`the game's copy protection refused its files and the page started it again, while ${run.phase}`);
       if (state.error) throw problem(`the page reported: ${state.status}${browserName === 'firefox' && /WebGL2/.test(state.status) ? ` (${FIREFOX_WEBGL})` : ''}`);
       if (watch.running) {
         if (watch.lastFrames >= 0 && state.frames > watch.lastFrames) watch.sawFrames = true;

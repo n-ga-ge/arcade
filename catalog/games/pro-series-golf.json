@@ -65,7 +65,7 @@
       }
     ],
     "timeoutMs": 150000,
-    "attempts": 3
+    "attempts": 5
   },
   "genre": "Golf",
   "statusNote": "Plays: the logos, the main menu, Career Mode (golfer, name and event) and rounds on Isola in 3D, with the swing meter and shots, at about 25 fps on a fast laptop. It crashed at the second shot of every round (it frees the text of ctime() twice); the emulator patches that. In about one start in three its copy protection refuses its own files, and the game would crash reading one: the page sees that and starts the game again.",
