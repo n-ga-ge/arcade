@@ -6,6 +6,9 @@ hour.
 
 ## 7 December 2026
 
+- **07:30** Some 3D games run a little faster on slow devices: Ducati Moto,
+  Powerboat Challenge and Brothers in Arms do up to a tenth more work in
+  the same time.
 - **00:45** Pressing a key while the player starts Pro Series Golf again
   (after its copy protection refused its files) no longer opens the N-Gage
   Store in front of the game.

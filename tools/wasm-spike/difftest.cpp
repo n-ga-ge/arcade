@@ -471,8 +471,9 @@ static void describe(const test_case &c) {
         c.tune.batch_bytes, c.tune.defer_all_but_one_in ? c.tune.defer_all_but_one_in : 1, c.tune.link ? (c.tune.page_table ? "linked, page table" : "linked, TLB") : (c.tune.page_table ? "not linked, page table" : "not linked, TLB"));
     std::printf("  registers: %u, system calls %s%s\n", c.tune.registers, c.tune.system_calls ? "compiled" : "interpreted",
         c.calls_return ? ", returning to LR" : "");
-    std::printf("  access groups %s (span %u, at least %u accesses), %s, branch hints %s, steps %s\n",
+    std::printf("  access groups %s (span %u, at least %u accesses, %s, span %u at the start), %s, branch hints %s, steps %s\n",
         c.tune.access_groups ? "on" : "off", c.tune.group_span, c.tune.group_least,
+        c.tune.group_copies ? "blocks in two copies" : "each access asks its group", c.tune.copied_span,
         c.tune.aligned_test ? "one test for an aligned access" : "two tests for every access", c.tune.branch_hints ? "on" : "off",
         c.tune.direct_steps ? "with the room and the flags as arguments" : "through the state");
     std::printf("  after a stand-in %s, the division %s, shifts by a register %s, conditional instructions %s, late stores %s, self loops %s\n",
@@ -781,6 +782,8 @@ static void common_setup(rng &r, test_case &c, u32 total_hint) {
     c.tune.short_shifts = r.chance(50); // a shift by a register without its carry, in 32 bits (off by default)
     c.tune.select_conditions = !r.chance(30); // a conditional instruction on registers alone as a select
     c.tune.select_lone = r.chance(50); // and those on every other condition, not only on the carry
+    c.tune.group_copies = !r.chance(30); // a block with groups looked up at its start compiled twice
+    c.tune.copied_span = spans[r.below(6)]; // and the most bytes such a group may cover
     c.calls_return = r.chance(35);
     c.tune.registers = r.below(4); // registers in locals and written through, stored where a function is left, or kept in the state
     c.tune.hold_after_flushes = false; // every case throws the translations away
@@ -1469,8 +1472,21 @@ static u32 tame_cond(rng &r) {
     return r.chance(70) ? 14 : r.below(15);
 }
 
+// A case of the stand-in's kind with a stack frame's shape (standin_case): no calls, so
+// that blocks are long, and the variables in three clusters up to 900 bytes from the base,
+// so that one register's accesses make several access groups, looked up together at the
+// block's start (the recompiler's group_copies).
+static bool g_frame = false;
+static int g_centers[3]; // where in such a frame its three clusters of variables lie
+
 static u32 tame_instruction(rng &r, u32 at) {
-    const u32 x = r.below(100);
+    u32 x = r.below(100);
+    if (g_frame && x < 16) x = 50 + x; // an access instead of a call
+    if (g_frame && x >= 95) {
+        // The base moves within the block: the accesses after it make groups of their own,
+        // looked up in front of their first access (not at the block's start).
+        return (r.chance(50) ? 0xE2899000u : 0xE2499000u) | (r.below(32) * 4); // add or sub r9, r9, #n
+    }
     if (x < 12) return 0xEB000000u | ((FN_INDEX - (at + 2)) & 0xFFFFFF); // bl routine
     if (x < 16) return (r.below(14) << 28) | 0x0B000000u | ((FN_INDEX - (at + 2)) & 0xFFFFFF); // the same, on a condition
     if (x < 50) {
@@ -1487,10 +1503,16 @@ static u32 tame_instruction(rng &r, u32 at) {
     }
     // A variable in a frame or a field of an object: through r9 mostly, close together,
     // which is what the recompiler's access groups are made of.
-    const u32 rn = r.chance(70) ? 9 : (r.chance(50) ? 13 : 8 + r.below(4));
+    const u32 rn = g_frame ? 9 : r.chance(70) ? 9 : (r.chance(50) ? 13 : 8 + r.below(4));
     const u32 load = r.chance(55);
     const u32 rd = load ? r.below(7) : r.below(13);
     const u32 up = r.below(2);
+    if (g_frame && r.chance(70)) {
+        // A variable of one of the frame's three clusters, each 48 bytes wide.
+        const int o = g_centers[r.below(3)] + static_cast<int>(r.below(12) * 4) - 24;
+        return (tame_cond(r) << 28) | (1u << 26) | (1u << 24) | (static_cast<u32>(o >= 0) << 23) | (static_cast<u32>(r.chance(15)) << 22)
+            | (load << 20) | (rn << 16) | (rd << 12) | static_cast<u32>(o >= 0 ? o : -o);
+    }
     if (r.chance(70)) {
         const u32 off = r.chance(80) ? r.below(24) * 4 : r.below(300);
         return (tame_cond(r) << 28) | (1u << 26) | (1u << 24) | (up << 23) | (static_cast<u32>(r.chance(15)) << 22) | (load << 20) | (rn << 16) | (rd << 12) | off;
@@ -1509,6 +1531,11 @@ static test_case standin_case(rng &r) {
     for (u32 k = 0; k < 4; k++) put32(c.image, FN_INDEX + k, FN_CODE[k]);
 
     const u32 len = 12 + r.below(40);
+    g_frame = r.chance(35);
+    if (g_frame) {
+        c.what = "a stack frame's accesses, without calls";
+        for (int &centre : g_centers) centre = static_cast<int>(r.below(450) * 4) - 900;
+    }
     u32 i = 0;
     while (i < len) {
         if (r.chance(15) && i + 6 < len) {
@@ -1525,8 +1552,12 @@ static test_case standin_case(rng &r) {
         }
     }
 
+    const bool frame = g_frame;
+    g_frame = false;
     arm_registers(r, c, len);
     for (int k = 0; k < 4; k++) c.reg[k] = any_value(r);
+    // A frame's base with room for its clusters (900 bytes either way) and its moves.
+    if (frame) c.reg[9] = DATA + 0x800 + 4 * r.below((DATA_SIZE - 0x1000) / 4);
     common_setup(r, c, 300);
     c.tune.count_exits = r.chance(30); // these are the cases with most access groups: more of them say what they saw
     c.tune.group_least = 2 + r.below(2);
@@ -1741,6 +1772,12 @@ int main(int argc, char **argv) {
         seen[MIX_GROUP], seen[MIX_GROUPED], seen[MIX_GROUP_MISS], seen[MIX_BACK], seen[MIX_SELF], seen[MIX_LOOP],
         seen[MIX_OUT_KNOWN], seen[MIX_OUT_COMPUTED], seen[MIX_STANDIN], seen[MIX_STANDIN_BACK], (unsigned long long)t.chained,
         (unsigned long long)g_standin_ran, (unsigned long long)g_standin_declined);
+    std::printf("    blocks compiled in two copies for their access groups ran the copy without them %u times (a group's page not found)\n",
+        seen[MIX_SECOND_COPY]);
+    if (count >= 5000 && !seen[MIX_SECOND_COPY]) {
+        std::printf("FAILED: no block ran its copy without access groups\n");
+        return 1;
+    }
     if (!g_division_code.empty()) {
         std::printf("    the ARM runtime's division was done by written-out code %u times (counted in half of its cases)\n", seen[MIX_WRITTEN_OUT]);
         if (count >= 5000 && !seen[MIX_WRITTEN_OUT]) {

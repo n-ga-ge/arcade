@@ -129,9 +129,9 @@ int main(int raw_argc, char **raw_argv) {
         arm::wasmjit::tune().count_exits = off & 4; // and 4 counts what compiled code does (slower)
     }
     // Arguments with "=" set a switch by the name PUT /v1/web/recompiler has for it: accessGroups=0,
-    // alignedTest=0, branchHints=0, directSteps=0, groupSpan=64, groupLeast=2, countExits=1, the later
+    // alignedTest=0, branchHints=0, directSteps=0, groupSpan=64, groupLeast=2, copiedSpan=256, countExits=1, the later
     // rounds' standinReturns, shortStandins, writtenOut, shortShifts, selectConditions, selectLone,
-    // lateStores and selfLoops (0 or 1), and names=1 (functions named after their guest address, for
+    // groupCopies, lateStores and selfLoops (0 or 1), and names=1 (functions named after their guest address, for
     // node --print-wasm-code).
     for (const std::string &argument : named) {
         const std::size_t eq = argument.find('=');
@@ -141,6 +141,7 @@ int main(int raw_argc, char **raw_argv) {
         if (name == "accessGroups") tune.access_groups = value;
         else if (name == "groupSpan") tune.group_span = value;
         else if (name == "groupLeast") tune.group_least = value;
+        else if (name == "copiedSpan") tune.copied_span = value;
         else if (name == "alignedTest") tune.aligned_test = value;
         else if (name == "branchHints") tune.branch_hints = value;
         else if (name == "directSteps") tune.direct_steps = value;
@@ -153,6 +154,7 @@ int main(int raw_argc, char **raw_argv) {
         else if (name == "shortShifts") tune.short_shifts = value;
         else if (name == "selectConditions") tune.select_conditions = value;
         else if (name == "selectLone") tune.select_lone = value;
+        else if (name == "groupCopies") tune.group_copies = value;
         else if (name == "lateStores") tune.late_stores = value;
         else if (name == "selfLoops") tune.self_loops = value;
         else {
