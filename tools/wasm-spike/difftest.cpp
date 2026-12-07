@@ -1471,8 +1471,16 @@ static u32 tame_cond(rng &r) {
     return r.chance(70) ? 14 : r.below(15);
 }
 
+// A case of the stand-in's kind with a stack frame's shape (standin_case): no calls, so
+// that blocks are long, and the variables in three clusters up to 900 bytes from the base,
+// so that one register's accesses make several access groups, looked up together at the
+// block's start (the recompiler's group_copies).
+static bool g_frame = false;
+static int g_centers[3]; // where in such a frame its three clusters of variables lie
+
 static u32 tame_instruction(rng &r, u32 at) {
-    const u32 x = r.below(100);
+    u32 x = r.below(100);
+    if (g_frame && x < 16) x = 50 + x; // an access instead of a call
     if (x < 12) return 0xEB000000u | ((FN_INDEX - (at + 2)) & 0xFFFFFF); // bl routine
     if (x < 16) return (r.below(14) << 28) | 0x0B000000u | ((FN_INDEX - (at + 2)) & 0xFFFFFF); // the same, on a condition
     if (x < 50) {
@@ -1493,6 +1501,12 @@ static u32 tame_instruction(rng &r, u32 at) {
     const u32 load = r.chance(55);
     const u32 rd = load ? r.below(7) : r.below(13);
     const u32 up = r.below(2);
+    if (g_frame && r.chance(70)) {
+        // A variable of one of the frame's three clusters, each 48 bytes wide.
+        const int o = g_centers[r.below(3)] + static_cast<int>(r.below(12) * 4) - 24;
+        return (tame_cond(r) << 28) | (1u << 26) | (1u << 24) | (static_cast<u32>(o >= 0) << 23) | (static_cast<u32>(r.chance(15)) << 22)
+            | (load << 20) | (rn << 16) | (rd << 12) | static_cast<u32>(o >= 0 ? o : -o);
+    }
     if (r.chance(70)) {
         const u32 off = r.chance(80) ? r.below(24) * 4 : r.below(300);
         return (tame_cond(r) << 28) | (1u << 26) | (1u << 24) | (up << 23) | (static_cast<u32>(r.chance(15)) << 22) | (load << 20) | (rn << 16) | (rd << 12) | off;
@@ -1511,6 +1525,11 @@ static test_case standin_case(rng &r) {
     for (u32 k = 0; k < 4; k++) put32(c.image, FN_INDEX + k, FN_CODE[k]);
 
     const u32 len = 12 + r.below(40);
+    g_frame = r.chance(35);
+    if (g_frame) {
+        c.what = "a stack frame's accesses, without calls";
+        for (int &centre : g_centers) centre = static_cast<int>(r.below(450) * 4) - 900;
+    }
     u32 i = 0;
     while (i < len) {
         if (r.chance(15) && i + 6 < len) {
@@ -1527,6 +1546,7 @@ static test_case standin_case(rng &r) {
         }
     }
 
+    g_frame = false;
     arm_registers(r, c, len);
     for (int k = 0; k < 4; k++) c.reg[k] = any_value(r);
     common_setup(r, c, 300);
