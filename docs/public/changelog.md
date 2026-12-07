@@ -4,6 +4,12 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 7 December 2026
+
+- **00:45** Pressing a key while the player starts Pro Series Golf again
+  (after its copy protection refused its files) no longer opens the N-Gage
+  Store in front of the game.
+
 ## 6 December 2026
 
 - **21:15** Some games run faster on slow devices: Ducati Moto and MotoGP
