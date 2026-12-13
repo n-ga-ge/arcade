@@ -6,14 +6,14 @@ hour.
 
 ## 13 December 2026
 
-- **22:45** Age of Empires III and other N-Gage 2.0 games no longer crackle
+- **21:45** Age of Empires III and other N-Gage 2.0 games no longer crackle
   on slower computers: the emulator keeps more of a game's sound queued, as
   the phone did. FIFA 09's sound plays at its right speed (it was one and a
   half times too fast). Alien Front no longer shows a black box under the
   vehicles once its speed mode switches on. FIFA 09 and ONE (N-Gage 2.0)
   have keys of their own: Z passes and X shoots in FIFA 09; in ONE, A or Z
   punches and S or X kicks.
-- **22:45** n-ga.ge has a Discord server: <https://discord.gg/fUXCZsAmsN>,
+- **21:45** n-ga.ge has a Discord server: <https://discord.gg/fUXCZsAmsN>,
   linked from the front page and the documentation. Reports from the
   player's diagnostics can be posted there too.
 
