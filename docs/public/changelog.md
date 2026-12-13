@@ -4,6 +4,19 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 13 December 2026
+
+- **21:45** Age of Empires III and other N-Gage 2.0 games no longer crackle
+  on slower computers: the emulator keeps more of a game's sound queued, as
+  the phone did. FIFA 09's sound plays at its right speed (it was one and a
+  half times too fast). Alien Front no longer shows a black box under the
+  vehicles once its speed mode switches on. FIFA 09 and ONE (N-Gage 2.0)
+  have keys of their own: Z passes and X shoots in FIFA 09; in ONE, A or Z
+  punches and S or X kicks.
+- **21:45** n-ga.ge has a Discord server: <https://discord.gg/fUXCZsAmsN>,
+  linked from the front page and the documentation. Reports from the
+  player's diagnostics can be posted there too.
+
 ## 7 December 2026
 
 - **07:30** Some 3D games run a little faster on slow devices: Ducati Moto,

@@ -60,6 +60,11 @@ test. The test only checks that the game starts, draws and keeps moving. A
 game can be listed as playable and still have faults, most of all in places
 nobody has played through.
 
+## Community
+
+Questions, games that misbehave, and talk about the N-Gage: join
+[the n-ga.ge Discord server](https://discord.gg/fUXCZsAmsN).
+
 ## Source code
 
 The site and the emulator port are open source. The code, and the technical
