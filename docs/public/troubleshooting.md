@@ -50,8 +50,9 @@ yourself.
 The site has no form and no address for reports. They are read where the
 project is developed: open an issue in
 [the project's repository](https://github.com/n-ga-ge/arcade) and paste the
-report or attach the file. Say which game it was, what you did, and what
-happened. An issue there is public: anyone can read what you post.
+report or attach the file, or post it on
+[the n-ga.ge Discord server](https://discord.gg/fUXCZsAmsN). Say which game it was, what you did, and
+what happened. Both are public: anyone can read what you post.
 
 ## The game is slow
 

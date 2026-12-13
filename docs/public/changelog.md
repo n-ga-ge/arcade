@@ -13,6 +13,9 @@ hour.
   vehicles once its speed mode switches on. FIFA 09 and ONE (N-Gage 2.0)
   have keys of their own: Z passes and X shoots in FIFA 09; in ONE, A or Z
   punches and S or X kicks.
+- **22:45** n-ga.ge has a Discord server: <https://discord.gg/fUXCZsAmsN>,
+  linked from the front page and the documentation. Reports from the
+  player's diagnostics can be posted there too.
 
 ## 7 December 2026
 
