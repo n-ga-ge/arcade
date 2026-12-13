@@ -11,7 +11,7 @@
   "status": "ingame",
   "statusNote": "The N-Gage 2.0 game by Digital Legends, not the original N-Gage card of the same name. Menus, Versus and a fight in landscape with correct 3D, 24 to 26 fps on a fast laptop. The dump is a community release without signatures, which the N-Gage application refuses, so the player installs the game directly.",
   "notes": [
-    "Punch and kick start on keys the phone does not have. Rebind them in the game's pause menu (left soft key).",
+    "Punch is 5 and kick 0 on the phone (the game's pause menu > Controls, where they can be changed); here also A or Z and S or X.",
     "The phone is turned to landscape by the game, 320×240."
   ],
   "multiplayer": {
@@ -23,15 +23,52 @@
     "statusNote": "Two pages fought the three rounds, in Chromium and with the joiner in Firefox. Each player sees their own fighter on the left. With Punch given the key 5 in the pause menu (Controls), each walked up and punched: the other's health bar lost a piece on both screens. A pause shows on the other page (\"Fighter 1 has paused the game\"); when one leaves, the other reads \"Connection lost\"."
   },
   "controls": {
-    "source": "Watched in play during the bring-up: the menus, Versus and a fight. Punch and kick were not mapped to phone keys by default.",
+    "source": "The game's pause menu > Controls (Jump Up, Crouch Down, Back Left, Forward Right, Punch 5, Kick 0, the defaults), and watched in a fight: 5 punches, 0 kicks.",
     "actions": {
       "left": "Move left",
       "right": "Move right",
       "up": "Jump",
       "down": "Crouch",
+      "5": "Punch",
+      "0": "Kick",
       "ok": "Select in menus",
       "lsk": "Pause menu (controls can be rebound there)"
-    }
+    },
+    "keyboard": {
+      "5": [
+        "KeyA",
+        "KeyZ",
+        "Digit5",
+        "Numpad5"
+      ],
+      "0": [
+        "KeyS",
+        "KeyX",
+        "Digit0",
+        "Numpad0"
+      ]
+    },
+    "gamepad": {
+      "5": [
+        "b2"
+      ],
+      "0": [
+        "b0"
+      ],
+      "ok": [
+        "b3"
+      ],
+      "lsk": [
+        "b9"
+      ],
+      "rsk": [
+        "b8"
+      ]
+    },
+    "notes": [
+      "Fighting layout: move on the arrows, Up jumps and Down crouches; A or Z punches (5), S or X kicks (0); Q pauses.",
+      "On a gamepad X punches, A kicks, Y is OK, Start pauses, Back goes back."
+    ]
   },
   "test": {
     "expect": "ingame",

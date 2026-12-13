@@ -17,7 +17,7 @@
   ],
   "multiplayer": null,
   "controls": {
-    "source": "The game's Options > Control Setup (pass and shoot, which can be changed there) and its Help Menu > Game page, and watched in a Friendly during the bring-up.",
+    "source": "The game's Game Setup > Control Setup (Primary Controls: Pass / Switch Player 5, Shoot / Sliding Tackle 0, which can be changed there) and its Help Menu > Game page, and watched in a Friendly: in a match OK and the game keys A and B do nothing, only 5 and 0 act.",
     "actions": {
       "up": "Move the player; aim a penalty",
       "down": "Move the player; aim a penalty",
@@ -28,7 +28,50 @@
       "6": "Back in menus",
       "lsk": "Pause menu",
       "rsk": "Pause menu"
-    }
+    },
+    "keyboard": {
+      "5": [
+        "KeyZ",
+        "Space",
+        "Digit5",
+        "Numpad5"
+      ],
+      "0": [
+        "KeyX",
+        "Digit0",
+        "Numpad0"
+      ],
+      "6": [
+        "Escape",
+        "Digit6",
+        "Numpad6"
+      ]
+    },
+    "gamepad": {
+      "5": [
+        "b0"
+      ],
+      "0": [
+        "b2",
+        "b7"
+      ],
+      "6": [
+        "b1"
+      ],
+      "ok": [
+        "b3"
+      ],
+      "lsk": [
+        "b9"
+      ],
+      "rsk": [
+        "b8"
+      ]
+    },
+    "notes": [
+      "Football layout: move on the arrows; Z or Space passes and selects (5), X shoots, held for power (0), Escape goes back in menus (6); Q or W pauses.",
+      "On a gamepad A passes and selects, X or the right trigger shoots, B goes back in menus, Start pauses."
+    ]
   },
   "test": {
     "expect": "ingame",
