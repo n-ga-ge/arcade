@@ -1479,13 +1479,18 @@ static u32 tame_cond(rng &r) {
 static bool g_frame = false;
 static int g_centers[3]; // where in such a frame its three clusters of variables lie
 
+// Every number an instruction is made of is drawn into a name of its own, one statement
+// each: C++ leaves open which operand of an expression is worked out first, and a case
+// must be the same program whatever compiler builds the test.
 static u32 tame_instruction(rng &r, u32 at) {
     u32 x = r.below(100);
     if (g_frame && x < 16) x = 50 + x; // an access instead of a call
     if (g_frame && x >= 95) {
         // The base moves within the block: the accesses after it make groups of their own,
         // looked up in front of their first access (not at the block's start).
-        return (r.chance(50) ? 0xE2899000u : 0xE2499000u) | (r.below(32) * 4); // add or sub r9, r9, #n
+        const u32 move = r.chance(50) ? 0xE2899000u : 0xE2499000u; // add or sub r9, r9, #n
+        const u32 by = r.below(32) * 4;
+        return move | by;
     }
     if (x < 12) return 0xEB000000u | ((FN_INDEX - (at + 2)) & 0xFFFFFF); // bl routine
     if (x < 16) return (r.below(14) << 28) | 0x0B000000u | ((FN_INDEX - (at + 2)) & 0xFFFFFF); // the same, on a condition
@@ -1495,11 +1500,25 @@ static u32 tame_instruction(rng &r, u32 at) {
         const u32 s = (opcode >= 8 && opcode <= 11) ? 1 : r.chance(45);
         u32 op2 = 0;
         switch (r.below(3)) {
-        case 0: op2 = (1u << 25) | (r.below(16) << 8) | r.below(256); break;
-        case 1: op2 = r.below(13); break;
-        default: op2 = r.below(13) | (r.below(4) << 5) | (r.below(32) << 7); break;
+        case 0: {
+            const u32 rotate = r.below(16);
+            const u32 imm = r.below(256);
+            op2 = (1u << 25) | (rotate << 8) | imm;
+            break;
         }
-        return (tame_cond(r) << 28) | (opcode << 21) | (s << 20) | (r.below(13) << 16) | (r.below(7) << 12) | op2;
+        case 1: op2 = r.below(13); break;
+        default: {
+            const u32 rm = r.below(13);
+            const u32 shift = r.below(4);
+            const u32 by = r.below(32);
+            op2 = rm | (shift << 5) | (by << 7);
+            break;
+        }
+        }
+        const u32 cond = tame_cond(r);
+        const u32 rn = r.below(13);
+        const u32 rd = r.below(7);
+        return (cond << 28) | (opcode << 21) | (s << 20) | (rn << 16) | (rd << 12) | op2;
     }
     // A variable in a frame or a field of an object: through r9 mostly, close together,
     // which is what the recompiler's access groups are made of.
@@ -1509,17 +1528,24 @@ static u32 tame_instruction(rng &r, u32 at) {
     const u32 up = r.below(2);
     if (g_frame && r.chance(70)) {
         // A variable of one of the frame's three clusters, each 48 bytes wide.
-        const int o = g_centers[r.below(3)] + static_cast<int>(r.below(12) * 4) - 24;
-        return (tame_cond(r) << 28) | (1u << 26) | (1u << 24) | (static_cast<u32>(o >= 0) << 23) | (static_cast<u32>(r.chance(15)) << 22)
+        const int centre = g_centers[r.below(3)];
+        const int o = centre + static_cast<int>(r.below(12) * 4) - 24;
+        const u32 cond = tame_cond(r);
+        const u32 byte = r.chance(15);
+        return (cond << 28) | (1u << 26) | (1u << 24) | (static_cast<u32>(o >= 0) << 23) | (byte << 22)
             | (load << 20) | (rn << 16) | (rd << 12) | static_cast<u32>(o >= 0 ? o : -o);
     }
     if (r.chance(70)) {
         const u32 off = r.chance(80) ? r.below(24) * 4 : r.below(300);
-        return (tame_cond(r) << 28) | (1u << 26) | (1u << 24) | (up << 23) | (static_cast<u32>(r.chance(15)) << 22) | (load << 20) | (rn << 16) | (rd << 12) | off;
+        const u32 cond = tame_cond(r);
+        const u32 byte = r.chance(15);
+        return (cond << 28) | (1u << 26) | (1u << 24) | (up << 23) | (byte << 22) | (load << 20) | (rn << 16) | (rd << 12) | off;
     }
     const u32 off = r.below(64);
-    return (tame_cond(r) << 28) | (1u << 24) | (up << 23) | (1u << 22) | (load << 20) | (rn << 16) | (rd << 12) | ((off & 0xF0) << 4) | 0x90
-        | ((load ? 1 + r.below(3) : 1) << 5) | (off & 15);
+    const u32 cond = tame_cond(r);
+    const u32 kind = load ? 1 + r.below(3) : 1; // a halfword, or loaded: a signed byte or halfword too
+    return (cond << 28) | (1u << 24) | (up << 23) | (1u << 22) | (load << 20) | (rn << 16) | (rd << 12) | ((off & 0xF0) << 4) | 0x90
+        | (kind << 5) | (off & 15);
 }
 
 static test_case standin_case(rng &r) {
@@ -1762,7 +1788,15 @@ int main(int argc, char **argv) {
     }
     // What the cases that count (one in ten does) saw of the access groups, of blocks
     // that branch to themselves, of the ways from one function to the next and of the
-    // stand-in: each path must have been taken.
+    // stand-in: each path must have been taken. In a run of PATHS_FROM cases and more:
+    // the rare ones are taken a handful of times in 5,000 cases, by a few counting cases,
+    // and a shorter run can miss one with nothing wrong. Of 60 seeds of 5,000 cases seven
+    // did (four times no stand-in after which compiled code went on at the caller, twice
+    // no access of a group that had to ask for itself, once one of the ways compiled
+    // code is kept and found again; a block's copy without groups ran once in the
+    // leanest) and of 40 seeds of 20,000 none, the rarest path taken ten times in the
+    // leanest.
+    constexpr u64 PATHS_FROM = 20000; // the size of a run without a count given
     const std::uint32_t *seen = arm::wasmjit::exit_counts();
     using namespace arm::wasmjit;
     std::printf("    counted in one case in ten: %u access groups looked up, %u accesses served by one, %u that had to ask for themselves; "
@@ -1774,18 +1808,18 @@ int main(int argc, char **argv) {
         (unsigned long long)g_standin_ran, (unsigned long long)g_standin_declined);
     std::printf("    blocks compiled in two copies for their access groups ran the copy without them %u times (a group's page not found)\n",
         seen[MIX_SECOND_COPY]);
-    if (count >= 5000 && !seen[MIX_SECOND_COPY]) {
+    if (count >= PATHS_FROM && !seen[MIX_SECOND_COPY]) {
         std::printf("FAILED: no block ran its copy without access groups\n");
         return 1;
     }
     if (!g_division_code.empty()) {
         std::printf("    the ARM runtime's division was done by written-out code %u times (counted in half of its cases)\n", seen[MIX_WRITTEN_OUT]);
-        if (count >= 5000 && !seen[MIX_WRITTEN_OUT]) {
+        if (count >= PATHS_FROM && !seen[MIX_WRITTEN_OUT]) {
             std::printf("FAILED: the written-out division never ran\n");
             return 1;
         }
     }
-    if (count >= 5000 && (!seen[MIX_GROUP] || !seen[MIX_GROUPED] || !seen[MIX_GROUP_MISS] || !seen[MIX_SELF] || !seen[MIX_LOOP] || !seen[MIX_OUT_KNOWN]
+    if (count >= PATHS_FROM && (!seen[MIX_GROUP] || !seen[MIX_GROUPED] || !seen[MIX_GROUP_MISS] || !seen[MIX_SELF] || !seen[MIX_LOOP] || !seen[MIX_OUT_KNOWN]
             || !seen[MIX_OUT_COMPUTED] || !seen[MIX_STANDIN] || !seen[MIX_STANDIN_BACK] || !t.chained || !g_standin_ran
             || !g_standin_declined)) {
         std::printf("FAILED: a path of the access groups, of the blocks that branch to themselves, of the steps between functions or of "
@@ -1793,7 +1827,7 @@ int main(int argc, char **argv) {
         return 1;
     }
     // The ways compiled code is kept and found again must have been taken.
-    if (count >= 2000 && (!t.forgotten || !t.shared || !t.adopted || !t.kept || !t.aliased || !t.unhooked || !t.eager)) {
+    if (count >= PATHS_FROM && (!t.forgotten || !t.shared || !t.adopted || !t.kept || !t.aliased || !t.unhooked || !t.eager)) {
         std::printf("FAILED: no case reached one of: code forgotten by range, a function shared between address spaces, a block adopted, functions kept, "
                     "a shared block entered under a process of its own, a kept block taken off a function that went, a block of rewritten code that asked sooner\n");
         return 1;
