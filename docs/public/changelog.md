@@ -6,7 +6,7 @@ hour.
 
 ## 14 December 2026
 
-- **11:00** Restarting a paused game, or starting another one from the
+- **12:05** Restarting a paused game, or starting another one from the
   menu, now runs it instead of leaving it frozen behind the pause screen.
   Mute no longer slows or stops a game: the sound is turned down, and the
   game keeps its pace. A key let go while a dialog was open no longer stays
