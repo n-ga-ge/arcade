@@ -5,8 +5,9 @@
   python3 -I tools/ci/status.py --self-test
 
 Reads every <slug>.json that tools/web/gametest.mjs wrote, in <results dir> or
-in a folder below it (a CI job keeps the Firefox run of its game in a folder
-"firefox" beside the Chromium one), and writes
+in a folder below it (CI downloads each job's runs as artifacts of their own,
+result-<slug> from Chromium and result-firefox-<slug> from Firefox; which
+browser a result is of, it says itself), and writes
 
   <dir>/status.json        { "generated": <ISO time>, "commit": <sha or null>,
                              "games": { "<slug>": { "pass", "expect", "reached",

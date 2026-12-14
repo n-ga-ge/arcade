@@ -39,7 +39,8 @@ export function targetLevel(entry) {
 
 // Pass or fail for the level a run reached.
 //   expect   the level the entry must reach, or null when nothing is expected
-//            (an entry with no test is only looked at)
+//            (an entry with no test is only looked at, unless its status says
+//            it boots or gets further: then it must boot)
 //   better   true when the game did better than the catalogue says, so the
 //            entry can be updated
 // `reached` is null when the test could not be carried out at all (no browser,
@@ -47,7 +48,9 @@ export function targetLevel(entry) {
 // whatever the entry expects: otherwise a broken CI machine would look like a
 // game that is still broken.
 export function verdict(entry, reached) {
-  const expect = entry.status === 'broken' ? 'broken' : entry.test ? entry.test.expect : null;
+  const expect = entry.status === 'broken' ? 'broken'
+    : entry.test ? entry.test.expect
+      : rank(entry.status) >= rank('boots') ? 'boots' : null;
   if (reached === null || rank(reached) < 0) return { expect, pass: false, better: false };
   if (expect === null) return { expect, pass: true, better: false };
   return { expect, pass: rank(reached) >= rank(expect), better: rank(reached) > rank(expect) };

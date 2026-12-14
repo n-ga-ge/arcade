@@ -53,13 +53,17 @@ export function describe(game, origin) {
   const shot = game.ci && typeof game.ci.shot === 'string' && /^shots\/[a-z0-9-]+\.png$/.test(game.ci.shot) ? game.ci.shot : null;
   const url = `${origin}${PAGE}?${PARAMETER}=${game.slug}`;
   const hasPage = Object.hasOwn(STATUS, game.status) && game.status !== 'untested';
+  // Four games exist for both platforms under one name (ONE, Pandemonium!,
+  // Mile High Pinball, Worms World Party): as on the games' own pages
+  // (shown_title() in tools/site/steps/50-games.py), the N-Gage 2.0 one says so.
+  const title = game.platform === 'ngage2' ? `${game.title} (N-Gage 2.0)` : game.title;
   return {
-    title: `${game.title} · ${SITE_NAME}`,
+    title: `${title} · ${SITE_NAME}`,
     description: clip(lead + note, DESCRIPTION_LIMIT),
     url,
     // The address a search engine should keep for this link, as a path of the site.
     canonical: hasPage ? `${GAME_PAGES}${game.slug}/` : `${PAGE}?${PARAMETER}=${game.slug}`,
-    image: shot ? { url: `${origin}/catalog/${shot}`, ...SHOT, alt: `${game.title} running on n-ga.ge` } : null,
+    image: shot ? { url: `${origin}/catalog/${shot}`, ...SHOT, alt: `${title} running on n-ga.ge` } : null,
   };
 }
 

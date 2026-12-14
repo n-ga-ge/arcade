@@ -147,7 +147,10 @@ jobs:
           eka2l1=$(git ls-tree HEAD eka2l1 | awk '{print $3}')
           echo "eka2l1=$eka2l1" >> "$GITHUB_OUTPUT"
           echo "toolchain=$(sha256sum tools/ci/setup-toolchain.sh | cut -c1-16)" >> "$GITHUB_OUTPUT"
-          echo "player=$( (echo "$eka2l1"; cat tools/ci/setup-toolchain.sh tools/ci/build-web.sh tools/ci/checkout-eka2l1.sh) | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          # As ci.yml's "Player cache key", file for file, or the two never
+          # share a player (ci.yml counts the differential test's sources
+          # because it runs that test beside the build).
+          echo "player=$( (echo "$eka2l1"; cat tools/ci/setup-toolchain.sh tools/ci/build-web.sh tools/ci/checkout-eka2l1.sh tools/wasm-spike/difftest.cpp tools/wasm-spike/difftest.sh) | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Player cache
         uses: https://data.forgejo.org/actions/cache@v4
@@ -188,6 +191,12 @@ jobs:
       - name: The page's own tests
         if: steps.player.outputs.cached != 'true'
         run: node tools/web/unit-tests.mjs
+
+      # For the same reason, the recompiler's differential test, as ci.yml
+      # runs it.
+      - name: The recompiler's differential test
+        if: steps.player.outputs.cached != 'true'
+        run: tools/wasm-spike/difftest.sh 1 30000
 
       - name: Compiler cache
         if: steps.player.outputs.cached != 'true'

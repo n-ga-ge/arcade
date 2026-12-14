@@ -98,9 +98,12 @@ describe('a link to one game', () => {
     expect(tag(html, 'rel="canonical"')).toContain('href="https://n-ga.ge/play/?g=untried"');
   });
 
-  it('names the platform of an N-Gage 2.0 game', () => {
-    expect(describeGame({ slug: 'one-2', title: 'ONE', platform: 'ngage2', year: 2008, status: 'ingame' }, 'https://n-ga.ge').description)
-      .toBe('N-Gage 2.0 · 2008. Playable in the browser.');
+  it('names the platform of an N-Gage 2.0 game, in its description and its title', () => {
+    const described = describeGame({ slug: 'one-2', title: 'ONE', platform: 'ngage2', year: 2008, status: 'ingame' }, 'https://n-ga.ge');
+    expect(described.description).toBe('N-Gage 2.0 · 2008. Playable in the browser.');
+    // ONE is also an N-Gage game of the same name.
+    expect(described.title).toBe('ONE (N-Gage 2.0) · n-ga.ge');
+    expect(describeGame({ slug: 'one', title: 'ONE', platform: 'ngage', status: 'ingame' }, 'https://n-ga.ge').title).toBe('ONE · n-ga.ge');
   });
 
   it('keeps the site picture for a game without a screenshot, and cuts a long note', async () => {

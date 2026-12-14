@@ -76,14 +76,15 @@
 // those of the last one. To try this path without waiting for a game to quit,
 // GAMETEST_END_ATTEMPTS=N ends each of the first N attempts as if the game had
 // exited, as soon as it runs (for testing this script only). A later attempt is
+// started only when it fits, with its whole time limit, in 14 minutes from the
+// start (ATTEMPTS_WITHIN_MS), so that a run never takes more than 20 minutes:
+// a CI job runs the game twice, in Chromium and in Firefox, and has 45.
+//
 // GAMETEST_INPUT_DIRECT=1 has the player deliver keys on the page's thread, as
 // it did before it queued them: in Firefox the test then ends with "the page's
 // thread stopped answering during a key press" for a game that reads pixels
 // when a key arrives (Civilization), which is the fault the overlap of keys
-// and screenshots is there to catch (for testing this script only). A later attempt is
-// started only when it fits, with its whole time limit, in 14 minutes from the
-// start (ATTEMPTS_WITHIN_MS), so that a run never takes more than 20 minutes:
-// a CI job runs the game twice, in Chromium and in Firefox, and has 45.
+// and screenshots is there to catch (for testing this script only).
 //
 // Exit code 0 on pass, 1 on fail, 2 when the command line is wrong. It always
 // ends: every wait has a limit and the browser and the server are stopped.
@@ -586,21 +587,26 @@ async function pageShot() {
 // How alike the page and the emulator's screenshot are, at the best of a few
 // moments. The emulator is paused for the two pictures: a game that plays a
 // video or scrolls changes between one screenshot and the next, most of all
-// on a slow machine, and would look unlike itself. null when it could not be
-// measured.
+// on a slow machine, and would look unlike itself. `best` is null when it
+// could not be measured; `uncaptured` says that the emulator's screenshot was
+// there every time and the page's canvas never could be photographed (hidden,
+// or of no size), which is a page that shows nothing, not a missing camera.
 async function shownOnPage() {
   const emulator = (verb) => ask(async (what) => {
     const response = await window.eka2l1.request('POST', `/v1/emulator/${what}`);
     return response.status;
   }, verb, verb).catch(() => null);
   let best = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  let uncaptured = 0;
+  const attempts = 3;
+  for (let attempt = 0; attempt < attempts; attempt++) {
     await emulator('pause');
     let alike = null;
     try {
       await pause(400); // the last frame the game drew reaches the page
       const guest = await guestShot(false);
       const shown = await pageShot();
+      if (guest && !shown) uncaptured++;
       alike = guest && shown ? likeness(shown, guest.png) : null;
     } finally {
       await emulator('resume');
@@ -609,7 +615,7 @@ async function shownOnPage() {
     if (best !== null && best >= SHOWN_AT) break;
     await pause(1500);
   }
-  return best;
+  return { best, uncaptured: uncaptured === attempts };
 }
 
 const watchState = () => ({ running: false, sawFrames: false, sawPicture: false, lastFrames: -1 });
@@ -1033,7 +1039,7 @@ async function attempt({ entry, script, startTimeout, limitMs, port }) {
   }
   // The game draws. Does the page show it? A game that runs behind a canvas of
   // one colour is broken for the visitor, whatever the emulator says.
-  const alike = await shownOnPage();
+  const { best: alike, uncaptured } = await shownOnPage();
   run.checks.pageLikeness = alike;
   // How the canvas got to the graphics thread: 'direct' in one transfer
   // (shell/canvas.js of the fork), null in a player from before that. A
@@ -1043,6 +1049,11 @@ async function attempt({ entry, script, startTimeout, limitMs, port }) {
     return given && typeof given.state === 'string' ? given.state : null;
   }, null, 'the canvas hand-over').catch(() => null);
   run.checks.canvasHandoff = handoff;
+  if (uncaptured) {
+    run.reached = 'broken';
+    run.error = 'the game draws, but the page\'s canvas could not be photographed in three tries (hidden, or of no size): the visitor sees nothing of it';
+    return;
+  }
   if (alike !== null && alike < SHOWN_AT) {
     run.reached = 'broken';
     const why = browserName === 'firefox' && handoff !== 'direct'
