@@ -13,7 +13,8 @@
 //   boot      cold load by URL: time to emulator ready and to the game running
 //   gameplay  scripted keys into in-world 3D, then frame rate and pacing while turning;
 //             sound: worklet attached and the mixer producing signal at the context's rate
-//   persist   guest C: file + installed game survive a reload, with no downloads
+//   persist   guest C: file + installed game survive a reload, with no downloads;
+//             a second tab reads the saves, keeps none, and leaves the first's
 //   session   pause/resume, hidden-tab pause, restart, heap growth across restarts
 //   gamepad   a (mocked) standard gamepad drives the game into 3D
 //   touch     on-screen controls drive the game into 3D; layout fits the viewport
@@ -338,14 +339,43 @@ const TESTS = {
     const t0 = Date.now();
     await page.reload();
     const second = await waitRunning(page);
-    const back = await page.evaluate(async () => {
-      const res = await window.eka2l1.request('GET', '/v1/files?path=' + encodeURIComponent('C:/eka2l1test/save.dat'));
+    const read = (tab, file) => tab.evaluate(async (where) => {
+      const res = await window.eka2l1.request('GET', '/v1/files?path=' + encodeURIComponent(where));
       return res.ok ? res.text() : `error ${res.status}`;
-    });
+    }, file);
+    const write = (tab, file, text) => tab.evaluate(async ([where, what]) => {
+      const res = await window.eka2l1.request('PUT', '/v1/files?path=' + encodeURIComponent(where), what);
+      if (!res.ok) throw new Error(res.text());
+      await window.eka2l1.save();
+    }, [file, text]);
+    const back = await read(page, 'C:/eka2l1test/save.dat');
+
+    // A second tab of the site: one tab at a time stores the saves (a lock in
+    // app.js). The second starts from what was kept, says it keeps nothing,
+    // and leaves the first one's store alone: the first tab's next save is
+    // there after a reload, the second tab's is not.
+    const other = await context.newPage();
+    other.on('pageerror', (error) => log.push(`[pageerror, second tab] ${error.message}`));
+    await other.goto(`${base}/?${query}`);
+    await waitRunning(other);
+    const otherSaw = await read(other, 'C:/eka2l1test/save.dat');
+    const elsewhere = await other.evaluate(() => window.eka2l1Page.savesElsewhere);
+    const holder = await page.evaluate(() => window.eka2l1Page.savesElsewhere);
+    await write(other, 'C:/eka2l1test/other.dat', 'from the second tab');
+    const marker2 = `saved-${Date.now()}`;
+    await write(page, 'C:/eka2l1test/save.dat', marker2);
+    await other.close();
+    await page.reload();
+    await waitRunning(page);
+    const afterTwo = await read(page, 'C:/eka2l1test/save.dat');
+    const otherKept = await read(page, 'C:/eka2l1test/other.dat');
     await context.close();
 
-    return { pass: back === marker && requested.length === 0 && interrupted.startsWith('runs'), firstVisitMs: first.ms, reloadDuringFirstSave: interrupted, reloadMs: Date.now() - t0 - 0, restoreToRunningMs: second.ms,
-      saveFileRestored: back === marker, downloadsOnReload: requested.length, errors: log.length };
+    const twoTabs = otherSaw === marker && elsewhere === true && holder === false && afterTwo === marker2 && otherKept.startsWith('error');
+    return { pass: back === marker && requested.length === 0 && interrupted.startsWith('runs') && twoTabs, firstVisitMs: first.ms, reloadDuringFirstSave: interrupted, reloadMs: Date.now() - t0 - 0, restoreToRunningMs: second.ms,
+      saveFileRestored: back === marker, downloadsOnReload: requested.length,
+      secondTab: twoTabs ? 'reads the saves, keeps none, leaves the first tab\'s' : `saw ${otherSaw}, elsewhere ${elsewhere}, first tab elsewhere ${holder}, first tab's save after reload ${afterTwo === marker2 ? 'kept' : afterTwo}, second tab's ${otherKept}`,
+      errors: log.length };
   },
 
   async session(browser, name) {

@@ -18,7 +18,9 @@ must link to every page in docs/public/.
 Links are written the way the forge wants them (relative to the Markdown file)
 and are rewritten here: a link to another page becomes that page's address, a
 link to any other file in the repository becomes its address on the forge (the
-file must exist and must not be ignored by git), and every "#anchor" is checked
+file must exist, must not be ignored by git, and must be one the public copy
+on GitHub carries: tools/mirror/excluded.sh lists what it leaves out, such as
+every Markdown file outside docs/public/), and every "#anchor" is checked
 against the headings of the page it points to.
 
 Only the standard library is available, so this renders a subset of Markdown:
@@ -46,6 +48,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 FORGE = "https://github.com/n-ga-ge/arcade/blob/main/"
 PUBLIC = "docs/public"                    # the folder that is published
 HOME = PUBLIC + "/index.md"               # the overview, served at /docs/
+MIRROR_EXCLUDED = "tools/mirror/excluded.sh"   # what the GitHub copy leaves out
+
+
+def mirror_excluded():
+    """The mirror's patterns for arcade's paths (EXCLUDE_BOTH, EXCLUDE_ARCADE), read through bash."""
+    script = os.path.join(ROOT, MIRROR_EXCLUDED)
+    listed = subprocess.run(
+        ["bash", "-c", '. "$1" && printf "%s\\0" "${EXCLUDE_BOTH[@]}" "${EXCLUDE_ARCADE[@]}"', "excluded", script],
+        check=True, capture_output=True, text=True).stdout
+    return [re.compile(pattern) for pattern in listed.split("\0") if pattern]
+
+
+EXCLUDED = mirror_excluded()
 SITE_NAME = "n-ga.ge"
 
 PUNCTUATION = set("\\`*_{}[]()#+-.!|<>~\"'&$%,/:;=?@^")
@@ -167,6 +182,7 @@ class Renderer:
         self.pages = pages
         self.root = root
         self.tracked = tracked                    # see repository_files()
+        self.excluded = EXCLUDED                  # see mirror_excluded()
         self.assets = set()                       # files under docs/ the page shows
 
     # --- links -------------------------------------------------------------
@@ -204,6 +220,8 @@ class Renderer:
             fail(where, f"{destination}: there is no {target} in the repository")
         if self.tracked is not None and target not in self.tracked and not any(path.startswith(target + "/") for path in self.tracked):
             fail(where, f"{destination}: {target} is ignored by git, so the link would be dead on the forge")
+        if any(pattern.search(path) for pattern in self.excluded for path in (target, target + "/")):
+            fail(where, f"{destination}: the public copy on GitHub leaves {target} out ({MIRROR_EXCLUDED}), so the link would be dead there")
         return FORGE + target + ("#" + fragment if fragment else "")
 
     def image(self, source, where):
@@ -874,7 +892,7 @@ def self_test():
     renders("list then text", "- a\n\ntext", "<ul>\n<li>a</li>\n</ul>\n<p>text</p>")
 
     pages, error = site({
-        HOME: "# T\n\n[b](b.md), [a](a.md#part-two), [tool](../../tools/x.py), [dev](../building.md), ![d](d.svg)\n",
+        HOME: "# T\n\n[b](b.md), [a](a.md#part-two), [tool](../../tools/x.py), ![d](d.svg)\n",
         "docs/public/a.md": "# A page\n\n## Part two\n\n[home](index.md#t), [b](b.md), [tool](../../tools/x.py#L3), ![d](d.svg)\n",
         "docs/public/b.md": "# B page\n",
         "docs/public/d.svg": "<svg/>",
@@ -892,11 +910,18 @@ def self_test():
         (home.find('href="b/"', home.find('class="pages"')) < home.find('href="a/"', home.find('class="pages"')), "site: pages follow the overview's order"),
         ('<a href="#part-two">Part two</a>' in a and 'aria-current="page">A page' in a, "site: sections of the current page"),
         ("docs/d.svg" in pages and "docs/docs.css" in pages, "site: other files are copied"),
-        (f'href="{FORGE}docs/building.md"' in home and "docs/building/index.html" not in pages, "site: pages outside docs/public/ are not published"),
+        ("docs/building/index.html" not in pages, "site: pages outside docs/public/ are not published"),
         ("in the repository" not in a, "site: no link to the page's source"),
         ('class="previous" href="../b/"' in a and 'class="next" href="b/"' in home, "site: previous and next"),
     ]
     failures += [message for ok, message in checks if not ok]
+
+    # What the GitHub copy leaves out (tools/mirror/excluded.sh) would be a dead link there.
+    for link, left_out in [("../building.md", "docs/building.md"), ("../../tools/x/README.md", "tools/x/README.md"),
+                           ("../../CLAUDE.md", "CLAUDE.md"), ("../notes.txt", "docs/notes.txt")]:
+        _, error = site({HOME: f"# T\n\n[x]({link})\n", left_out: "x\n"})
+        if not error or "leaves " + left_out + " out" not in error:
+            failures.append(f"left out of the mirror: expected a failure for {left_out}, got {error!r}")
 
     # A file git ignores exists here but not on the forge. Needs git, as the check itself does.
     if shutil.which("git"):

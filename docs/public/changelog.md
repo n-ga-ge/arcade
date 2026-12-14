@@ -6,6 +6,15 @@ hour.
 
 ## 14 December 2026
 
+- **17:00** A game could stop while it started, now and then, in Firefox
+  (seen in ONE): the emulator read the screen's filter while it was being
+  reset. It no longer does. If the player is open in two tabs, only the
+  first keeps your saves: the second starts with them but keeps nothing, so
+  neither undoes the other's work, and the diagnostics say why
+  ([help](troubleshooting.md#saves-will-not-be-kept)). N-Gage 2.0 games, the
+  2009 Worms World Party and Payload get an answer to system calls the
+  emulator did not know. Without a gamepad, the page no longer looks for
+  one 125 times a second.
 - **12:05** Restarting a paused game, or starting another one from the
   menu, now runs it instead of leaving it frozen behind the pause screen.
   Mute no longer slows or stops a game: the sound is turned down, and the

@@ -520,12 +520,15 @@ the reason, which is one of these:
 
 - a private or incognito window, which keeps nothing after it closes;
 - a browser without the private file storage the player keeps saves in;
-- an address that tells the player to keep nothing (`persist=0`).
+- an address that tells the player to keep nothing (`persist=0`);
+- the player is open in another tab, which keeps the saves: one tab at a
+  time does.
 
 What to try:
 
 - Play in a normal window of a current Chrome, Edge or Firefox.
 - Take `persist=0` out of the address if it is there.
+- Close the other tab of the player and load this page again.
 - If you have already played and want to keep it, export before you close
   the tab: **Menu → Saves → Export (.zip)**. You can import the file again
   later, in any browser.

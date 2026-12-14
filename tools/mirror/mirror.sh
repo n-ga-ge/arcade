@@ -53,21 +53,10 @@ TOOLS=${MIRROR_TOOL_ADDRESSES:-noreply@anthropic.com}
 GITHUB=${MIRROR_GITHUB:-https://github.com/n-ga-ge}
 TOOL_ARGS=()
 for t in $TOOLS; do TOOL_ARGS+=(--tool-address "$t"); done
-# What the mirror carries is source code only. Left out of every commit:
-# - in both: notes for coding agents, and files that hold credentials by
-#   convention (upstream's test certificates in the fork are not touched: a
-#   private key the port adds is caught by the check's token patterns);
-EXCLUDE_BOTH=('(^|/)(CLAUDE|AGENTS)\.md$' '(^|/)\.claude/' '(^|/)\.env(\.[^/]*)?$' '(^|/)\.netrc$' '(^|/)\.npmrc$')
-# - arcade: all of its documentation (the overview README, docs/, the
-#   components' READMEs: they describe the forge, the private repository and
-#   the infrastructure), except docs/public/, which the site publishes anyway;
-#   the mirror's README is tools/mirror/public/README.md. Also the workflow
-#   kept here for the private repository, and key files;
-MD_EXCEPT='docs/public/|tools/mirror/public/'
-EXCLUDE_ARCADE=("(?i)^(?!$MD_EXCEPT).*\.(md|markdown)\$" '^docs/(?!public/)' '^tools/assets/private-repo/'
-                '(?i)\.(pem|key|p12|pfx|keystore|jks)$')
-# - the fork: its forge-only folder (a README pointing at the forge).
-EXCLUDE_FORK=('^\.forgejo/')
+# What the mirror carries is source code only: what it leaves out of every
+# commit is listed in excluded.sh (EXCLUDE_BOTH, EXCLUDE_ARCADE, EXCLUDE_FORK),
+# which the site's docs renderer reads too.
+. "$ROOT/tools/mirror/excluded.sh"
 # Never published at all, and never meant to be in either repository: the
 # copyrighted inputs (CLAUDE.md, "Layout"). A match stops the mirror.
 FORBID_ALWAYS=('(?i)(^|/)ngage\.rom$' '^(testdata|private|games)/')

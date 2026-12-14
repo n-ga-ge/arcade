@@ -56,7 +56,7 @@ set -eo pipefail
 
 # One wrangler version for every run, so a deployment does not change with
 # whatever npm publishes that day. Raise it deliberately, with a dry run.
-WRANGLER_VERSION=4.160.1
+WRANGLER_VERSION=4.163.0
 PRODUCTION_BRANCH=main
 PROJECT=${CF_PAGES_PROJECT:-n-ga-ge}
 DIST=$ARCADE_ROOT/dist
