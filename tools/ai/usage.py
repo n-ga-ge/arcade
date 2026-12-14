@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Count the AI model tokens spent on this project, and what they would cost.
 
-  python3 -I tools/ai/usage.py           prints the "Tokens and cost" section
-  python3 -I tools/ai/usage.py --write   replaces that section in docs/public/ai.md
+  python3 -I tools/ai/usage.py                       this machine's figures alone
+  python3 -I tools/ai/usage.py --machine NAME        keeps them as tools/ai/counts/NAME.json
+                                                     and prints the "Tokens and cost" section
+                                                     of every machine's figures together
+  python3 -I tools/ai/usage.py --machine NAME --write   also replaces that section in
+                                                     docs/public/ai.md
 
 The work is done with Claude Code, which keeps every conversation as a JSON
 Lines transcript under ~/.claude/projects/<folder named after the checkout>/,
@@ -13,8 +17,13 @@ project's checkouts and worktrees, and the workspace's first name), and prices
 them at Anthropic's published API rates (PRICES below).
 
 The transcripts exist only on the machine the agents ran on, so this is run
-there by hand and the page is committed; CI cannot run it. Its output names
-models and numbers, nothing about the people or the machine.
+there by hand and the page is committed; CI cannot run it. The work has been
+done on more than one machine, so each keeps its own figures in
+tools/ai/counts/<name>.json (the name is a label chosen once per machine: the
+first machine's is "first", the second's "second"), and the page shows their
+sum. A run replaces only its own machine's file, so it never counts another
+machine's conversations, and never drops them. Its output names models and
+numbers, nothing about the people or the machine.
 
 A response is written to the transcript once per content block, each copy
 with the same usage, so responses are counted once by message and request id.
@@ -33,7 +42,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PAGE = os.path.join(ROOT, "docs", "public", "ai.md")
 HEADING = "## Tokens and cost"
-PROJECTS = ["n-ga-ge", "ShadowkeyWebPort"]
+PROJECTS = ["n-ga-ge", "ngage", "ShadowkeyWebPort"]
+COUNTS = os.path.join(ROOT, "tools", "ai", "counts")
+FIELDS = ("requests", "fast_requests", "input", "cache_writes", "cache_reads", "output")
 
 # US dollars per million tokens: input, output, cache read, cache write for 5
 # minutes, cache write for 1 hour. Anthropic's API list prices, November 2026.
@@ -128,29 +139,76 @@ def name(model):
     return f"Claude {m.group(1).capitalize()} {m.group(2)}" + (f".{m.group(3)}" if m.group(3) else "")
 
 
-def section(usage, sessions, stamps):
+def record(usage, sessions, stamps):
+    """One machine's figures, as kept in tools/ai/counts/<name>.json: per model
+    the counts and the cost, worked out here where the transcripts are (the
+    cost needs what the file does not keep: the kind of each cache write, fast
+    mode and long prompts request by request)."""
     unknown = sorted(m for m in usage if m not in PRICES)
     if unknown:
         sys.exit(f"no prices for {', '.join(unknown)}: add them to PRICES in {os.path.relpath(__file__, ROOT)}")
     days = sorted({s[:10] for s in stamps})
-    models = sorted(usage, key=lambda m: -cost(m, usage[m]))
+    models = {}
+    for m in sorted(usage):
+        c = usage[m]
+        models[m] = {
+            "requests": c["requests"], "fast_requests": c["fast_requests"], "input": c["input"],
+            "cache_writes": c["cache_write_5m"] + c["cache_write_1h"], "cache_reads": c["cache_read"],
+            "output": c["output"], "dollars": round(cost(m, c), 2),
+        }
+    return {"from": days[0], "to": days[-1], "conversations": sessions, "models": models}
+
+
+def combine(records):
+    """The sum of several machines' records."""
+    models = collections.defaultdict(lambda: dict.fromkeys(FIELDS + ("dollars",), 0))
+    for r in records:
+        for m, c in r["models"].items():
+            for k in FIELDS + ("dollars",):
+                models[m][k] += c.get(k, 0)
+    return {
+        "from": min(r["from"] for r in records), "to": max(r["to"] for r in records),
+        "conversations": sum(r["conversations"] for r in records), "models": dict(models),
+    }
+
+
+def kept(skip=None):
+    """{name: record} of the machines' files, without `skip`."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(COUNTS, "*.json"))):
+        label = os.path.basename(path)[:-5]
+        if label != skip:
+            with open(path) as f:
+                out[label] = json.load(f)
+    return out
+
+
+def keep(label, rec):
+    os.makedirs(COUNTS, exist_ok=True)
+    with open(os.path.join(COUNTS, label + ".json"), "w") as f:
+        json.dump(rec, f, indent=2)
+        f.write("\n")
+
+
+def section(rec):
+    usage = rec["models"]
+    models = sorted(usage, key=lambda m: -usage[m]["dollars"])
     total = collections.Counter()
     for m in models:
-        total.update(usage[m])
-    grand = sum(cost(m, usage[m]) for m in models)
+        total.update({k: usage[m][k] for k in FIELDS})
+    grand = sum(usage[m]["dollars"] for m in models)
 
     def row(label, c, dollars):
-        writes = c["cache_write_5m"] + c["cache_write_1h"]
-        return (f"| {label} | {c['requests']:,} | {c['input']:,} | {writes:,} | "
-                f"{c['cache_read']:,} | {c['output']:,} | ${dollars:,.0f} |")
+        return (f"| {label} | {c['requests']:,} | {c['input']:,} | {c['cache_writes']:,} | "
+                f"{c['cache_reads']:,} | {c['output']:,} | ${dollars:,.0f} |")
 
     out = [HEADING, ""]
-    out.append(f"From {days[0]} to {days[-1]}, in {sessions:,} conversations with the agents:")
+    out.append(f"From {rec['from']} to {rec['to']}, in {rec['conversations']:,} conversations with the agents:")
     out.append("")
     out.append("| Model | Requests | Input tokens | Cache writes | Cache reads | Output tokens | At API prices |")
     out.append("|---|---:|---:|---:|---:|---:|---:|")
     for m in models:
-        out.append(row(name(m), usage[m], cost(m, usage[m])))
+        out.append(row(name(m), usage[m], usage[m]["dollars"]))
     if len(models) > 1:
         out.append(row("**Total**", total, grand))
     out.append("")
@@ -172,9 +230,10 @@ def section(usage, sessions, stamps):
         "work took, not what was paid.",
         "",
         "Counted by [a script](../../tools/ai/usage.py) from the transcripts the",
-        "agents keep of every conversation. It does not see the few small",
-        "requests the tools make without writing them down, such as the titles",
-        f"of conversations. Figures as of {days[-1]}.",
+        "agents keep of every conversation, on each of the computers the work",
+        "was done on. It does not see the few small requests the tools make",
+        "without writing them down, such as the titles of conversations.",
+        f"Figures as of {rec['to']}.",
         "",
     ]
     return "\n".join(out)
@@ -196,15 +255,25 @@ def write(text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--write", action="store_true", help=f"replace the section in {os.path.relpath(PAGE, ROOT)}")
+    parser.add_argument("--machine", metavar="NAME",
+                        help="keep this machine's figures as tools/ai/counts/NAME.json and show every machine's together")
+    parser.add_argument("--write", action="store_true", help=f"replace the section in {os.path.relpath(PAGE, ROOT)} (needs --machine)")
     parser.add_argument("--projects-dir", default=os.path.expanduser("~/.claude/projects"))
     parser.add_argument("--project", action="append",
                         help="count transcript folders whose name contains this (repeatable; default: %s)" % ", ".join(PROJECTS))
     args = parser.parse_args()
+    if args.write and not args.machine:
+        parser.error("--write needs --machine: the page is the sum of every machine's figures")
+    if args.machine and not re.fullmatch(r"[a-z0-9-]+", args.machine):
+        parser.error("--machine: lower-case letters, digits and hyphens")
     usage, sessions, stamps = collect(args.projects_dir, args.project or PROJECTS)
     if not usage:
         sys.exit("no transcripts found")
-    text = section(usage, sessions, stamps)
+    rec = record(usage, sessions, stamps)
+    if args.machine:
+        keep(args.machine, rec)
+        rec = combine([rec] + list(kept(skip=args.machine).values()))
+    text = section(rec)
     if args.write:
         write(text)
     else:

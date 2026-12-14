@@ -1,0 +1,25 @@
+{
+  "from": "2026-12-13",
+  "to": "2026-12-14",
+  "conversations": 6,
+  "models": {
+    "claude-fable-5-2": {
+      "requests": 156,
+      "fast_requests": 0,
+      "input": 322,
+      "cache_writes": 520733,
+      "cache_reads": 28270866,
+      "output": 157421,
+      "dollars": 18.83
+    },
+    "claude-opus-5-5": {
+      "requests": 1636,
+      "fast_requests": 0,
+      "input": 3334,
+      "cache_writes": 3833200,
+      "cache_reads": 319096778,
+      "output": 924545,
+      "dollars": 106.31
+    }
+  }
+}

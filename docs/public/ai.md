@@ -29,15 +29,15 @@ No other AI models or services were used.
 
 ## Tokens and cost
 
-From 2026-11-16 to 2026-12-07, in 159 conversations with the agents:
+From 2026-11-16 to 2026-12-14, in 165 conversations with the agents:
 
 | Model | Requests | Input tokens | Cache writes | Cache reads | Output tokens | At API prices |
 |---|---:|---:|---:|---:|---:|---:|
-| Claude Fable 5.2 | 21,950 | 44,810 | 72,119,777 | 6,843,868,702 | 23,008,052 | $3,374 |
-| Claude Opus 5.5 | 19,284 | 39,486 | 55,476,354 | 5,914,177,463 | 11,495,636 | $1,814 |
-| Claude Sonnet 5.5 | 6 | 18 | 32,793 | 303,181 | 4,532 | $0 |
+| Claude Fable 5.2 | 22,106 | 45,132 | 72,640,510 | 6,872,139,568 | 23,165,473 | $3,393 |
+| Claude Opus 5.5 | 20,920 | 42,820 | 59,309,554 | 6,233,274,241 | 12,420,181 | $1,920 |
 | Claude Haiku 5.5 | 9 | 18 | 138,663 | 101,187 | 16,589 | $0 |
-| **Total** | 41,249 | 84,332 | 127,767,587 | 12,758,450,533 | 34,524,809 | $5,188 |
+| Claude Sonnet 5.5 | 6 | 18 | 32,793 | 303,181 | 4,532 | $0 |
+| **Total** | 43,041 | 87,988 | 132,121,520 | 13,105,818,177 | 35,606,775 | $5,313 |
 
 A request is one reply from the model, and an agent makes hundreds of
 them in a task. Each request sends the conversation so far. Most of it
@@ -52,6 +52,7 @@ there was no bill per token: the figure says how much computing the
 work took, not what was paid.
 
 Counted by [a script](../../tools/ai/usage.py) from the transcripts the
-agents keep of every conversation. It does not see the few small
-requests the tools make without writing them down, such as the titles
-of conversations. Figures as of 2026-12-07.
+agents keep of every conversation, on each of the computers the work
+was done on. It does not see the few small requests the tools make
+without writing them down, such as the titles of conversations.
+Figures as of 2026-12-14.
