@@ -248,10 +248,16 @@ jobs:
 
       # The fork's page tests (eka2l1/src/emu/web/shell-tests), once per
       # emulator commit: a cached player was built from a commit whose tests
-      # an earlier run passed.
+      # an earlier run passed. They need the Node packages (pngjs), which the
+      # steps above only fetch for a run with game jobs: a run without the
+      # asset secrets fetches them here.
       - name: The page's own tests
         if: steps.player.outputs.cached != 'true'
-        run: node tools/web/unit-tests.mjs
+        run: |
+          if [ ! -d node_modules ]; then
+            if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          fi
+          node tools/web/unit-tests.mjs
 
       # The recompiler against the interpreter it replaces (docs/testing.md,
       # "The recompiler's differential test"), once per emulator commit like
@@ -436,6 +442,18 @@ jobs:
           if sha=$(python3 -I tools/mirror/github-commit.py HEAD --wait 300); then
             echo "commit=$sha" >> "$GITHUB_OUTPUT"
           fi
+
+      # The Workers deploy.sh puts on the zone (assets, share and the relay)
+      # are held to their own tests first: on main every run deploys the
+      # first two, and a pull request's run shows a failure before main.
+      - name: The Workers' tests
+        run: |
+          for worker in cloudflare/*/; do
+            [ -f "$worker/package.json" ] || continue
+            echo "::group::$worker"
+            (cd "$worker" && npm ci --no-audit --no-fund && npx vitest run)
+            echo "::endgroup::"
+          done
 
       - name: Build the site
         env:

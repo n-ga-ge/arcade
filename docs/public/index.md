@@ -21,9 +21,12 @@ real device. The emulator is [EKA2L1](https://github.com/EKA2L1/EKA2L1), an
 open-source Symbian emulator, built here to run inside a web page.
 
 Everything happens on your own device. The game is downloaded once, runs in
-your browser, and keeps its saves in your browser. Nothing you do in a game is
-sent anywhere, with one exception: when you play with someone else, what your
-game sends to theirs passes through the site.
+your browser, and keeps its saves in your browser. Your saves and what the game
+does are not sent anywhere, with one exception: when you play with someone
+else, what your game sends to theirs passes through the site. The site does
+count its visits, and may record the clicks on a page, though never the
+game's picture: [Visitor statistics](legal.md#visitor-statistics) says what is
+sent.
 
 Emulation is demanding. A recent computer runs most games at their original
 speed; older computers may be slow. The site has been tried in Chrome and

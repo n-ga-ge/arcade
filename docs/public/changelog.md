@@ -4,6 +4,21 @@ What changed on n-ga.ge, newest first. Times are in UTC, when the change
 was made. The site itself is updated after the tests, usually within an
 hour.
 
+## 14 December 2026
+
+- **11:00** Restarting a paused game, or starting another one from the
+  menu, now runs it instead of leaving it frozen behind the pause screen.
+  Mute no longer slows or stops a game: the sound is turned down, and the
+  game keeps its pace. A key let go while a dialog was open no longer stays
+  pressed, and a key held through a pause still counts when the game goes
+  on. Saves are safer: a file the game is still writing waits for the next
+  save instead of being stored half-written, and if the browser's storage
+  refuses a save (it is full, for instance), the diagnostics say so
+  ([help](troubleshooting.md#some-saves-could-not-be-stored)). A link to
+  an N-Gage 2.0 game names it as such in its preview. The setup screen's
+  Enter key, the dialogs and the touch controls work better with a
+  keyboard and a screen reader.
+
 ## 13 December 2026
 
 - **21:32** Age of Empires III and other N-Gage 2.0 games no longer crackle

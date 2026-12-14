@@ -553,6 +553,22 @@ What to try:
 
 *In a report: `save-slow`*
 
+### Some saves could not be stored
+
+The browser refused to store part of what the game wrote, so those saves
+are lost when the tab is closed. The player tries again every ten seconds,
+and this goes away once it succeeds. The usual cause is a disk that is
+full, or a browser that has no more room for this site.
+
+What to try:
+
+- Free some space on the device, or delete the data of sites you no longer
+  use in the browser's settings.
+- Export your saves now so that nothing is lost:
+  **Menu → Saves → Export (.zip)**.
+
+*In a report: `save-failed`*
+
 ## Playing with someone else
 
 ### The connection to the other players is slow

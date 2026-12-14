@@ -67,8 +67,10 @@ function findChrome() {
   return version ? path.join(root, version, 'chrome-linux64', 'chrome') : null;
 }
 
+// Without the toolchain's Chrome (CI, or a toolchain installed without it),
+// Playwright's own Chromium.
 const chromeWith = (flags) => () => chromium.launch({
-  executablePath: findChrome(),
+  executablePath: findChrome() || undefined,
   headless: !args.headed,
   args: ['--autoplay-policy=no-user-gesture-required', ...flags],
 });
@@ -86,7 +88,9 @@ const BROWSERS = {
   // The same browser with no GPU: WebGL2 on the SwiftShader software renderer.
   // This is the floor for machines without usable graphics drivers.
   'chrome-software': {
-    launch: chromeWith([]),
+    // Chrome picks SwiftShader by itself here; Playwright's headless shell
+    // needs to be told, as in the per-game test (gamecheck.mjs).
+    launch: chromeWith(['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']),
     mobileEmulation: true,
   },
   firefox: {
@@ -1245,7 +1249,8 @@ const TESTS = {
     const stage = fs.mkdtempSync(path.join(outDir, 'evil-'));
     fs.mkdirSync(path.join(stage, 'System', 'Data'), { recursive: true });
     fs.writeFileSync(path.join(stage, 'System', 'Data', 'x.dat'), 'x');
-    execFileSync('zip', ['-q', '-r', evil, 'System'], { cwd: stage });
+    // Python's zipfile rather than the zip command, which not every machine has.
+    execFileSync('python3', ['-I', '-m', 'zipfile', '-c', evil, 'System'], { cwd: stage });
     fs.rmSync(stage, { recursive: true, force: true });
     await page.setInputFiles('#save-import-file', evil);
     await page.waitForFunction(() => /no files under/.test(document.getElementById('saves-status').textContent), null, { timeout: 30000 });

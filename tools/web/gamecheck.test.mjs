@@ -37,6 +37,14 @@ test('an entry without a test is only looked at', () => {
   assert.equal(targetLevel(entry), 'boots');
 });
 
+test('an entry without a test whose status says it plays must at least boot', () => {
+  for (const status of ['boots', 'menu', 'ingame']) {
+    const entry = { status, test: null };
+    assert.deepEqual(verdict(entry, 'boots'), { expect: 'boots', pass: true, better: false }, status);
+    assert.deepEqual(verdict(entry, 'broken'), { expect: 'boots', pass: false, better: false }, status);
+  }
+});
+
 test('a broken entry passes while broken and says when it did better', () => {
   const entry = { status: 'broken', test: null };
   assert.deepEqual(verdict(entry, 'broken'), { expect: 'broken', pass: true, better: false });
