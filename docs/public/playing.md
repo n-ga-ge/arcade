@@ -125,6 +125,11 @@ Clearing this site's data in the browser deletes your saves and the games kept
 on your device, and a private window keeps nothing after it closes. Export
 first.
 
+Saves are kept by one tab at a time. If you open the player in a second tab
+while the first is still open, the second starts with your saves but keeps
+nothing you save there; the diagnostics say so. Close the other tab and load
+the page again to play with saving.
+
 ## Playing with someone else
 
 Many N-Gage games could be played together over Bluetooth: one phone hosted a

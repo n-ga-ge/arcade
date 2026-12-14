@@ -898,10 +898,21 @@ async function attempt({ entry, script, startTimeout, limitMs, port }) {
     run.console.push(text);
     if (run.console.length > CONSOLE_KEPT) run.console.shift();
   };
-  page.on('console', (message) => record(`[${message.type()}] ${message.text()}`));
+  // A thread of the emulator that dies is reported twice: Emscripten prints
+  // "worker sent an error! <file>:<line>: <message>" and then throws the
+  // ErrorEvent, which reaches here as "[object ErrorEvent]". The printed
+  // line is what says what happened.
+  let workerError = null;
+  page.on('console', (message) => {
+    const text = message.text();
+    const worker = /worker sent an error!\s*\S+:\s*(.*)/.exec(text);
+    if (worker) workerError = worker[1];
+    record(`[${message.type()}] ${text}`);
+  });
   page.on('pageerror', (error) => {
     record(`[pageerror] ${error.message}`);
-    if (run.attempt === mine) fail(problem(`uncaught error in the page while ${run.phase}: ${firstLine(error)}`));
+    const text = /^\[object \w*Event\]$/.test(firstLine(error)) && workerError ? `a thread of the emulator died: ${workerError}` : firstLine(error);
+    if (run.attempt === mine) fail(problem(`uncaught error in the page while ${run.phase}: ${text}`));
   });
   // Nor is a page whose process dies: a game that fails traps inside the wasm
   // (an uncaught error, above). A dead renderer is a browser fault or a machine
