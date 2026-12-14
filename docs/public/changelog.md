@@ -6,6 +6,8 @@ hour.
 
 ## 14 December 2026
 
+- **22:40** [Made with AI](ai.md) counts the models' work up to today,
+  from both of the computers it was done on.
 - **18:50** With **3D resolution** on, the edges of the menus and the
   status bar no longer shimmer over the 3D in Shadowkey and Call of Duty,
   and changing **Menus, text and logos** now changes the whole picture. A
