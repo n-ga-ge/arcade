@@ -34,10 +34,10 @@ From 2026-11-16 to 2026-12-14, in 165 conversations with the agents:
 | Model | Requests | Input tokens | Cache writes | Cache reads | Output tokens | At API prices |
 |---|---:|---:|---:|---:|---:|---:|
 | Claude Fable 5.2 | 22,106 | 45,132 | 72,640,510 | 6,872,139,568 | 23,165,473 | $3,393 |
-| Claude Opus 5.5 | 20,920 | 42,820 | 59,309,554 | 6,233,274,241 | 12,420,181 | $1,920 |
+| Claude Opus 5.5 | 20,992 | 42,970 | 59,603,976 | 6,248,121,742 | 12,458,055 | $1,926 |
 | Claude Haiku 5.5 | 9 | 18 | 138,663 | 101,187 | 16,589 | $0 |
 | Claude Sonnet 5.5 | 6 | 18 | 32,793 | 303,181 | 4,532 | $0 |
-| **Total** | 43,041 | 87,988 | 132,121,520 | 13,105,818,177 | 35,606,775 | $5,313 |
+| **Total** | 43,113 | 88,138 | 132,415,942 | 13,120,665,678 | 35,644,649 | $5,319 |
 
 A request is one reply from the model, and an agent makes hundreds of
 them in a task. Each request sends the conversation so far. Most of it

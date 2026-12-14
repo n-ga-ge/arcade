@@ -13,13 +13,13 @@
       "dollars": 18.83
     },
     "claude-opus-5-5": {
-      "requests": 1636,
+      "requests": 1708,
       "fast_requests": 0,
-      "input": 3334,
-      "cache_writes": 3833200,
-      "cache_reads": 319096778,
-      "output": 924545,
-      "dollars": 106.31
+      "input": 3484,
+      "cache_writes": 4127622,
+      "cache_reads": 333944279,
+      "output": 962419,
+      "dollars": 112.4
     }
   }
 }
