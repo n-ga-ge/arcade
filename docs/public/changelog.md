@@ -6,7 +6,7 @@ hour.
 
 ## 14 December 2026
 
-- **15:45** A game could stop while it started, now and then, in Firefox
+- **17:00** A game could stop while it started, now and then, in Firefox
   (seen in ONE): the emulator read the screen's filter while it was being
   reset. It no longer does. If the player is open in two tabs, only the
   first keeps your saves: the second starts with them but keeps nothing, so
