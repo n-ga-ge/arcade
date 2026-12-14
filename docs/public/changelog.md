@@ -6,6 +6,13 @@ hour.
 
 ## 14 December 2026
 
+- **18:50** With **3D resolution** on, the edges of the menus and the
+  status bar no longer shimmer over the 3D in Shadowkey and Call of Duty,
+  and changing **Menus, text and logos** now changes the whole picture. A
+  game's sound could, rarely, start repeating an old stretch after a sound
+  stopped; it no longer does. The performance overlay showed an uneven
+  frame time in games that run evenly (Shadowkey's 50 ms frames as 17 and
+  67 ms); it now measures each frame from when it was shown.
 - **17:00** A game could stop while it started, now and then, in Firefox
   (seen in ONE): the emulator read the screen's filter while it was being
   reset. It no longer does. If the player is open in two tabs, only the
